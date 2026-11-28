@@ -110,6 +110,33 @@ class OperationWorkerIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_skipLockedJobDuringClaimAndRetryAfterRelease() throws Exception {
+    PendingOperation pending = pendingOperation(createOrder(), new BigDecimal("40.00"));
+
+    try (Connection blocker = dataSource.getConnection();
+        PreparedStatement lock =
+            blocker.prepareStatement("SELECT id FROM operation_jobs WHERE id = ? FOR UPDATE")) {
+      blocker.setAutoCommit(false);
+      lock.setObject(1, pending.jobId());
+      lock.executeQuery().close();
+
+      assertThat(jobService.claim(pending.jobId(), "contending-worker")).isEmpty();
+      assertThat(executionCount(pending.jobId())).isZero();
+      assertThat(jobStatus(pending.jobId())).isEqualTo("PENDING");
+
+      blocker.commit();
+    }
+
+    OperationClaim claim = jobService.claim(pending.jobId(), "retry-worker").orElseThrow();
+    paymentOperationService.apply(claim);
+    paymentOperationService.project(claim);
+
+    assertThat(executionCount(pending.jobId())).isEqualTo(1);
+    assertThat(jobStatus(pending.jobId())).isEqualTo("COMPLETED");
+    assertThat(projectionStatus(pending.jobId())).isEqualTo("COMPLETED");
+  }
+
+  @Test
   void should_renewLeaseForCurrentExecution() {
     PendingOperation pending = pendingOperation(createOrder(), new BigDecimal("40.00"));
     OperationClaim claim = jobService.claim(pending.jobId(), "renewing-worker").orElseThrow();
@@ -135,6 +162,63 @@ class OperationWorkerIT extends AbstractIntegrationTest {
     paymentOperationService.processJob(replacementJobId, "replacement-worker");
     assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
     assertThat(semanticCount(pending.request())).isEqualTo(1);
+  }
+
+  @Test
+  void should_keepProjectionFencingMonotonicAcrossJobReplacement() {
+    OrderFixture fixture = createOrder();
+    PendingOperation pending = pendingOperation(fixture, new BigDecimal("40.00"));
+    OperationClaim stale = jobService.claim(pending.jobId(), "stale-worker").orElseThrow();
+    jdbcTemplate.update(
+        "UPDATE operation_executions SET lease_expires_at ="
+            + " clock_timestamp() - interval '1 second' WHERE id = ?",
+        stale.executionId());
+    OperationClaim current = jobService.claim(pending.jobId(), "current-worker").orElseThrow();
+    paymentOperationService.apply(current);
+    paymentOperationService.project(current);
+
+    UUID replacementJobId = jobService.replace(pending.jobId());
+    OperationClaim replacement = jobService.claim(replacementJobId, "replacement").orElseThrow();
+
+    assertThat(replacement.fencingToken()).isGreaterThan(current.fencingToken());
+    paymentOperationService.apply(replacement);
+    paymentOperationService.project(replacement);
+
+    assertThatThrownBy(() -> paymentOperationService.project(current))
+        .isInstanceOf(OperationFencingException.class);
+    assertThat(jobStatus(replacementJobId)).isEqualTo("COMPLETED");
+    assertThat(projectionStatus(replacementJobId)).isEqualTo("COMPLETED");
+    assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
+    assertThat(semanticCount(pending.request())).isEqualTo(1);
+    assertThat(dispositionTypes(replacementJobId)).containsExactly("NO_OP");
+  }
+
+  @Test
+  void should_serializeSameProviderEventAcrossConcurrentCycles() throws Exception {
+    OrderFixture fixture = createOrder();
+    PendingOperation pending = pendingOperation(fixture, new BigDecimal("40.00"));
+    UUID secondJobId = createSecondCycleJob(pending);
+
+    runConcurrently(
+        () -> {
+          paymentOperationService.processJob(pending.jobId(), "first-cycle");
+          return null;
+        },
+        () -> {
+          paymentOperationService.processJob(secondJobId, "second-cycle");
+          return null;
+        });
+
+    assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
+    assertThat(semanticCount(pending.request())).isEqualTo(1);
+    assertThat(dispositionTypes(pending.jobId()))
+        .hasSize(1)
+        .allMatch(outcome -> outcome.equals("APPLIED") || outcome.equals("NO_OP"));
+    assertThat(dispositionTypes(secondJobId))
+        .hasSize(1)
+        .doesNotContain(dispositionTypes(pending.jobId()).getFirst());
+    assertThat(projectionStatus(pending.jobId())).isEqualTo("COMPLETED");
+    assertThat(projectionStatus(secondJobId)).isEqualTo("COMPLETED");
   }
 
   @Test
@@ -281,6 +365,43 @@ class OperationWorkerIT extends AbstractIntegrationTest {
     assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
     assertThat(dispositionTypes(jobId)).containsExactly("NO_OP", "NO_OP");
     assertThat(projectionStatus(jobId)).isEqualTo("COMPLETED");
+    assertThatThrownBy(() -> paymentOperationService.project(interrupted))
+        .isInstanceOf(OperationFencingException.class);
+  }
+
+  @Test
+  void should_notReapplyEarlyRefundWhenItsJobIsReplacedAfterCapture() throws Exception {
+    OrderFixture fixture = createOrder();
+    PaymentWebhookRequest earlyRefund =
+        new PaymentWebhookRequest(
+            fixture.orderId(),
+            PaymentStatus.REFUNDED,
+            "early-refund-" + UUID.randomUUID(),
+            UUID.randomUUID(),
+            "early-refund-operation-" + UUID.randomUUID(),
+            ProviderOperationKind.PAYMENT_REFUND,
+            new BigDecimal("40.00"),
+            "USD");
+    String refundPayload = objectMapper.writeValueAsString(earlyRefund);
+    ProviderEventReceipt receipt = inboxService.receive(earlyRefund, refundPayload);
+    UUID jobId = jobService.findEffectiveJobIdForEvent(receipt.eventId()).orElseThrow();
+    OperationClaim interrupted = jobService.claim(jobId, "early-refund").orElseThrow();
+    paymentOperationService.apply(interrupted);
+    assertThat(dispositionTypes(jobId)).containsExactly("NO_OP");
+
+    PaymentWebhookRequest capture = webhook(fixture, new BigDecimal("40.00"));
+    String capturePayload = objectMapper.writeValueAsString(capture);
+    paymentWebhookService.handle(signature(capturePayload), capturePayload);
+    assertThat(paymentStatus(fixture.orderId())).isEqualTo("SUCCEEDED");
+
+    UUID replacementJobId = jobService.replace(jobId);
+    paymentOperationService.processJob(replacementJobId, "replacement-worker");
+
+    assertThat(orderStatus(fixture.orderId())).isEqualTo("PAID");
+    assertThat(paymentStatus(fixture.orderId())).isEqualTo("SUCCEEDED");
+    assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
+    assertThat(dispositionTypes(replacementJobId)).containsExactly("NO_OP");
+    assertThat(projectionStatus(replacementJobId)).isEqualTo("COMPLETED");
     assertThatThrownBy(() -> paymentOperationService.project(interrupted))
         .isInstanceOf(OperationFencingException.class);
   }

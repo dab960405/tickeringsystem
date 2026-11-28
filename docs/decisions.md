@@ -217,3 +217,19 @@
 - **Status:** Accepted solely as a **one-time owner-delegated governance exception** for the F3 closeout.
 - **Decision:** The owner delegated the authority necessary to close Phase 3. The delegated closure explicitly substitutes **owner risk acceptance** for the previously required independent F3 Tech Lead sign-off; no such independent verdict was obtained or claimed. Preserve ADR-024/026 limits, documented acceptance evidence and original finding severities. F4 and F5 governance gates are not waived.
 - **Detail:** [ADR-027](adr/ADR-027-phase3-delegated-owner-closure.md), [F3-03](phase-3/F3-03-delegated-owner-closure-2026-11-22.md).
+
+## ADR-028: Phase 4 operation boundaries and recovery scope — PROPOSED
+
+- **Date:** 2026-11-28; **Phase:** 4.
+- **Status:** Proposed for independent review, not accepted. Owner authorizes work, not an independent verdict. Verified code [CI #365](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) covers event-scoped recovery and participation-scoped fencing. Original H78 activation scope, ADR-022 and bounded AUD-05 exceptions require verdict. No Phase 5 authorization.
+- **Detail:** [ADR-028](adr/ADR-028-phase4-operation-boundaries-and-recovery.md), [F4-05](phase-4/F4-05-closure-review.md).
+
+- **ADR-028 verification update (2026-11-28):** [CI #371](https://github.com/dab960405/tickeringsystem/actions/runs/46197999259) confirms the additional ADR-018 CLAIM SKIP LOCKED correction; 199/199 integrations. ADR-028 remains PROPOSED. See the final technical candidate update in [F4-05](phase-4/F4-05-closure-review.md).
+
+## Superseding owner-delegated Phase 4 disposition — 2026-11-28
+
+The owner explicitly authorized option B ("te autorizo") after being offered the specific one-time owner-delegated closure procedure. [ADR-029](adr/ADR-029-phase4-delegated-owner-closure.md) and [F4-07](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) record this new decision, not an extension of ADR-027. ADR-022 and ADR-028 are accepted under delegated owner authority only, including narrowly bounded AUD-05 and an explicit initial-cycle production activation scope for H78/AUD-12. The missing detailed original 03-E H78 requirement is not claimed recovered or fulfilled; later-cycle production activation is deferred, with reopening if recovered evidence conflicts. No independent Tech Lead verdict was obtained. Historical pending-review statements above are superseded for Phase 4 only. Formal closure is conditional on successful same-SHA CI for this documentation, authorized integration of PR #7 and successful CI for the resulting main SHA, recorded in issue #6. Until then F4 remains OPEN (owner-approved closure candidate); Phase 5 is not authorized by this decision.
+
+## ADR-029: One-time owner-delegated Phase 4 closure exception
+
+- **Date:** 2026-11-28; **Status:** ACCEPTED by delegated owner authority, Phase 4 only; closure conditional on integration and green CI. Independent review NOT OBTAINED. [ADR-029](adr/ADR-029-phase4-delegated-owner-closure.md).

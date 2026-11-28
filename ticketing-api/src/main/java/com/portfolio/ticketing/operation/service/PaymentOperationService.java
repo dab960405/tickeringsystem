@@ -78,24 +78,30 @@ public class PaymentOperationService {
     PaymentWebhookRequest request = readRequest(claim.payload());
     transactionExecutor.apply(() -> {
       eventLockService.lockShared(findEventIdForOrder(claim.orderId()));
+      // Serialize APPLY for the same immutable provider event across job generations and cycles.
+      jdbcTemplate.queryForObject(
+          "SELECT id FROM provider_events WHERE id = ? FOR NO KEY UPDATE",
+          UUID.class,
+          claim.eventId());
       requireCurrentExecution(claim, "CLAIMED");
       ProviderEventReceipt receipt =
           new ProviderEventReceipt(
               claim.eventId(), claim.operationId(), claim.payloadDigest(), request);
-      // A recovered projection must reuse the committed business decision for this job.
-      // A different signed provider event owns a different participation/job and may
-      // still be evaluated against the new commercial state (ADR-018/ADR-019).
+      // Technical recovery must not replay an already evaluated provider event.
+      // Only a different signed provider event may be evaluated against a new commercial state.
       List<String> previousOutcomes =
           jdbcTemplate.query(
               """
               SELECT d.disposition_type
               FROM operation_dispositions d
               JOIN operation_executions e ON e.id = d.execution_id
-              WHERE e.job_id = ? AND d.disposition_type IN ('APPLIED', 'NO_OP')
+              JOIN operation_jobs j ON j.id = e.job_id
+              JOIN operation_participations p ON p.id = j.participation_id
+              WHERE p.provider_event_id = ? AND d.disposition_type IN ('APPLIED', 'NO_OP')
               LIMIT 1
               """,
               (resultSet, rowNum) -> resultSet.getString(1),
-              claim.jobId());
+              claim.eventId());
       PaymentEffectOutcome outcome =
           previousOutcomes.isEmpty()
               ? semanticApplicationService.apply(

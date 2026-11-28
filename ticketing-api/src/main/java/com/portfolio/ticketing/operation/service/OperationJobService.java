@@ -62,7 +62,11 @@ public class OperationJobService {
 
   public Optional<OperationClaim> claim(UUID jobId, String workerId) {
     return transactionExecutor.claim(() -> {
-      LockedJob job = lockJob(jobId);
+      Optional<LockedJob> lockedJob = lockJob(jobId, true);
+      if (lockedJob.isEmpty()) {
+        return Optional.empty();
+      }
+      LockedJob job = lockedJob.orElseThrow();
       if (!job.effective()
           || job.status().equals("COMPLETED")
           || job.status().equals("FAILED")
@@ -102,7 +106,14 @@ public class OperationJobService {
         return Optional.empty();
       }
 
-      long fencingToken = job.fencingToken() + 1;
+      // The projection belongs to the participation, not to a single job generation.
+      // The effective job lock serializes claims and replacements; superseded tokens stay durable.
+      long previousToken =
+          jdbcTemplate.queryForObject(
+              "SELECT MAX(fencing_token) FROM operation_jobs WHERE participation_id = ?",
+              Long.class,
+              job.participationId());
+      long fencingToken = Math.incrementExact(previousToken);
       int attemptCount = projectionRecovery ? job.attemptCount() : job.attemptCount() + 1;
       jdbcTemplate.update(
           """
@@ -222,7 +233,9 @@ public class OperationJobService {
 
   public UUID replace(UUID jobId) {
     return transactionExecutor.claim(() -> {
-      LockedJob job = lockJob(jobId);
+      LockedJob job =
+          lockJob(jobId, false)
+              .orElseThrow(() -> new IllegalStateException("Operation job not found"));
       if (!job.effective()) {
         throw new OperationFencingException("Operation job is already replaced");
       }
@@ -256,7 +269,7 @@ public class OperationJobService {
     });
   }
 
-  private LockedJob lockJob(UUID jobId) {
+  private Optional<LockedJob> lockJob(UUID jobId, boolean skipLocked) {
     return jdbcTemplate
         .query(
             """
@@ -268,8 +281,9 @@ public class OperationJobService {
             JOIN provider_events pe ON pe.id = op.provider_event_id
             JOIN provider_operations po ON po.id = pe.provider_operation_id
             WHERE j.id = ?
-            FOR UPDATE OF j
-            """,
+            FOR UPDATE OF j%s
+            """
+                .formatted(skipLocked ? " SKIP LOCKED" : ""),
             (resultSet, rowNum) ->
                 new LockedJob(
                     resultSet.getObject("id", UUID.class),
@@ -285,8 +299,7 @@ public class OperationJobService {
                     resultSet.getBoolean("effective")),
             jobId)
         .stream()
-        .findFirst()
-        .orElseThrow(() -> new IllegalStateException("Operation job not found"));
+        .findFirst();
   }
 
   private LockedJobState lockJobState(UUID jobId) {
