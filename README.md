@@ -4,17 +4,17 @@
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-11-21):** Phases 0–2 were formally closed. Phases 3 and 4 are implemented substantially but remain **OPEN pending technical remediation, independent Tech Lead verdicts and formal owner acceptance**. ADR-024 (transactional event cancellation exception) and ADR-022 (SIMULATED refund evidence contract) are **PROPOSED, not approved**. Only `main` exists as the permanent branch. Phase 5 (Kafka/outbox/notifications/MongoDB) is **BLOCKED**. The owner explicitly requires English for all maintained project content; the migration is tracked under [ADR-025](docs/adr/ADR-025-english-only-project-policy.md).
+> **Project status (2026-11-28):** Phases 0–2 are closed. Phases 3 and 4 are closed by the sole project maintainer under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. This is a single-maintainer portfolio project. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [governance](docs/adr/ADR-030-single-maintainer-governance.md).
 
-## Documentation and review
+## Documentation and verification
 
 - [Current engineering remediation report](docs/audit/MAIN-REMEDIATION-2026-11-21.md).
 - [Project progress, verification history and open findings](docs/PROGRESS.md).
 - [Architecture and module boundaries](docs/architecture.md), [Flyway-derived ERD](docs/erd.md), [decisions](docs/decisions.md) and [source-verification policy](docs/engineering-decision-verification.md).
 - [Local run guide](docs/LOCAL_RUN.md), [HTTP example flow](docs/flow.http), [adversarial testing evidence](docs/ADVERSARIAL_TESTING.md).
 - [Angular client](frontend/README.md) and [frontend verification](frontend/VERIFICATION.md).
-- [Phase 3 dossier](docs/phase-3/F3-01-closure-review.md), [proposed ADR-024](docs/adr/ADR-024-event-cancellation-transactional-exception.md), and [Tech Lead issue #5](https://github.com/dab960405/tickeringsystem/issues/5).
-- [Phase 4 dossier](docs/phase-4/F4-05-closure-review.md), [proposed ADR-022](docs/adr/ADR-022-simulated-refund-evidence-contract.md), and [Tech Lead issue #6](https://github.com/dab960405/tickeringsystem/issues/6).
+- [Phase 3 dossier](docs/phase-3/F3-01-closure-review.md), [accepted ADR-024](docs/adr/ADR-024-event-cancellation-transactional-exception.md), and [closure record #5](https://github.com/dab960405/tickeringsystem/issues/5).
+- [Phase 4 dossier](docs/phase-4/F4-05-closure-review.md), [accepted ADR-022](docs/adr/ADR-022-simulated-refund-evidence-contract.md), and [closure record #6](https://github.com/dab960405/tickeringsystem/issues/6).
 - [Phase 5 planning only](docs/phase-5/F5-00-plan-and-local-validation.md). The design is not permission to implement it.
 
 ## Architecture
@@ -104,7 +104,7 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 7 | CI/CD evolution and cloud deployment options | Not started |
 | 8 | Polish, documentation and optional improvements | Not started |
 
-For every phase closure, the owner requires a traceable technical dossier, explicit Tech Lead verdict, the exact commit and matching CI, plus formal owner acceptance. A passing build does **not** approve a proposed ADR or close a phase. Phase 4 closure depends on prior Phase 3 closure. No Kafka producer, relay, consumer or Mongo notification functionality may be implemented under the current authorization.
+The sole project maintainer records the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; Phase 5 requires a separate recorded decision.
 
 ## Known boundaries and technical debt
 

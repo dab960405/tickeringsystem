@@ -2,6 +2,8 @@
 
 ## System and module overview
 
+Phases 0–2 are closed. Phases 3 and 4 are closed by the sole project maintainer under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. See [single-maintainer governance](adr/ADR-030-single-maintainer-governance.md).
+
 Ticketing is a **modular monolith** implemented by `ticketing-api`: domain packages share one Java process and PostgreSQL transactions while owning separate business responsibilities. The remaining Maven modules isolate a shared event envelope and a **future, currently unimplemented** notification application.
 
 ```mermaid
@@ -135,7 +137,7 @@ Redis stores hashed refresh-token identifiers, authentication/rate-limit counter
 ## Known architectural decisions and open questions
 
 - All monetary operations and refunds are simulated; there is no real external gateway.
-- ADR-022 (SIMULATED refund reference/semantic evidence) is **PROPOSED** and needs an explicit Tech Lead decision.
+- ADR-022 (SIMULATED refund reference/semantic evidence) is accepted within the bounded contract recorded in ADR-029. ADR-028 defines the limited operation coordination exceptions and H78 scope. Later-cycle production activation is deferred.
 - Coordinated event cancellation is tested, but `EventCancellationService` directly references persistence owned by other modules. [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) proposes a **narrow** E → T → R → O transaction exception; it is **not approved** by publication.
 - AUD-05 identified **additional** cross-module queries/coordinators beyond the proposed ADR-024 exception. Their disposition is separately tracked in [pending decisions](audit/PENDING-DECISIONS.md); do not assume a blanket exception.
 - HTTP correlation ownership (AUD-10), optional additional operation cycles (AUD-12) and selected HTTP 201 Location contracts (AUD-03) remain subject to explicit design review.
