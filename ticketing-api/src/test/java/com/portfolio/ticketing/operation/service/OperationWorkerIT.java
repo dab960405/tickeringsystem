@@ -138,6 +138,63 @@ class OperationWorkerIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_keepProjectionFencingMonotonicAcrossJobReplacement() {
+    OrderFixture fixture = createOrder();
+    PendingOperation pending = pendingOperation(fixture, new BigDecimal("40.00"));
+    OperationClaim stale = jobService.claim(pending.jobId(), "stale-worker").orElseThrow();
+    jdbcTemplate.update(
+        "UPDATE operation_executions SET lease_expires_at ="
+            + " clock_timestamp() - interval '1 second' WHERE id = ?",
+        stale.executionId());
+    OperationClaim current = jobService.claim(pending.jobId(), "current-worker").orElseThrow();
+    paymentOperationService.apply(current);
+    paymentOperationService.project(current);
+
+    UUID replacementJobId = jobService.replace(pending.jobId());
+    OperationClaim replacement = jobService.claim(replacementJobId, "replacement").orElseThrow();
+
+    assertThat(replacement.fencingToken()).isGreaterThan(current.fencingToken());
+    paymentOperationService.apply(replacement);
+    paymentOperationService.project(replacement);
+
+    assertThatThrownBy(() -> paymentOperationService.project(current))
+        .isInstanceOf(OperationFencingException.class);
+    assertThat(jobStatus(replacementJobId)).isEqualTo("COMPLETED");
+    assertThat(projectionStatus(replacementJobId)).isEqualTo("COMPLETED");
+    assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
+    assertThat(semanticCount(pending.request())).isEqualTo(1);
+    assertThat(dispositionTypes(replacementJobId)).containsExactly("NO_OP");
+  }
+
+  @Test
+  void should_serializeSameProviderEventAcrossConcurrentCycles() throws Exception {
+    OrderFixture fixture = createOrder();
+    PendingOperation pending = pendingOperation(fixture, new BigDecimal("40.00"));
+    UUID secondJobId = createSecondCycleJob(pending);
+
+    runConcurrently(
+        () -> {
+          paymentOperationService.processJob(pending.jobId(), "first-cycle");
+          return null;
+        },
+        () -> {
+          paymentOperationService.processJob(secondJobId, "second-cycle");
+          return null;
+        });
+
+    assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
+    assertThat(semanticCount(pending.request())).isEqualTo(1);
+    assertThat(dispositionTypes(pending.jobId()))
+        .hasSize(1)
+        .allMatch(outcome -> outcome.equals("APPLIED") || outcome.equals("NO_OP"));
+    assertThat(dispositionTypes(secondJobId))
+        .hasSize(1)
+        .doesNotContain(dispositionTypes(pending.jobId()).getFirst());
+    assertThat(projectionStatus(pending.jobId())).isEqualTo("COMPLETED");
+    assertThat(projectionStatus(secondJobId)).isEqualTo("COMPLETED");
+  }
+
+  @Test
   void should_fenceStaleWorkerAfterLeaseExpiration() throws Exception {
     OrderFixture fixture = createOrder();
     PendingOperation pending = pendingOperation(fixture, new BigDecimal("40.00"));
