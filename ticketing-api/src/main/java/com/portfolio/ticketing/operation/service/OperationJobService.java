@@ -102,7 +102,14 @@ public class OperationJobService {
         return Optional.empty();
       }
 
-      long fencingToken = job.fencingToken() + 1;
+      // The projection belongs to the participation, not to a single job generation.
+      // The effective job lock serializes claims and replacements; superseded tokens stay durable.
+      long previousToken =
+          jdbcTemplate.queryForObject(
+              "SELECT MAX(fencing_token) FROM operation_jobs WHERE participation_id = ?",
+              Long.class,
+              job.participationId());
+      long fencingToken = Math.incrementExact(previousToken);
       int attemptCount = projectionRecovery ? job.attemptCount() : job.attemptCount() + 1;
       jdbcTemplate.update(
           """
