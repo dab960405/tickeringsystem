@@ -1,7 +1,7 @@
 # ADR-025 — English-only project language policy
 
 - **Decision type:** Project governance and documentation policy; no public API or database contract is changed by this record.
-- **Status:** Owner-authorized language policy; architectural ADRs remain subject to independent Tech Lead approval.
+- **Status:** Accepted language policy; architectural ADRs require a recorded project maintainer decision under ADR-030.
 - **Effective date:** 2026-11-21.
 - **Scope:** All actively maintained, project-controlled files in the repository.
 - **Source of authority:** The project owner explicitly required that the whole Ticketing repository be in English and authorized the associated implementation.

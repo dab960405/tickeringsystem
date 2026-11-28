@@ -40,7 +40,7 @@ The governing acquisition subsequence is E → J → XA → O → P → EN → I
 
 ### Residual contract proposal: ADR-022
 
-The stable digest includes `providerReference`. If a refund operation initially reports PENDING without a reference, then later REFUNDED with a newly present reference, the digest changes and correctly conflicts. The simulated-provider policy for stable references and early REFUNDED before capture is proposed in [ADR-022](ADR-022-simulated-refund-evidence-contract.md), **not formally approved**. This H84-01 limitation must be decided before the Phase 4 formal close.
+The stable digest includes `providerReference`. If a refund operation initially reports PENDING without a reference, then later REFUNDED with a newly present reference, the digest changes and correctly conflicts. The simulated-provider policy for stable references and early REFUNDED before capture is accepted in [ADR-022](ADR-022-simulated-refund-evidence-contract.md) within the simulated scope under ADR-029. This H84-01 limitation must be decided before the Phase 4 formal close.
 
 Event, operation, semantic application and disposition evidence remain append-only via triggers rejecting UPDATE/DELETE. Mutable technical state belongs in jobs/executions/projections and business entities.
 

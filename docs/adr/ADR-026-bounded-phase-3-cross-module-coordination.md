@@ -1,6 +1,6 @@
 # ADR-026 — Bounded cross-module coordination in Phase 3
 
-- **Status:** OWNER-APPROVED on 2026-11-22; independent Tech Lead conformity verdict **PENDING**.
+- **Status:** ACCEPTED on 2026-11-22; bounded exception, Phase 3 closed under ADR-027 without independent review.
 - **Scope:** Existing Phase 3 event cancellation, overdue-order processing and read-only expiration candidate discovery. No general permission to import other modules' persistence internals.
 - **Related:** [ADR-016](ADR-016-global-lock-order.md), [ADR-024](ADR-024-event-cancellation-transactional-exception.md), [F3-01](../phase-3/F3-01-closure-review.md), [AUD-05 register](../audit/PENDING-DECISIONS.md).
 
@@ -32,4 +32,4 @@ The trade-off is bounded, documented coupling and potential row-lock contention 
 - [PostgreSQL 17: explicit locks and deadlock avoidance](https://www.postgresql.org/docs/17/explicit-locking.html).
 - [Spring Modulith: verify module structure](https://docs.spring.io/spring-modulith/reference/verification.html).
 
-The cited external documents justify mechanisms and trade-offs; **the exception is a project-specific owner decision**, not a recommendation imposed by Spring or PostgreSQL. The required independent Tech Lead review remains open and must not be impersonated by the developer or treated as CI success.
+The cited external documents justify mechanisms and trade-offs; **the exception is a project-specific owner decision**, not a recommendation imposed by Spring or PostgreSQL. No independent review was performed; CI supports tested mechanisms, not independent approval.

@@ -4,7 +4,7 @@
 - **Date:** 2026-11-14
 - **Phase:** 5 **DESIGN ONLY**, execution BLOCKED.
 - **Historical baseline:** `dev@73eb12d307af696533ba182574d7f9f54ab2ec42`.
-- **Preconditions:** Formal Phase 3 and 4 closures, independent Phase 5 design acceptance and separate owner authorization.
+- **Preconditions:** Phase 3 and 4 closures are recorded (ADR-027/029). Phase 5 design acceptance and start authorization by the project maintainer remain pending; this proposal grants neither.
 
 ## Context
 
