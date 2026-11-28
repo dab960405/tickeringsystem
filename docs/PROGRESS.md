@@ -1,10 +1,10 @@
 # Ticketing project progress
 
-**Updated:** 2026-11-21 (America/Bogota). **Permanent branch:** `main` only. Historical `dev` commits and CI references below are retained solely as provenance; the branch no longer exists.
+**Updated:** 2026-11-28 (America/Bogota). **Permanent branch:** `main` only. Historical `dev` commits and CI references below are retained solely as provenance; the branch no longer exists.
 
 ## Current status and formal gates
 
-**Phases 3 and 4: technically implemented but formally OPEN. Phase 5: BLOCKED, not implemented.** The independent Tech Lead verdict on ADR-024 and Phase 3 must precede formal Phase 3 closure. An explicit verdict on ADR-022/H84-01 and H75–H84, plus Phase 3 closure, must precede formal Phase 4 closure. Green CI does **not** constitute an architectural decision or owner authorization.
+**Phase 3: CLOSED BY OWNER-DELEGATED EXCEPTION (ADR-027). Phase 4: OPEN, code candidate verified on temporary closure branch. Phase 5: BLOCKED, not implemented.** No independent Phase 3 verdict was obtained; the exception does not waive Phase 4 gates. An explicit verdict on ADR-022/H84-01 and H75–H84, plus Phase 3 closure, must precede formal Phase 4 closure. Green CI does **not** constitute an architectural decision or owner authorization.
 
 - [Phase 3 closure dossier](phase-3/F3-01-closure-review.md), [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md), [issue #5](https://github.com/dab960405/tickeringsystem/issues/5) — **pending independent verdict**.
 - [Phase 4 closure dossier](phase-4/F4-05-closure-review.md), [ADR-022](adr/ADR-022-simulated-refund-evidence-contract.md), [issue #6](https://github.com/dab960405/tickeringsystem/issues/6) — **pending independent verdict and prior Phase 3 closure**.
@@ -254,3 +254,11 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
 Review uncommitted local changes before switching/pulling. Do not delete Docker volumes or issue destructive database commands. **Only main is maintained; historical dev references are not workflow instructions.**
+
+## Phase 4 closure candidate — 2026-11-28 (superseding current-state update)
+
+**Verified code:** [`7168d38340b144be4308ff2d84566dd7d2aaa209`](https://github.com/dab960405/tickeringsystem/commit/7168d38340b144be4308ff2d84566dd7d2aaa209) on temporary `fix/phase4-closure`; permanent `main` remains at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. [CI #365](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) SUCCESS for Java, Angular and Python. API Surefire 410/410, Failsafe 198/198, OperationWorkerIT 16/16, OrderPaymentFlowIT 37/37; no failures, errors or skips; Spotless 228 API files clean, Maven clean verify/JaCoCo green. Angular 19/19, production build, Prettier and Chrome direct/reload route smoke (assets HTTP 200); Python 11+3 passed. These are CI results, not fresh local or full paid-order browser E2E tests. A subsequent documentation SHA needs its own CI.
+
+**Verified RED/GREEN:** [#359 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46195600873) reproduced PAID -> REFUNDED on stale event/job replacement (195/196 integrations); [98bd151 / #361 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46195871178) serialized APPLY per provider event and checked durable dispositions across generations/cycles (196/196). [#363 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46196219387) reproduced fencing reset (1 rather than >2; 197/198 integrations); concurrent same-event cycles test passed. [7168d38 / #365 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) allocates the next token from MAX over participation job generations under the existing effective-job lock, with overflow failure via Math.incrementExact. Three new permanent integration tests. No migrations, external APIs or dependencies changed.
+
+**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. F4 remains OPEN; issue #6 and PR #7 require an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. No merge is authorized by this developer evidence.

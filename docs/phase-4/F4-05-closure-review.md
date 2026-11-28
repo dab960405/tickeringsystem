@@ -102,3 +102,30 @@ The owner has authorized Phase 3 decisions for the bounded [ADR-024](../adr/ADR-
 ## Upstream gate superseding update — 2026-11-22
 
 F3 is **CLOSED BY OWNER-DELEGATED EXCEPTION**, recorded in [F3-03](../phase-3/F3-03-delegated-owner-closure-2026-11-22.md) and [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md); no independent F3 Tech Lead verdict was obtained. Earlier passages stating that F3 is OPEN are historical. **F4 itself remains OPEN:** all independent H75–H84/ADR-022/issue #6 review gates are unchanged, including original H78 functional requirements. No F4 architectural or business requirement is waived.
+
+## Phase 4 closure candidate — 2026-11-28 (superseding current-state update)
+
+**Verified code:** [`7168d38340b144be4308ff2d84566dd7d2aaa209`](https://github.com/dab960405/tickeringsystem/commit/7168d38340b144be4308ff2d84566dd7d2aaa209) on temporary `fix/phase4-closure`; permanent `main` remains at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. [CI #365](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) SUCCESS for Java, Angular and Python. API Surefire 410/410, Failsafe 198/198, OperationWorkerIT 16/16, OrderPaymentFlowIT 37/37; no failures, errors or skips; Spotless 228 API files clean, Maven clean verify/JaCoCo green. Angular 19/19, production build, Prettier and Chrome direct/reload route smoke (assets HTTP 200); Python 11+3 passed. These are CI results, not fresh local or full paid-order browser E2E tests. A subsequent documentation SHA needs its own CI.
+
+**Verified RED/GREEN:** [#359 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46195600873) reproduced PAID -> REFUNDED on stale event/job replacement (195/196 integrations); [98bd151 / #361 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46195871178) serialized APPLY per provider event and checked durable dispositions across generations/cycles (196/196). [#363 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46196219387) reproduced fencing reset (1 rather than >2; 197/198 integrations); concurrent same-event cycles test passed. [7168d38 / #365 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) allocates the next token from MAX over participation job generations under the existing effective-job lock, with overflow failure via Math.incrementExact. Three new permanent integration tests. No migrations, external APIs or dependencies changed.
+
+**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. F4 remains OPEN; issue #6 and PR #7 require an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. No merge is authorized by this developer evidence.
+
+### Current acceptance matrix at code SHA 7168d38
+
+| Finding | Current evidence (CI #365 unless historical) | Developer disposition / review gate |
+| --- | --- | --- |
+| H75/H83 | F4-03 historical implicit FK/flush audit; new APPLY E → PE → J → XA, NO KEY UPDATE compatible with KEY SHARE; EventGuardConcurrencyIT 10/10 and OperationWorkerIT 16/16 | Reaudit specific added PE lock and implicit locks; no formal proof of all interleavings |
+| H76 | ReservationConcurrencyIT 20/20, ReservationHttpConcurrencyIT 20/20, ReservationLifecycleConcurrencyIT 5/5 | Tested T → R and stock invariants; review |
+| H77 | CommercialIssuanceIT 14/14, FlywayMigrationIT 3/3 | Review V16 constraints and generation invariants |
+| H78/H80 | OperationWorkerIT 16/16, OrderPaymentFlowIT 37/37; two RED/GREEN corrections and concurrent-cycle fixture | Technical recovery regressions green; original 03-E detailed H78 activation criterion not recovered, explicit scope verdict required |
+| H79/H84 | OrderPaymentFlowIT 37/37; new signed event progression versus technical replay; no real settlement | ADR-022 explicit verdict |
+| H81 | EventCatalogCacheIT 5/5, TicketTypeCatalogCacheIT 3/3, ReservationRedisProjectionIT 5/5, RedisRateLimiterIT 3/3, RedisOutageIT 7/7 | Original Redis requirement supported; review |
+| H82 | OperationPropertiesTest 16/16; OperationWorkerIT tests configured PostgreSQL timeouts | Review |
+| AUD-05 | ADR-028 bounded queries plus PE lock, no foreign writes added | Independent decision; no blanket exemption |
+
+**Cache hit/miss source evidence:** [EventCatalogCacheIT 106–124](https://github.com/dab960405/tickeringsystem/blob/7168d38340b144be4308ff2d84566dd7d2aaa209/ticketing-api/src/test/java/com/portfolio/ticketing/event/service/EventCatalogCacheIT.java#L106-L124) changes title and available stock directly in PostgreSQL, asserts cached old title and fresh stock 77, then asserts fresh title after TTL. [TicketTypeCatalogCacheIT 94–123](https://github.com/dab960405/tickeringsystem/blob/7168d38340b144be4308ff2d84566dd7d2aaa209/ticketing-api/src/test/java/com/portfolio/ticketing/tickettype/service/TicketTypeCatalogCacheIT.java#L94-L123) changes name in PostgreSQL, observes old metadata before expiry and updated metadata after TTL. This distinguishes hit from miss, not merely Redis key existence.
+
+**Residual conformance note:** ADR-018 describes CLAIM using FOR UPDATE SKIP LOCKED; current OperationJobService.lockJob uses targeted FOR UPDATE OF j under bounded lock timeout. This is not newly introduced by the two fixes. The independent reviewer must assess whether the targeted blocking claim satisfies the agreed worker scheduling contract or requires an explicit correction. No claim that SKIP LOCKED is used in this method. No historical severity assigned by the developer.
+
+**Decision request:** Review [PR #7](https://github.com/dab960405/tickeringsystem/pull/7) and issue #6 against final green SHA. Accept/reject ADR-022 and ADR-028 (H78 scope and exact AUD-05 exceptions), assess claim-lock conformance, and issue H75–H84 verdict. Owner formal closure follows only after this gate. Preserve original requirements; do not infer a waiver from general work authorization.

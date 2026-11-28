@@ -217,3 +217,9 @@
 - **Status:** Accepted solely as a **one-time owner-delegated governance exception** for the F3 closeout.
 - **Decision:** The owner delegated the authority necessary to close Phase 3. The delegated closure explicitly substitutes **owner risk acceptance** for the previously required independent F3 Tech Lead sign-off; no such independent verdict was obtained or claimed. Preserve ADR-024/026 limits, documented acceptance evidence and original finding severities. F4 and F5 governance gates are not waived.
 - **Detail:** [ADR-027](adr/ADR-027-phase3-delegated-owner-closure.md), [F3-03](phase-3/F3-03-delegated-owner-closure-2026-11-22.md).
+
+## ADR-028: Phase 4 operation boundaries and recovery scope — PROPOSED
+
+- **Date:** 2026-11-28; **Phase:** 4.
+- **Status:** Proposed for independent review, not accepted. Owner authorizes work, not an independent verdict. Verified code [CI #365](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) covers event-scoped recovery and participation-scoped fencing. Original H78 activation scope, ADR-022 and bounded AUD-05 exceptions require verdict. No Phase 5 authorization.
+- **Detail:** [ADR-028](adr/ADR-028-phase4-operation-boundaries-and-recovery.md), [F4-05](phase-4/F4-05-closure-review.md).
