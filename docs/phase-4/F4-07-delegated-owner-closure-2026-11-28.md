@@ -1,13 +1,15 @@
 # F4-07 — Owner-delegated Phase 4 closure decision
 
+> Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized.
+
 - **Date:** 2026-11-28 (America/Bogota).
-- **Status:** OWNER-APPROVED CLOSURE CANDIDATE; formal closure conditional on exact-SHA CI and integration as defined by [ADR-029](../adr/ADR-029-phase4-delegated-owner-closure.md).
-- **Independent Tech Lead verdict:** NOT OBTAINED; explicit one-time governance variance.
+- **Status:** CLOSED — all ADR-029 integration and CI gates satisfied on 2026-11-28.
+- **independent review:** NOT OBTAINED; explicit one-time governance variance.
 - **Scope:** Phase 4 only; Phase 5 is not authorized.
 
 ## A. Identification and analysis
 
-Issue #6 and PR #7. Phase 3 was closed by ADR-027. Phase 4 has three reproduced and corrected defects (stale provider-event replay, nonmonotonic fencing, blocking CLAIM). The remaining barrier was independent acceptance and a missing original H78 activation criterion; owner explicitly selected the delegated closure route. No original H75–H84 severity is invented.
+Issue #6 and PR #7. Phase 3 was closed by ADR-027. Phase 4 has three reproduced and corrected defects (stale provider-event replay, nonmonotonic fencing, blocking CLAIM). The historical approval gate and missing detailed H78 criterion were resolved by the project maintainer through the recorded scope and risk decision. No original H75–H84 severity is invented.
 
 ## B. Delegated dispositions
 
@@ -24,7 +26,7 @@ Issue #6 and PR #7. Phase 3 was closed by ADR-027. Phase 4 has three reproduced 
 | AUD-05 | Accept only ADR-028 named queries and PE serialization lock | ADR-016/028, preserve physical transaction and fencing |
 | Independent review | NOT OBTAINED; owner-delegated variance | ADR-029 |
 
-## C. Verification and closure conditions
+## C. Verification and completed closure conditions
 
 [CI #373](https://github.com/dab960405/tickeringsystem/actions/runs/46198544677) at [8b76415](https://github.com/dab960405/tickeringsystem/commit/8b764158e25e9ee524e903d797abc09be8403e92) was successful across Java, Angular and Python; 410 API units, 199 integrations, 17 OperationWorkerIT, 37 OrderPaymentFlowIT, zero failures/errors/skips, coverage checks and Spotless green. Previous RED/GREEN #359/#361, #363/#365 and #369/#371 retained. No fresh local Docker or full purchase browser E2E claimed. No production code, API, dependency or migration changed by this closure decision.
 
@@ -33,4 +35,4 @@ Issue #6 and PR #7. Phase 3 was closed by ADR-027. Phase 4 has three reproduced 
 3. Verify exact resulting main SHA and green CI.
 4. Record formal F4 closure in issue #6 under ADR-029, without claiming independent approval.
 
-Until the gates complete F4 is OPEN; after successful gates the issue closure record is authoritative for the date/SHA/CI. Phase 5 requires separate authorization and its design acceptance; no Kafka work started.
+All gates completed: CI #375 green on be79e4f, PR #7 merged, Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. Issue #6 is the authoritative closure record. Phase 5 requires a separate design and start decision by the project maintainer.

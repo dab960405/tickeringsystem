@@ -1,5 +1,7 @@
 # F4-04 — Integrated operations and simulated-refund audit
 
+> Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. This dated audit preserves earlier findings; consult ADR-022/028 for the current contract.
+
 - **Date:** 2026-11-14.
 - **Scope:** H78, H79, H80, H82 and H84; ADR-018/019 and F4-01/F4-02.
 - **Historical evidence baseline:** `88a8f717d4c3079d124166dff487167e373fec6d`, CI #295; later expanded validation `b8f1037b9a6f923b70ab92ef0071423c0479b1c0`, CI #306, following CI #302 financial cases and CI #304 fencing checks.
@@ -99,7 +101,7 @@ The pre-fix tests exposed `NO_OP` accompanying a real financial change, or `APPL
 - **CI #306:** controlled APPLY/PROJECT interruption during `PENDING → REFUNDED` with semantic uniqueness, final projection and fencing.
 - **Later critical qualification:** Subsequent adversarial REV-DEV-01 found that **recovering the same old early-refund job after a later successful capture could re-run commercial application**. A distinct new provider event must be separated from recovery of the same committed APPLY. The subsequent main correction added a permanent regression; consult [the updated remediation dossier](../audit/MAIN-REMEDIATION-2026-11-21.md) and its final CI evidence.
 
-### Contract decisions requested of the Tech Lead — not automatically approved
+### Contract decisions requested of the historical review process — not automatically approved
 
 1. **Changing reference:** May `providerReference=null → non-null` be accepted as constrained enrichment for **the same operation**, or is existing HTTP 409 the definitive contract? Protect against unapproved different references and preserve evidence immutability.
 2. **Early refund:** Should `REFUNDED` received before capture remain `NO_OP` until a **new signed event** (minimal simulated-provider proposal), or should it be automatically reconciled upon later capture? Specify authorization/ordering without fictitious refunds/double effects.
@@ -107,7 +109,7 @@ The pre-fix tests exposed `NO_OP` accompanying a real financial change, or `APPL
 
 **Portfolio recommendation:** [ADR-022](../adr/ADR-022-simulated-refund-evidence-contract.md) proposes retaining HTTP 409 for reference changes and accepting **a new HMAC-signed notification** with stable semantic identity after a capture. `OrderPaymentFlowIT.should_applyPreviouslyEarlyRefund_whenNewSignedEventArrivesAfterCapture` was added in `8e2c8787a7fe5bb3c8c8d1571bf523295e413154`; CI #308 passed tests but failed Spotless. The format commit `a8013f67bffe3a5826606469485335b61e13a93d` passed [CI #309](https://github.com/dab960405/tickeringsystem/actions/runs/43647059382): 390 units, 170 integrations, `OrderPaymentFlowIT` 36/36, `OperationWorkerIT` 12/12, JaCoCo/Spotless, `BUILD SUCCESS`.
 
-**ADR-022 remains PROPOSED, not Tech Lead-approved.** Documentation publication does not close H84/Phase 4.
+**At this checkpoint ADR-022 was PROPOSED; it was subsequently accepted under ADR-029.** Documentation publication does not close H84/Phase 4.
 
 ## Historical technical disposition
 
@@ -117,6 +119,6 @@ The pre-fix tests exposed `NO_OP` accompanying a real financial change, or `APPL
 - **H82:** Worker configuration/transaction timeout values tested with PostgreSQL in CI #296; pending integration dossier acceptance is not a demonstrated H82 code defect.
 - **H84:** Original classification and `PENDING/REFUNDED` race tested in CI #298/#302; stale recovery fencing in #304/#306; new signed event after capture in #309. **Contract verdict still required.**
 
-The cross-module `EventCancellationService` exception remained proposed for Tech Lead review to close Phase 3; see ADR-024 and [F3-01](../phase-3/F3-01-closure-review.md).
+The cross-module `EventCancellationService` exception remained proposed for review to close Phase 3; see ADR-024 and [F3-01](../phase-3/F3-01-closure-review.md).
 
 **This document neither approves architecture, closes Phase 4 nor authorizes Phase 5.** Consolidated reviewer dossier: [F4-05](F4-05-closure-review.md).

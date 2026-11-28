@@ -1,9 +1,11 @@
 # F4-06 — Remaining Phase 4 decisions and source evidence
 
+> Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. The following proposal is retained as historical reasoning, not a current pending approval.
+
 - Date: 2026-11-28.
-- Status: Developer review candidate; Phase 4 OPEN; Phase 5 BLOCKED.
+- Status at historical checkpoint: review candidate before final corrections; see F4-07 for closure.
 - Review baseline: [1004796aac99e2f974ff37bf9b9e3c5bb46ece3c](https://github.com/dab960405/tickeringsystem/commit/1004796aac99e2f974ff37bf9b9e3c5bb46ece3c).
-- Temporary work branch: `fix/phase4-closure`, created with owner authorization from the verified baseline. Permanent main remains unchanged.
+- Temporary work branch: `fix/phase4-closure`, created with owner authorization from the verified baseline. At that checkpoint main remained unchanged; PR #7 subsequently merged.
 - [CI #354](https://github.com/dab960405/tickeringsystem/actions/runs/44990486336): historical successful baseline, 416 Java unit and 195 integration tests; all three jobs successful. No new local test execution or independent verdict is claimed.
 - [Issue #6](https://github.com/dab960405/tickeringsystem/issues/6) remains the independent Phase 4 review gate. ADR-027 applies only to the already closed Phase 3.
 
