@@ -1,6 +1,6 @@
 # ADR-022 — Minimum refund evidence contract for the simulated provider
 
-- **Status:** PROPOSED for independent Tech Lead verdict — NOT ACCEPTED.
+- **Status:** ACCEPTED under delegated project-owner authority (ADR-029); independent Tech Lead verdict NOT OBTAINED.
 - **Date:** 2026-11-14
 - **Phase:** 4, H84-01.
 - **Relation:** Proposed clarification of accepted ADR-019 without altering its approved guarantees.
@@ -17,7 +17,7 @@ The specification explicitly requires simulated payments, clear code, simple arc
 | Same operation changes `providerReference` | Immutable digest; HTTP 409 | Enrich `null → non-null` with extra persistence and concurrency rules | **Keep immutable digest** |
 | `REFUNDED` arrives before capture | Record NO_OP and require a later, newly signed event | Automatic reconciliation without new evidence | **New signed event, no reconciler** |
 
-## Proposed contract (requires explicit acceptance)
+## Contract (accepted under delegated owner authority)
 
 1. Stable operation identity is `(provider_code, merchant_account_id, identity_namespace, providerOperationId)`. `providerEventId` uniquely identifies each signed notification. The semantic digest includes order, operation kind, provider reference, amount and currency **but not state**.
 2. When a refund is simulated as one operation progressing through states PENDING, FAILED and REFUNDED, the **first notification must include a non-null stable financial reference**. Later events preserve reference/order/kind/amount/currency; only state and `providerEventId` change.
@@ -56,3 +56,7 @@ The digest includes providerReference but not status; PENDING/FAILED with null r
 - [IETF RFC 9110 — 409 Conflict](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10).
 
 The decision of **how a simulated refund progresses** belongs to Ticketing governance, not to PostgreSQL or Spring vendors.
+
+## Superseding owner-delegated Phase 4 disposition — 2026-11-28
+
+The owner explicitly authorized option B ("te autorizo") after being offered the specific one-time owner-delegated closure procedure. [ADR-029](ADR-029-phase4-delegated-owner-closure.md) and [F4-07](../phase-4/F4-07-delegated-owner-closure-2026-11-28.md) record this new decision, not an extension of ADR-027. ADR-022 and ADR-028 are accepted under delegated owner authority only, including narrowly bounded AUD-05 and an explicit initial-cycle production activation scope for H78/AUD-12. The missing detailed original 03-E H78 requirement is not claimed recovered or fulfilled; later-cycle production activation is deferred, with reopening if recovered evidence conflicts. No independent Tech Lead verdict was obtained. Historical pending-review statements above are superseded for Phase 4 only. Formal closure is conditional on successful same-SHA CI for this documentation, authorized integration of PR #7 and successful CI for the resulting main SHA, recorded in issue #6. Until then F4 remains OPEN (owner-approved closure candidate); Phase 5 is not authorized by this decision.
