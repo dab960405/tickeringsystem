@@ -110,6 +110,33 @@ class OperationWorkerIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_skipLockedJobDuringClaimAndRetryAfterRelease() throws Exception {
+    PendingOperation pending = pendingOperation(createOrder(), new BigDecimal("40.00"));
+
+    try (Connection blocker = dataSource.getConnection();
+        PreparedStatement lock =
+            blocker.prepareStatement("SELECT id FROM operation_jobs WHERE id = ? FOR UPDATE")) {
+      blocker.setAutoCommit(false);
+      lock.setObject(1, pending.jobId());
+      lock.executeQuery().close();
+
+      assertThat(jobService.claim(pending.jobId(), "contending-worker")).isEmpty();
+      assertThat(executionCount(pending.jobId())).isZero();
+      assertThat(jobStatus(pending.jobId())).isEqualTo("PENDING");
+
+      blocker.commit();
+    }
+
+    OperationClaim claim = jobService.claim(pending.jobId(), "retry-worker").orElseThrow();
+    paymentOperationService.apply(claim);
+    paymentOperationService.project(claim);
+
+    assertThat(executionCount(pending.jobId())).isEqualTo(1);
+    assertThat(jobStatus(pending.jobId())).isEqualTo("COMPLETED");
+    assertThat(projectionStatus(pending.jobId())).isEqualTo("COMPLETED");
+  }
+
+  @Test
   void should_renewLeaseForCurrentExecution() {
     PendingOperation pending = pendingOperation(createOrder(), new BigDecimal("40.00"));
     OperationClaim claim = jobService.claim(pending.jobId(), "renewing-worker").orElseThrow();
