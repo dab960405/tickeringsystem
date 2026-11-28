@@ -223,3 +223,5 @@
 - **Date:** 2026-11-28; **Phase:** 4.
 - **Status:** Proposed for independent review, not accepted. Owner authorizes work, not an independent verdict. Verified code [CI #365](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) covers event-scoped recovery and participation-scoped fencing. Original H78 activation scope, ADR-022 and bounded AUD-05 exceptions require verdict. No Phase 5 authorization.
 - **Detail:** [ADR-028](adr/ADR-028-phase4-operation-boundaries-and-recovery.md), [F4-05](phase-4/F4-05-closure-review.md).
+
+- **ADR-028 verification update (2026-11-28):** [CI #371](https://github.com/dab960405/tickeringsystem/actions/runs/46197999259) confirms the additional ADR-018 CLAIM SKIP LOCKED correction; 199/199 integrations. ADR-028 remains PROPOSED. See the final technical candidate update in [F4-05](phase-4/F4-05-closure-review.md).
