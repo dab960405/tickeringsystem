@@ -1,8 +1,8 @@
 # F5-00 — Proposed Phase 5 plan and local validation
 
 - **Status:** **DOCUMENTATION-ONLY PROPOSAL. Phase 5 has NOT started and is BLOCKED.**
-- **Proposed design:** [F5-01](F5-01-technical-design.md), [F5-02](F5-02-test-and-acceptance-plan.md) and [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md); independent Tech Lead review is pending.
-- **Entry requirement:** explicit formal Phase 3 and Phase 4 closures and a separate owner/Tech Lead authorization to implement Phase 5.
+- **Proposed design:** [F5-01](F5-01-technical-design.md), [F5-02](F5-02-test-and-acceptance-plan.md) and [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md); project maintainer design acceptance is pending.
+- **Entry requirement:** Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; the project maintainer must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
 - **Original intent:** first validate the current application locally; **after authorization**, implement transactional outbox, Kafka and simulated notification persistence in MongoDB.
 
 **Historical note:** the original text described the first manual local run as future work. Later evidence in [LOCAL_RUN](../LOCAL_RUN.md) documents a 2026-11-15 PostgreSQL/Redis API smoke walkthrough (34 HTTP checks). Preserve that historical evidence; new Phase 5 validation must still prove its own exact SHA and scope. This document grants **no permission to start messaging work**.
@@ -49,4 +49,4 @@ After implementation is separately authorized, verify registration → order →
 - [Spring Kafka 3.3 message listener containers and manual acknowledgements](https://docs.spring.io/spring-kafka/reference/3.3/kafka/receiving-messages/message-listener-container.html) — **historical versioned source; verify actual version before implementation**.
 - [PostgreSQL 17 ON CONFLICT](https://www.postgresql.org/docs/17/sql-insert.html) for persistent idempotent identity writes.
 
-**Phase 5 entry verdict: BLOCKED until Phases 3/4 have formal closure and a new explicit start authorization.** See [F5-READINESS](F5-READINESS.md).
+**Phase 5 entry verdict: BLOCKED pending a recorded Phase 5 design and start decision; prior phase closures are satisfied.** See [F5-READINESS](F5-READINESS.md).

@@ -92,7 +92,7 @@ The original audit found no reason to stop all work: H79's financial evidence is
 4. **F4-04:** Cycles, participations, effective jobs, executions/leases/fencing, dispositions and projections; separate RX/CLAIM/APPLY/PROJECT.
 5. **F4-05:** Provider-event inbox, provider operations and global semantic identity with immutable digest, plus H79 rules without an unevidenced refund.
 6. **F4-06:** Original Redis scope, fresh/evolutionary Flyway tests, regression/concurrency/security/coverage/CI.
-7. **F4-07:** Acceptance/H75–H80 matrices, residual risks and reviewer verdict; formal closure only with owner approval.
+7. **F4-07:** Acceptance/H75–H80 matrices, residual risks and project maintainer acceptance; historical plan completed under ADR-029.
 
 The later repository uses some F4-02/F4-03 numbers for different delivery milestones; **use filenames and SHAs**, not numbering alone, to match work.
 

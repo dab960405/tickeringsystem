@@ -175,7 +175,7 @@ and COMMIT. A broker timeout/rejection would roll back the transaction, leaving 
 
 **Aggregate order:** `NOT EXISTS older` prevents claiming a later *visible* unpublished event of the same aggregate; workers may process different aggregates concurrently. Kafka key keeps the aggregate in one partition. Timestamp ties use `id` for deterministic order. **Caveat:** visibility and `created_at` ordering are not a complete guarantee about concurrent commit order; test two relays and concurrent producers against actual PostgreSQL before specifying a stronger guarantee.
 
-**Explicit trade-off requiring Tech Lead decision:** Waiting for Kafka I/O while a PostgreSQL transaction is open. It may be acceptable only for a zero-cost local demo with a short timeout and one outbox row locked; it is not an automatically recommended production practice. If rejected, propose an **additive, separately authorized V17** with claim/lease and conditional publication, rather than editing V10 in place. No migration is authorized by this proposed design.
+**Explicit trade-off requiring a project maintainer decision:** Waiting for Kafka I/O while a PostgreSQL transaction is open. It may be acceptable only for a zero-cost local demo with a short timeout and one outbox row locked; it is not an automatically recommended production practice. If rejected, propose an **additive, separately authorized V17** with claim/lease and conditional publication, rather than editing V10 in place. No migration is authorized by this proposed design.
 
 Producer settings `acks=all`, `enable.idempotence=true` and compatible retry/limit values should be considered; **replication factor 1 provides no high availability**. Since Compose disables auto-topic creation, explicitly define:
 - `ticketing.orders` and `ticketing.orders.DLT`
@@ -240,7 +240,7 @@ The original end-to-end acceptance path is: buyer/event → reservation → orde
 
 ## 11. Explicit verdict needed before any Phase 5 implementation
 
-The Tech Lead must approve or reject at least:
+The project maintainer must record acceptance or rejection of at least:
 
 1. Outbox relay one-row PG lock with Kafka ACK under bounded DB transaction **versus an additive claim/lease architecture**.
 2. Precise event taxonomy, recipient selection and EventCancelled fan-out.
@@ -251,7 +251,7 @@ The Tech Lead must approve or reject at least:
 7. Incremental rollout and tests.
 8. Any new migration/API/lock order under the appropriate separate authorization.
 
-This design is **not evidence of implementation or Tech Lead acceptance**. **Phase 5 remains BLOCKED** until F3/F4 are formally closed and a separate owner authorization is recorded.
+This design is not implementation evidence or an accepted decision. Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; the project maintainer must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
 
 ## 12. Historical technical references
 

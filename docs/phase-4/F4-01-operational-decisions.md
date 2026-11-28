@@ -77,7 +77,7 @@ At SQL level Flyway uses the migration/owner role. Runtime should only require S
 
 ## 5. Remaining decisions at the **time of F4-01**
 
-No further technical decision was considered blocking the next historical implementation increments F4-02–F4-05. **That statement does not approve later ADR-022/024 or settle newer findings on current main.** Formal Phase 4 closure still required owner authorization. AWS, deployment, Kafka, notifications and external providers were blocked/out of scope.
+No further technical decision was considered blocking the next historical implementation increments F4-02–F4-05. **That statement does not approve later ADR-022/024 or settle newer findings on current main.** At this historical checkpoint, formal Phase 4 closure still required a recorded decision; it was completed under ADR-029. AWS, deployment, Kafka, notifications and external providers were blocked/out of scope.
 
 ## 6. Original F4-01 verdict
 
