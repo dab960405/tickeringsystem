@@ -286,6 +286,43 @@ class OperationWorkerIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_notReapplyEarlyRefundWhenItsJobIsReplacedAfterCapture() throws Exception {
+    OrderFixture fixture = createOrder();
+    PaymentWebhookRequest earlyRefund =
+        new PaymentWebhookRequest(
+            fixture.orderId(),
+            PaymentStatus.REFUNDED,
+            "early-refund-" + UUID.randomUUID(),
+            UUID.randomUUID(),
+            "early-refund-operation-" + UUID.randomUUID(),
+            ProviderOperationKind.PAYMENT_REFUND,
+            new BigDecimal("40.00"),
+            "USD");
+    String refundPayload = objectMapper.writeValueAsString(earlyRefund);
+    ProviderEventReceipt receipt = inboxService.receive(earlyRefund, refundPayload);
+    UUID jobId = jobService.findEffectiveJobIdForEvent(receipt.eventId()).orElseThrow();
+    OperationClaim interrupted = jobService.claim(jobId, "early-refund").orElseThrow();
+    paymentOperationService.apply(interrupted);
+    assertThat(dispositionTypes(jobId)).containsExactly("NO_OP");
+
+    PaymentWebhookRequest capture = webhook(fixture, new BigDecimal("40.00"));
+    String capturePayload = objectMapper.writeValueAsString(capture);
+    paymentWebhookService.handle(signature(capturePayload), capturePayload);
+    assertThat(paymentStatus(fixture.orderId())).isEqualTo("SUCCEEDED");
+
+    UUID replacementJobId = jobService.replace(jobId);
+    paymentOperationService.processJob(replacementJobId, "replacement-worker");
+
+    assertThat(orderStatus(fixture.orderId())).isEqualTo("PAID");
+    assertThat(paymentStatus(fixture.orderId())).isEqualTo("SUCCEEDED");
+    assertThat(ticketCount(fixture.orderId())).isEqualTo(1);
+    assertThat(dispositionTypes(replacementJobId)).containsExactly("NO_OP");
+    assertThat(projectionStatus(replacementJobId)).isEqualTo("COMPLETED");
+    assertThatThrownBy(() -> paymentOperationService.project(interrupted))
+        .isInstanceOf(OperationFencingException.class);
+  }
+
+  @Test
   void should_recoverRefundProjectionWithoutRepeatingFinancialEffects() throws Exception {
     OrderFixture fixture = createOrder();
     PaymentWebhookRequest capture = webhook(fixture, new BigDecimal("40.00"));
