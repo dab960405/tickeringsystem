@@ -50,9 +50,15 @@ export class Catalog {
       });
   }
 
-  search(page = 0) {
+  search() {
     void this.router.navigate(['/events'], {
-      queryParams: { q: this.query.value.trim() || null, page: page || null },
+      queryParams: { q: this.query.value.trim() || null },
+    });
+  }
+
+  goToPage(page: number) {
+    void this.router.navigate(['/events'], {
+      queryParams: { q: this.route.snapshot.queryParamMap.get('q'), page: page || null },
     });
   }
 

@@ -10,6 +10,7 @@ import com.portfolio.ticketing.venue.domain.Venue;
 import com.portfolio.ticketing.venue.repository.VenueRepository;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,5 +81,36 @@ class EventRepositoryIT extends AbstractIntegrationTest {
             PageRequest.of(0, 10));
 
     assertThat(page.getContent()).extracting(Event::getTitle).containsExactly("Rock Night");
+  }
+
+  @Test
+  void should_keepCatalogFiltersStable_when_jvmUsesTurkishLocale() {
+    Venue venue = venueRepository.save(new Venue("Arena", "Lima", "Main St 1", 500));
+    Instant start = Instant.parse("2030-02-01T20:00:00Z");
+    Event event =
+        new Event(
+            insertOrganizer(),
+            venue,
+            "Indigo Night",
+            null,
+            "MUSIC",
+            start,
+            start.plusSeconds(3600));
+    event.publish();
+    eventRepository.saveAndFlush(event);
+    entityManager.clear();
+
+    Locale previous = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+      var page =
+          eventRepository.findAll(
+              EventSpecifications.publicCatalog(
+                  new EventFilter("INDIGO", "MUSIC", "LIMA", null, null)),
+              PageRequest.of(0, 10));
+      assertThat(page.getContent()).extracting(Event::getTitle).containsExactly("Indigo Night");
+    } finally {
+      Locale.setDefault(previous);
+    }
   }
 }
