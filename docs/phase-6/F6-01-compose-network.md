@@ -1,6 +1,6 @@
 # Compose network and notification listener
 
-The entry baseline is [833d455, CI #412](https://github.com/dab960405/tickeringsystem/actions/runs/46278339792). The first increment prepares the infrastructure profile for running under a distinct Compose project name and makes notification listener configuration explicit.
+The entry baseline is [833d455, CI #412](https://github.com/dab960405/tickeringsystem/actions/runs/46278339792). I verified this increment on [`d14af4a`, CI #413](https://github.com/dab960405/tickeringsystem/actions/runs/46280294702). The first increment prepares the infrastructure profile for running under a distinct Compose project name and makes notification listener configuration explicit.
 
 Let Compose allocate its bridge name from the project name. Keep service discovery through Compose service names and keep the named volume declarations. Distinct projects can then start and stop their own networks independently. Host port mappings still need distinct port numbers when projects run concurrently. Existing projects pick up the new bridge when their services are recreated. Preserve their project names and volumes.
 
@@ -16,16 +16,18 @@ The [second increment](F6-02-backend-containers.md) adds the six-service backend
 
 ## Phase acceptance map
 
-| ID | Verification | Status at entry |
+The following map reflects `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)). A verified scenario is not final phase acceptance; I will repeat applicable checks on the release candidate.
+
+| ID | Verification | Current evidence / remaining work |
 | --- | --- | --- |
-| A01 | Owner closure and exact baseline CI | Recorded in [phase entry](F6-00-entry.md) and above |
-| A02 | Validate infra/full configuration and selective PostgreSQL/Redis startup | Project isolation covered by this increment. Full profile pending |
-| A03 | Build application images, verify runtime user and secret exclusion | Backend images use JAR-only application inputs and run as UID 10001. Gateway runs on host |
-| A04 | Start full stack, resolve service names and check published addresses | Six-service backend covered. Observability pending |
-| A05 | Run host JARs and verify SPA deep links, CSP and CORS | Existing host smoke and frontend CI. Repeat on full-profile changes |
-| A06 | Trace purchase through outbox, Kafka and protected notification query | Host and containerized backend smoke in CI |
-| A07 | Verify liveness and readiness through dependency failure and recovery | [HTTP and Compose outage checks](F6-03-health-probes.md) |
-| A08 | Verify scrape authorization, endpoint exposure and browser credential boundaries | Pending |
+| A01 | Owner closure and exact baseline CI | Verified: closure and CI #412 |
+| A02 | Validate infra/full configuration and selective PostgreSQL/Redis startup | Partial: project isolation and infra/full rendering verified; six-service startup passed. Repeat selective PostgreSQL/Redis runtime startup at release candidate |
+| A03 | Build application images, verify runtime user and secret exclusion | Partial: both backend images built, JAR-only contexts and UID 10001 verified. Gateway runs on host; explicit image secret inspection and final scope disposition pending |
+| A04 | Start full stack, resolve service names and check published addresses | Partial: six-service backend startup, service DNS and application loopback bindings verified; observability pending |
+| A05 | Run host JARs and verify SPA deep links, CSP and CORS | Partial: host smoke and Chrome deep-link/reload passed; validate browser/gateway against container backend and CSP/CORS |
+| A06 | Trace purchase through outbox, Kafka and protected notification query | Verified: host and containerized backend smoke in CI #415 (34 HTTP checks each); repeat at final candidate |
+| A07 | Verify liveness and readiness through dependency failure and recovery | Verified for the six-service backend: [HTTP and Compose outage checks](F6-03-health-probes.md), CI #415 |
+| A08 | Verify scrape authorization, endpoint exposure and browser credential boundaries | Partial: protected notification scrape inherited from F5; API registry/exposure and authorization remain pending |
 | A09 | Inspect Prometheus targets and series under traffic for bounded labels and sensitive values | Pending |
 | A10 | Provision Grafana, verify data source, panels and persistence | Pending |
 | A11 | Stop and restore Kafka, observe backlog and verify delivery without duplication | Pending on full stack |

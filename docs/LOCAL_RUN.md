@@ -30,7 +30,7 @@ With the local gateway also running, `bash scripts/local.sh role-smoke` checks b
 
 To select your own local fixtures, export `SMOKE_ORGANIZER_EMAIL`, `SMOKE_ORGANIZER_PASSWORD` and `SMOKE_VENUE_ID`. `TICKETING_BASE_URL` can select a **localhost-only** HTTP port. The smoke client rejects redirects so it cannot forward a bearer token to another origin.
 
-Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Redis **without deleting persistent data**. The Compose `infra` profile contains PostgreSQL, Redis, Kafka and MongoDB; the helper explicitly selects only PostgreSQL and Redis. To run Compose directly for the current API, use `docker compose --profile infra up -d --wait postgres redis` (not the entire profile). Kafka/MongoDB are not required.
+Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Redis **without deleting persistent data**. The Compose `infra` profile contains PostgreSQL, Redis, Kafka and MongoDB; the helper explicitly selects only PostgreSQL and Redis. To run Compose directly for the API with messaging disabled, use `docker compose --profile infra up -d --wait postgres redis` (not the entire profile). Kafka/MongoDB are not required in that mode.
 
 ## Local demo safety and fixture lifetime
 
@@ -130,7 +130,7 @@ docker compose ps
 
 Compose creates a bridge per project. Use the same project name for subsequent runs to retain its volumes. To run a second project concurrently, choose distinct host ports for its published services. Host ports bind to `127.0.0.1`. Kafka retains its internal listener `kafka:29092`. Previously created containers must be recreated to apply host bind changes, while preserving named volumes. Do not run destructive volume removal.
 
-When starting the full profile, check that all four services report `healthy` before using them:
+When starting all four infrastructure dependencies in the `infra` profile, check that they report `healthy` before using them. The six-service `full` profile is described in [its own procedure](#run-the-six-service-backend-with-compose):
 
 ```bash
 docker compose ps

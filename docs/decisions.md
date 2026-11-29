@@ -246,4 +246,4 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 
 ## Phase 6 application availability
 
-[ADR-031](adr/ADR-031-application-health-groups.md) records the dependency and HTTP access decisions for backend liveness and readiness.
+[ADR-031](adr/ADR-031-application-health-groups.md) records the dependency and HTTP access decisions for backend liveness and readiness. I verified the implementation on `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)); see [F6-03](phase-6/F6-03-health-probes.md) and the [current acceptance map](phase-6/F6-01-compose-network.md). Observability and commercial outage recovery are not accepted as complete.

@@ -6,7 +6,7 @@ I maintain this record to track my implementation milestones, technical decision
 
 ## Current status and gates
 
-I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 started from the green closure commit `833d455` ([CI #412](https://github.com/dab960405/tickeringsystem/actions/runs/46278339792)). The [first increment and acceptance map](phase-6/F6-01-compose-network.md) cover project-scoped bridge configuration and notification binding. I closed Phases 3 and 4 under ADR-027 and ADR-029 without independent review. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [F6-00](phase-6/F6-00-entry.md).
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 started from the green closure commit `833d455` ([CI #412](https://github.com/dab960405/tickeringsystem/actions/runs/46278339792)). The [Phase 6 acceptance map](phase-6/F6-01-compose-network.md) records the verified bridge, backend containerization and service-specific health probes on `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)). Phase 6 remains open; observability and full-profile business recovery remain pending. I closed Phases 3 and 4 under ADR-027 and ADR-029 without independent review. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [F6-00](phase-6/F6-00-entry.md).
 
 - [Phase 3 closure](phase-3/F3-03-delegated-owner-closure-2026-11-22.md) and [issue #5](https://github.com/dab960405/tickeringsystem/issues/5); [Phase 4 closure](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) and [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023).
 - ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 was accepted on 2026-11-29. H78 later-cycle production activation is deferred; original detailed criterion unavailable. No full paid-order browser E2E or exhaustive concurrency proof is claimed.
@@ -17,6 +17,8 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 [CI #413](https://github.com/dab960405/tickeringsystem/actions/runs/46280294702) passed for the first increment on `d14af4a`. The [backend container increment](phase-6/F6-02-backend-containers.md) adds both Spring services to the full profile and runs the purchase smoke in both execution modes.
 
 [CI #414](https://github.com/dab960405/tickeringsystem/actions/runs/46284247825) verified the six-service backend on `e5a19b6`. [F6-03](phase-6/F6-03-health-probes.md) covers service-specific health and recovery checks.
+
+**2026-11-29 checkpoint:** `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)) passed all three jobs. The job logs show 433 Surefire (12 common-events, 417 API, 4 notification) and 214 Failsafe (210 API, 4 notification) cases, with zero failures/errors/skips; Angular 26, Python 11 gateway + 9 tooling; coverage, formatting, production build and Chrome route smoke passed. Both host and containerized purchase smokes reported 34 HTTP checks. Six containers became healthy, the two application UID checks passed, and the outage script observed API readiness 503 only during PostgreSQL outage and notification readiness 503 only during MongoDB outage among the tested cases; both recovered. See [checkpoint](audit/PHASE-6-CHECKPOINT-2026-11-29.md). The probe exercise is not proof of commercial recovery during outages.
 
 ## Phase 5 verification
 
@@ -307,4 +309,4 @@ I accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github
 
 ## Current closure record — Phase 5
 
-I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 implementation has not yet begun; I will verify each increment directly on `main`. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md). No new runtime tests are claimed by the documentation reconciliation.
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). At that closure checkpoint Phase 6 had not begun. It subsequently started and is now in progress; see the [Phase 6 verification](#phase-6-verification). No new runtime tests were claimed by the original closure documentation reconciliation.

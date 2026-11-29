@@ -4,7 +4,7 @@
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-11-29):** I closed Phases 0–5 and authorized Phase 6. Phases 3 and 4 were closed under ADR-027 and ADR-029 without independent review. Phase 5 closure is recorded in [F5-03](docs/phase-5/F5-03-owner-closure-2026-11-29.md) on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)); all three CI jobs passed, including the packaged purchase-to-notification smoke. Phase 6 now includes a [six-service Compose backend](docs/LOCAL_RUN.md#run-the-six-service-backend-with-compose). English is the maintained documentation language (ADR-025); `main` is the permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
+> **Project status (2026-11-29):** I closed Phases 0–5 and authorized Phase 6. Phases 3 and 4 were closed under ADR-027 and ADR-029 without independent review. Phase 5 closure is recorded in [F5-03](docs/phase-5/F5-03-owner-closure-2026-11-29.md) on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)); all three CI jobs passed, including the packaged purchase-to-notification smoke. Phase 6 is in progress: I verified the [six-service Compose backend](docs/LOCAL_RUN.md#run-the-six-service-backend-with-compose) and dependency-specific health probes on `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)). Prometheus/Grafana orchestration and business recovery checks remain open. English is the maintained documentation language (ADR-025); `main` is the permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
 
 ## Documentation and verification
 
@@ -17,6 +17,7 @@ Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 
 - [Angular client](frontend/README.md) and [frontend verification](frontend/VERIFICATION.md).
 - [Phase 3 dossier](docs/phase-3/F3-01-closure-review.md), [accepted ADR-024](docs/adr/ADR-024-event-cancellation-transactional-exception.md), and [closure record #5](https://github.com/dab960405/tickeringsystem/issues/5).
 - [Phase 4 dossier](docs/phase-4/F4-05-closure-review.md), [accepted ADR-022](docs/adr/ADR-022-simulated-refund-evidence-contract.md), and [closure record #6](https://github.com/dab960405/tickeringsystem/issues/6).
+- [Phase 6 technical checkpoint](docs/audit/PHASE-6-CHECKPOINT-2026-11-29.md).
 - [Phase 5 closure](docs/phase-5/F5-03-owner-closure-2026-11-29.md), [implementation plan](docs/phase-5/F5-00-plan-and-local-validation.md) and [Phase 6 entry](docs/phase-6/F6-00-entry.md).
 
 ## Architecture
@@ -59,7 +60,7 @@ bash scripts/local.sh ui
 
 The browser demo listens on `http://localhost:5173`. The Python dev server binds to `127.0.0.1`, obtains order totals from the authenticated backend and signs simulated callbacks server-side. **Do not deploy it publicly**. See the [local operations guide](docs/LOCAL_RUN.md) for exact environment and smoke-test steps.
 
-For Phase 3/4 work, start **only PostgreSQL and Redis**; Kafka and MongoDB must not be required.
+For the earlier API-only workflow with messaging disabled, start **only PostgreSQL and Redis**. To run both backends in containers, follow the [six-service Compose procedure](docs/LOCAL_RUN.md#run-the-six-service-backend-with-compose). The Angular/Python gateway still runs on the host.
 
 ### Quality commands
 
@@ -71,9 +72,11 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 docker compose --profile infra config --quiet
 ```
 
-Maven `clean verify` runs Surefire unit tests, Failsafe integration tests with Testcontainers, Spotless and JaCoCo. PostgreSQL/Redis tests require a working Docker daemon. Angular and Python must be checked separately unless the GitHub Actions workflow includes them. Do not equate a Java-only green CI with full frontend or browser validation.
+Maven `clean verify` runs Surefire unit tests, Failsafe integration tests with Testcontainers, Spotless and JaCoCo. PostgreSQL/Redis and dedicated Kafka/MongoDB Testcontainers suites require a working Docker daemon; Compose configuration tests require the Compose CLI. Angular and Python must be checked separately unless the GitHub Actions workflow includes them. Do not equate a Java-only green CI with full frontend or browser validation.
 
-### Verified phase-closure baseline and historical checkpoints
+### Verified implementation and phase-closure checkpoints
+
+- `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)): **433 Java unit tests, 214 integration tests, 26 Angular tests and 20 Python tests**, all green. Two 34-check HTTP purchase-to-notification smokes (host JARs and containerized backend), image runtime user checks and dependency-outage probe checks passed. See [Phase 6 verification](docs/PROGRESS.md#phase-6-verification).
 
 - `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)): all three CI jobs successful, including the packaged purchase-to-notification smoke. [F5 verification record](docs/PROGRESS.md#phase-5-verification) retains the reported suite counts and local fault evidence from the delivery candidate.
 
@@ -106,7 +109,7 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 3 | Reservations, orders, payments and tickets | **CLOSED** (ADR-027; 2026-11-22) |
 | 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **CLOSED** (ADR-029; 2026-11-28; later-cycle production activation deferred) |
 | 5 | Kafka outbox, producer, consumer and Mongo notification persistence | [**CLOSED** (2026-11-29)](docs/phase-5/F5-03-owner-closure-2026-11-29.md) |
-| 6 | Full Compose, observability and deployment-quality improvements | [Authorized; implementation not started](docs/phase-6/F6-00-entry.md) |
+| 6 | Full Compose, observability and deployment-quality improvements | [**IN PROGRESS** — backend and health probes verified](docs/phase-6/F6-01-compose-network.md) |
 | 7 | CI/CD evolution and cloud deployment options | Not started |
 | 8 | Polish, documentation and optional improvements | Not started |
 

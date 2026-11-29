@@ -136,6 +136,10 @@ The [ERD](erd.md) derives from Flyway V1–V17 (22 tables). PostgreSQL is author
 
 Redis stores hashed refresh-token identifiers, authentication/rate-limit counters, public event/ticket-type **metadata** and the temporary `ticketing:reservation:{id}` projection. `availableQuantity` is always read from PostgreSQL rather than cached. Cache and projection invalidations are coordinated after commit; venue changes trigger an `AFTER_COMMIT` application event for event-cache invalidation. Catalog and reservation-projection Redis failures allow fallback to PostgreSQL; refresh/session operations fail closed when the necessary Redis state cannot be checked.
 
+## Local deployment and availability
+
+I run the two packaged Spring services and PostgreSQL, Redis, Kafka and MongoDB in the `full` Compose profile. The `infra` profile still supports host-mode JARs; the Angular/Python gateway remains on the host. Container dependencies use service DNS and internal ports, while published ports bind to host loopback. The application images run as UID/GID 10001. I use [ADR-031](adr/ADR-031-application-health-groups.md) to distinguish process liveness from service readiness: API readiness includes PostgreSQL; notification readiness includes MongoDB when messaging is enabled. Redis and Kafka outages after startup do not alone make either service unready. The initial Compose startup still waits for dependency health. This is a single-node local deployment, not high availability. The API Prometheus endpoint is not exposed by current configuration; notification metrics are key-protected. Prometheus/Grafana and business outage verification are pending. See [current verification](audit/PHASE-6-CHECKPOINT-2026-11-29.md).
+
 ## Known architectural decisions and open questions
 
 - All monetary operations and refunds are simulated; there is no real external gateway.
