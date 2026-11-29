@@ -32,6 +32,10 @@ Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Re
 
 ## Local demo safety and fixture lifetime
 
+If a reservation release response is lost, repeat the same `DELETE /api/v1/reservations/{id}`.
+The buyer receives HTTP 204 when their reservation is already cancelled and its stock has been
+released. Stock is returned once. Confirmed and expired reservations still return HTTP 409.
+
 The Python gateway and Compose-published infrastructure ports bind to loopback. The Spring API now defaults to `server.address=127.0.0.1`; `SERVER_ADDRESS` can override it, including through `.env`. Keep the local demo on loopback. Verify on Linux with `ss -ltnp | grep ':8080'` (or `lsof -nP -iTCP:8080 -sTCP:LISTEN`). Do not expose the public development seed credentials or simulated gateway beyond the local machine.
 
 The repeatable development seed uses fixed IDs, relative event dates at insertion and `ON CONFLICT DO NOTHING`. Existing PostgreSQL volumes retain those dates; a months-old demo may contain no currently saleable event. Create a new future event and ticket type through the organizer API/Swagger, then publish it. Use a separate disposable database if a clean seed is needed. Do not delete an existing volume merely to refresh demo fixtures.

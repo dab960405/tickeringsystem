@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Auth } from '../core/auth';
 import { EventDetail, Order } from '../core/models';
+import { Notice } from '../core/notice';
 import { Purchase } from './purchase';
 
 const event: EventDetail = {
@@ -144,6 +145,43 @@ describe('Purchase workflow', () => {
       .flush({ ...order, status: 'PAID', fulfillmentStatus: 'FULFILLED' });
     await second;
     expect(navigate).toHaveBeenCalledWith(['/tickets']);
+  });
+
+  it('recovers a fulfilled purchase when the simulator response is lost', async () => {
+    const payment = purchase.pay(order.id, 'capture');
+    backend.expectOne('/demo/payment').error(new ProgressEvent('error'));
+    await Promise.resolve();
+    const fulfilled: Order = { ...order, status: 'PAID', fulfillmentStatus: 'FULFILLED' };
+    backend.expectOne('/api/v1/orders/order-one').flush(fulfilled);
+
+    expect(await payment).toEqual(fulfilled);
+    backend.expectNone('/demo/payment');
+    expect(navigate).toHaveBeenCalledWith(['/tickets']);
+  });
+
+  it('reports an uncertain payment when reading the order still shows it pending', async () => {
+    const payment = purchase.pay(order.id, 'capture');
+    backend.expectOne('/demo/payment').flush({}, { status: 502, statusText: 'Bad Gateway' });
+    await Promise.resolve();
+    backend.expectOne('/api/v1/orders/order-one').flush(order);
+
+    expect(await payment).toEqual(order);
+    expect(TestBed.inject(Notice).failed()).toBe(true);
+    backend.expectNone('/demo/payment');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('shows a cancelled order after a lost decline response', async () => {
+    const payment = purchase.pay(order.id, 'failure');
+    backend.expectOne('/demo/payment').error(new ProgressEvent('error'));
+    await Promise.resolve();
+    const cancelled: Order = { ...order, status: 'CANCELLED' };
+    backend.expectOne('/api/v1/orders/order-one').flush(cancelled);
+
+    expect(await payment).toEqual(cancelled);
+    expect(TestBed.inject(Notice).message()).toBe('The order is cancelled.');
+    backend.expectNone('/demo/payment');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('clears checkout on logout without persisting credentials', async () => {
