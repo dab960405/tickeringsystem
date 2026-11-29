@@ -87,6 +87,37 @@ describe('Authentication HTTP boundary', () => {
     expect(auth.sessionVersion()).toBe(before);
   });
 
+  it('renews a new sign-in independently of a refresh started before signing out', () => {
+    auth.refresh().subscribe({ error: () => undefined });
+    const oldRefresh = backend.expectOne('/api/v1/auth/refresh');
+
+    auth.logout().subscribe();
+    backend.expectOne('/api/v1/auth/logout').flush(null);
+    auth.login('buyer@example.com', 'example-password').subscribe();
+    backend
+      .expectOne('/api/v1/auth/login')
+      .flush({ accessToken: 'second-login', refreshToken: 'second-refresh', expiresIn: 60 });
+
+    const results: unknown[] = [];
+    http.get('/api/v1/orders').subscribe((orders) => results.push(orders));
+    backend.expectOne('/api/v1/orders').flush({}, { status: 401, statusText: 'Unauthorized' });
+    const refresh = backend.expectOne('/api/v1/auth/refresh');
+    expect(refresh.request.body).toEqual({ refreshToken: 'second-refresh' });
+
+    oldRefresh.flush({ accessToken: 'late', refreshToken: 'late-refresh', expiresIn: 60 });
+    http.get('/api/v1/me/tickets').subscribe((tickets) => results.push(tickets));
+    backend.expectOne('/api/v1/me/tickets').flush({}, { status: 401, statusText: 'Unauthorized' });
+    backend.expectNone('/api/v1/auth/refresh');
+
+    refresh.flush({ accessToken: 'renewed', refreshToken: 'renewed-refresh', expiresIn: 60 });
+    for (const url of ['/api/v1/orders', '/api/v1/me/tickets']) {
+      const retry = backend.expectOne(url);
+      expect(retry.request.headers.get('Authorization')).toBe('Bearer renewed');
+      retry.flush([]);
+    }
+    expect(results).toEqual([[], []]);
+  });
+
   it('does not retry a previous session mutation after another user signs in', () => {
     let failed = false;
     http.post('/api/v1/reservations', { ticketTypeId: 'one', quantity: 1 }).subscribe({
