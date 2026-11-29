@@ -4,7 +4,7 @@ I organized Ticketing around a modular monolith, keeping the core purchase trans
 
 ## System and module overview
 
-I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 implementation has not yet begun; I will verify each increment directly on `main`. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [project governance](adr/ADR-030-single-maintainer-governance.md).
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 now uses a [project-scoped Compose bridge](phase-6/F6-01-compose-network.md). See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [project governance](adr/ADR-030-single-maintainer-governance.md).
 
 Ticketing is a **modular monolith** implemented by `ticketing-api`: domain packages share one Java process and PostgreSQL transactions while owning separate business responsibilities. The remaining Maven modules isolate a shared event envelope and an independent Kafka notification application with MongoDB persistence.
 

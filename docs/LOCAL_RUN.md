@@ -38,7 +38,7 @@ If a reservation release response is lost, repeat the same `DELETE /api/v1/reser
 The buyer receives HTTP 204 when their reservation is already cancelled and its stock has been
 released. Stock is returned once. Confirmed and expired reservations still return HTTP 409.
 
-The Python gateway and Compose-published infrastructure ports bind to loopback. The Spring API now defaults to `server.address=127.0.0.1`; `SERVER_ADDRESS` can override it, including through `.env`. Keep the local demo on loopback. Verify on Linux with `ss -ltnp | grep ':8080'` (or `lsof -nP -iTCP:8080 -sTCP:LISTEN`). Do not expose the public development seed credentials or simulated gateway beyond the local machine.
+The Python gateway and Compose-published infrastructure ports bind to loopback. Both Spring services default to `server.address=127.0.0.1`; `SERVER_ADDRESS` can override it, including through `.env`. Keep the local demo on loopback. Verify on Linux with `ss -ltnp | grep ':8080'` (or `lsof -nP -iTCP:8080 -sTCP:LISTEN`). Do not expose the public development seed credentials or simulated gateway beyond the local machine.
 
 The repeatable development seed uses fixed IDs, relative event dates at insertion and `ON CONFLICT DO NOTHING`. Existing PostgreSQL volumes retain those dates; a months-old demo may contain no currently saleable event. Create a new future event and ticket type through the organizer API/Swagger, then publish it. Use a separate disposable database if a clean seed is needed. Do not delete an existing volume merely to refresh demo fixtures.
 
@@ -128,7 +128,7 @@ docker compose --profile infra up -d
 docker compose ps
 ```
 
-Host ports bind to `127.0.0.1`. Kafka retains its internal listener `kafka:29092`. Previously created containers must be recreated to apply host bind changes, while preserving named volumes. Do not run destructive volume removal.
+Compose creates a bridge per project. Use the same project name for subsequent runs to retain its volumes. To run a second project concurrently, choose distinct host ports for its published services. Host ports bind to `127.0.0.1`. Kafka retains its internal listener `kafka:29092`. Previously created containers must be recreated to apply host bind changes, while preserving named volumes. Do not run destructive volume removal.
 
 When starting the full profile, check that all four services report `healthy` before using them:
 

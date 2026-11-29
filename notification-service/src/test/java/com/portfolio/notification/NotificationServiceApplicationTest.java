@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -14,6 +15,16 @@ import org.springframework.http.ResponseEntity;
 class NotificationServiceApplicationTest {
 
   @Autowired private TestRestTemplate restTemplate;
+
+  @Test
+  void notificationListenerUsesTheConfiguredBindAddress() {
+    new ApplicationContextRunner()
+        .withInitializer(new ConfigDataApplicationContextInitializer())
+        .withPropertyValues("SERVER_ADDRESS=127.0.0.2")
+        .run(context ->
+            assertThat(context.getEnvironment().getProperty("server.address"))
+                .isEqualTo("127.0.0.2"));
+  }
 
   @Test
   void functionalConfigurationRequiresAServerSideKey() {

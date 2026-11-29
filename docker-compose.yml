@@ -92,7 +92,7 @@ services:
 
 networks:
   ticketing-net:
-    name: ticketing-net
+    driver: bridge
 
 volumes:
   postgres-data:
