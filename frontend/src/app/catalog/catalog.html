@@ -64,7 +64,7 @@
             <button
               class="button secondary small"
               [disabled]="data.page === 0"
-              (click)="search(data.page - 1)"
+              (click)="goToPage(data.page - 1)"
             >
               Previous
             </button>
@@ -72,7 +72,7 @@
             <button
               class="button secondary small"
               [disabled]="data.page + 1 >= data.totalPages"
-              (click)="search(data.page + 1)"
+              (click)="goToPage(data.page + 1)"
             >
               Next
             </button>
