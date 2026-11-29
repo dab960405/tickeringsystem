@@ -1,7 +1,5 @@
 # Ticketing Platform
 
-I am Diego Bravo (`dab960405`). I developed Ticketing as an individual portfolio project to study and demonstrate modern software engineering and DevOps. I am responsible for its architecture, implementation, infrastructure, tests and documentation. My goal is a functional, reproducible local application, not an enterprise production platform.
-
 [![CI](https://github.com/dab960405/tickeringsystem/actions/workflows/ci.yml/badge.svg)](https://github.com/dab960405/tickeringsystem/actions/workflows/ci.yml)
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
