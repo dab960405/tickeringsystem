@@ -8,7 +8,8 @@ Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 
 
 ## Documentation and verification
 
-- [Current engineering remediation report](docs/audit/MAIN-REMEDIATION-2026-11-21.md).
+- [Documentation consistency audit](docs/audit/DOCUMENTATION-AUDIT-2026-11-28.md).
+- [Historical engineering remediation report](docs/audit/MAIN-REMEDIATION-2026-11-21.md).
 - [Project progress, verification history and open findings](docs/PROGRESS.md).
 - [Architecture and module boundaries](docs/architecture.md), [Flyway-derived ERD](docs/erd.md), [decisions](docs/decisions.md) and [source-verification policy](docs/engineering-decision-verification.md).
 - [Local run guide](docs/LOCAL_RUN.md), [HTTP example flow](docs/flow.http), [adversarial testing evidence](docs/ADVERSARIAL_TESTING.md).

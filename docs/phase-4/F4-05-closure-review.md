@@ -72,27 +72,27 @@ The proposed contract requires an **explicit independent verdict**, not unilater
 - Any additional frontend, documentation or source changes require **a new successful CI on that final SHA** before acceptance.
 - `docs/LOCAL_RUN.md` contains earlier local smoke evidence; do not claim that a new complete browser E2E test ran unless its actual observations are included.
 
-## F. Formal closure gate
+## F. Historical formal closure gate (superseded by ADR-029)
 
 1. Phase 3 must already be **formally closed**, not merely green.
 2. Original Phase 4 Redis/cache/rate/outage acceptance fulfilled and recorded.
-3. Every H75–H84 disposition reviewed with source, tests, SHA and historical review process conclusion.
+3. Every H75–H84 disposition reviewed with source, tests, SHA and recorded decision.
 4. ADR-022/H84-01 contract expressly accepted or replaced by an approved alternative.
 5. All blocking business-integrity, privacy and security regressions resolved, and new debt assigned an authorized disposition.
 6. Final English documentation, correct branch description, verified CI across Java/Angular/Python for the final SHA.
 7. **independent review in issue #6**, followed by **owner's formal Phase 4 closure**.
 
-**Current status:** Code coverage of Phase 4 scenarios is strong, but architectural and contractual approvals remain open. This dossier is a candidate for review, **not proof of formal closure**. Phase 5 Kafka/outbox/Mongo notification functionality remains BLOCKED.
+**Historical status before ADR-029:** code coverage was strong, but architectural and contractual decisions were still open. The final closure is recorded below. Phase 5 Kafka/outbox/Mongo notification functionality remains BLOCKED.
 
-## G. Prepared review request — not sent
+## G. Historical prepared review request — not sent
 
 > Please review the final main SHA and updated Phase 4 dossier after formal Phase 3 closure. Approve/reject ADR-022 for the SIMULATED provider with particular attention to early-refund NO_OP, a distinct signed event and technical PROJECT recovery. Confirm the H75–H84 evidence matrix, original Redis acceptance criteria, residual finding dispositions and whether Phase 4 can be formally closed. No approval or issue-state change is presumed.
 
-## F4 technical follow-up — 2026-11-22 (developer evidence; not an approval)
+## F4 technical follow-up — 2026-11-22 (maintainer evidence; not an approval)
 
 The durable same-job APPLY/PROJECT recovery regression and distinct signed event behavior stay covered in `OperationWorkerIT` and `OrderPaymentFlowIT`, including previously corrected REV-DEV-01/02 and PostgreSQL/Redis scenarios. A later Angular session-context correction additionally prevents a delayed response from a prior account being displayed or triggering navigation under the next account. New headless Chrome direct/reload deep-route verification is included in the Angular CI workflow; its scope is browser SPA bootstrap and asset loading, not a paid-order E2E flow.
 
-Historic H75–H84 severities are not recreated. ADR-022/H84-01 remains **PROPOSED**, not accepted, and cannot be approved before the Phase 3 formal closure and independent Phase 4 review. AUD-05/ADR-024 has no blanket exception. GitHub [issue #6](https://github.com/dab960405/tickeringsystem/issues/6) remains open; no comments or phase-state changes were made. Use the final SHA/CI in the [engineering verification dossier](../audit/READINESS-VERIFICATION-2026-11-22.md).
+Historic H75–H84 severities are not recreated. At this checkpoint ADR-022/H84-01 was **PROPOSED**; ADR-029 later recorded acceptance. AUD-05/ADR-024 has no blanket exception. GitHub [issue #6](https://github.com/dab960405/tickeringsystem/issues/6) was open at this checkpoint; later decisions and closure are recorded in issue #6. Use the final SHA/CI in the [engineering verification dossier](../audit/READINESS-VERIFICATION-2026-11-22.md).
 
 
 **Exact post-remediation code verification:** [CI #348](https://github.com/dab960405/tickeringsystem/actions/runs/44986963218), `main@e318c46f0623ee2cdebaf2dbe8241b8b7ddf78d7`, completed **SUCCESS**: 410 Java unit tests, 195 PostgreSQL/Redis Testcontainers integrations (including 13/13 ticket-type name races), Maven `clean verify`, Spotless and JaCoCo; Angular 19/19 with a production build, Prettier and **real Google Chrome** direct/deep-route independent reload and legacy bookmark with JS/CSS HTTP 200; Python frontend 11/11 and scripts 3/3. This is GitHub Actions evidence, **not** a fresh local Docker or full paid-order browser E2E run. Any later documentation commit requires separate same-SHA CI verification; neither test success nor this report grants review.
@@ -111,7 +111,7 @@ F3 is **CLOSED BY OWNER-DELEGATED EXCEPTION**, recorded in [F3-03](../phase-3/F3
 
 **Verified RED/GREEN:** [#359 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46195600873) reproduced PAID -> REFUNDED on stale event/job replacement (195/196 integrations); [98bd151 / #361 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46195871178) serialized APPLY per provider event and checked durable dispositions across generations/cycles (196/196). [#363 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46196219387) reproduced fencing reset (1 rather than >2; 197/198 integrations); concurrent same-event cycles test passed. [7168d38 / #365 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) allocates the next token from MAX over participation job generations under the existing effective-job lock, with overflow failure via Math.incrementExact. Three new permanent integration tests. No migrations, external APIs or dependencies changed.
 
-**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. F4 remains OPEN; issue #6 and PR #7 require an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. No merge is authorized by this developer evidence.
+**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. At this checkpoint F4 was OPEN; issue #6 and PR #7 originally required an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. No merge is authorized by this maintainer evidence.
 
 ### Current acceptance matrix at code SHA 7168d38
 

@@ -16,7 +16,7 @@
 
 ## B. Root-cause and scope assessment
 
-Business corrections were tested and the project maintainer authorized their narrow architecture/risk dispositions. The remaining F3 blocker was the **procedural requirement for a separate independent review**, not a demonstrated failing Phase 3 regression. No independent review was performed. The owner instead delegated the power to finish F3, and the delegate exercises a **one-off gate exception**, fully recorded in ADR-027. This is explicitly different from satisfying independent review.
+Business corrections were tested and the project maintainer authorized their narrow architecture/risk dispositions. The remaining F3 blocker was the earlier independent-review requirement, not a demonstrated failing Phase 3 regression. No independent review was performed. The owner instead delegated the power to finish F3, and the delegate exercises a **one-off gate exception**, fully recorded in ADR-027. This is explicitly different from satisfying independent review.
 
 ## C. Final disposition
 
@@ -43,6 +43,6 @@ Pre-closure technical baseline: [`main@7bd140535abf33a810988bbe718be55c6c0d60ac`
 
 ## E. Explicit closure and downstream gates
 
-**Project-owner delegated closure decision: Phase 3 CLOSED, with a recorded one-time procedural exception** to F3's independent historical review process gate under ADR-027. No favorable historical review process opinion is asserted. The implementation and the known architectural exceptions remain subject to remediation if later evidence exposes a concrete defect.
+**Project-owner delegated closure decision: Phase 3 CLOSED, with a recorded one-time procedural exception** to F3's earlier independent-review gate under ADR-027. No independent review was performed. The implementation and the known architectural exceptions remain subject to remediation if later evidence exposes a concrete defect.
 
 **No automatic authorization for later phases:** Phase 4 subsequently closed through its own ADR-029 and issue #6. Phase 5 remains blocked.

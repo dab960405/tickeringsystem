@@ -36,7 +36,7 @@
 | [PaymentOperationService.project / loadCommercialEvidence (129–169, 230–245)](https://github.com/dab960405/tickeringsystem/blob/1004796aac99e2f974ff37bf9b9e3c5bb46ece3c/ticketing-api/src/main/java/com/portfolio/ticketing/operation/service/PaymentOperationService.java#L129-L245) | Reads order/payment status for participation projection; fences job/execution and projection token | Allow the specific snapshot query; no commercial callback in PROJECT, no new financial evidence or locks |
 | [OperationJobService.lockJob (259–290)](https://github.com/dab960405/tickeringsystem/blob/1004796aac99e2f974ff37bf9b9e3c5bb46ece3c/ticketing-api/src/main/java/com/portfolio/ticketing/operation/service/OperationJobService.java#L259-L290) | Reads joined provider evidence with explicit FOR UPDATE OF j | Allow the exact immutable evidence join while locking J only; preserve J/XA fencing and examine implicit FK locks separately |
 
-These proposed exceptions are not a blanket exemption and are not approved by Phase 3 ADR-024/026. Independent review must assess the complete transaction paths, including implicit locks. Prefer no source refactor until the decision establishes whether an owner-module interface is required.
+These proposed exceptions are not a blanket exemption and are not approved by Phase 3 ADR-024/026. The proposal called for assessment of complete transaction paths, including implicit locks. The later maintainer decision accepted the bounded risks under ADR-029. The proposal favored preserving the physical transaction unless evidence required a module-owned interface.
 
 ## D. Baseline verification and remaining gates
 

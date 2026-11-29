@@ -101,7 +101,7 @@ The pre-fix tests exposed `NO_OP` accompanying a real financial change, or `APPL
 - **CI #306:** controlled APPLY/PROJECT interruption during `PENDING → REFUNDED` with semantic uniqueness, final projection and fencing.
 - **Later critical qualification:** Subsequent adversarial REV-DEV-01 found that **recovering the same old early-refund job after a later successful capture could re-run commercial application**. A distinct new provider event must be separated from recovery of the same committed APPLY. The subsequent main correction added a permanent regression; consult [the updated remediation dossier](../audit/MAIN-REMEDIATION-2026-11-21.md) and its final CI evidence.
 
-### Contract decisions requested of the historical review process — not automatically approved
+### Contract decisions evaluated at this historical checkpoint
 
 1. **Changing reference:** May `providerReference=null → non-null` be accepted as constrained enrichment for **the same operation**, or is existing HTTP 409 the definitive contract? Protect against unapproved different references and preserve evidence immutability.
 2. **Early refund:** Should `REFUNDED` received before capture remain `NO_OP` until a **new signed event** (minimal simulated-provider proposal), or should it be automatically reconciled upon later capture? Specify authorization/ordering without fictitious refunds/double effects.

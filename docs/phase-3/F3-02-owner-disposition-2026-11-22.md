@@ -48,9 +48,9 @@ The test suite was executed on GitHub Actions for CI #352; no separate local Doc
 
 ## E. Disposition and release gate
 
-1. **Owner architecture and Phase 3 risk dispositions recorded:** approved, as detailed in ADR-024/ADR-026 and the [AUD register](../audit/PENDING-DECISIONS.md). This is an owner approval, not independent technical audit.
+1. **Owner architecture and Phase 3 risk dispositions recorded:** approved, as detailed in ADR-024/ADR-026 and the [AUD register](../audit/PENDING-DECISIONS.md). This is a maintainer decision, not independent assurance.
 2. **Blocking independent verdict:** [Issue #5](https://github.com/dab960405/tickeringsystem/issues/5) must receive a substantive review (or concrete required corrections) on the exact final SHA and full green CI, including architecture scope and HTTP regression evidence.
-3. **Formal Phase 3 close:** record the review and resulting owner closure decision in F3-01. Until then keep Phase 3 **OPEN**. Do not imply Phase 4 closure or Phase 5 start from Phase 3 code being green.
+3. **Formal Phase 3 close:** record the review and resulting owner closure decision in F3-01. At that checkpoint Phase 3 was OPEN. ADR-027 subsequently recorded its closure. Do not imply Phase 4 closure or Phase 5 start from Phase 3 code being green.
 
 ## Primary sources read after repository inspection
 
@@ -62,4 +62,4 @@ The test suite was executed on GitHub Actions for CI #352; no separate local Doc
 
 ## Superseding owner delegation and formal closure procedure
 
-Later on 2026-11-22, the project maintainer explicitly delegated all powers needed to close Phase 3. This is exercised through [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and recorded in [F3-03](F3-03-delegated-owner-closure-2026-11-22.md). It is an **explicit owner-delegated governance exception**, not a review. Previous statements that F3 is OPEN represent the pre-delegation state. F4 and F5 gates are unchanged.
+Later on 2026-11-22, the project maintainer explicitly accepted the closure risk in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and recorded in [F3-03](F3-03-delegated-owner-closure-2026-11-22.md). It is an **explicit owner-delegated governance exception**, not a review. Previous statements that F3 is OPEN represent the pre-delegation state. F4 and F5 gates are unchanged.
