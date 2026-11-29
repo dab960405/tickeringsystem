@@ -37,7 +37,7 @@ The recursive Git tree of the documentation candidate contains 368 tracked files
 
 ## What not to add
 
-Do not require Kubernetes, service mesh, distributed tracing stack, real payment providers, multi-region databases, SRE staffing, a separate security organization or paid cloud for this project. Retain the existing local infrastructure and learn a small end-to-end vertical slice. Kafka and MongoDB are appropriate as a later learning goal if I explicitly choose the scope; do not confuse a scaffold with delivered functionality. Do not re-open already accepted F3/F4 decisions merely because a more enterprise-grade alternative exists.
+I do not require Kubernetes, a service mesh, a distributed tracing stack, real payment providers, multi-region databases, SRE staffing, a separate security organization or paid cloud for this project. I intend to retain the existing local infrastructure and learn through a small end-to-end vertical slice. Kafka and MongoDB are appropriate as a later learning goal if I explicitly choose the scope; do not confuse a scaffold with delivered functionality. Do not re-open already accepted F3/F4 decisions merely because a more enterprise-grade alternative exists.
 
 ## Sources and validation plan
 
@@ -46,4 +46,4 @@ Do not require Kubernetes, service mesh, distributed tracing stack, real payment
 - [Docker Compose profiles](https://docs.docker.com/compose/how-tos/profiles): target only the services needed for the local demo.
 - [Spring Boot 3.5 application properties](https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html): verify server.address for local listener configuration. These sources support mechanisms; the project code supplies the finding evidence.
 
-Next: reproduce PORT-01 and PORT-02 with existing tests before changing runtime code; keep work narrowly scoped. Run `./mvnw -B clean verify`, frontend `npm ci && npm test && npm run build && npm run format:check`, and the existing Python tests; verify matching CI. Local full-flow verification requires Docker/Java/Node on a suitable host. This report does not certify production readiness, security, every concurrent interleaving, dependency vulnerability status, or the completeness of every test path. Phase 5 remains not authorized.
+My next step is to reproduce PORT-01 and PORT-02 with the existing tests before changing runtime code, keeping the work narrowly scoped. Run `./mvnw -B clean verify`, frontend `npm ci && npm test && npm run build && npm run format:check`, and the existing Python tests; verify matching CI. Local full-flow verification requires Docker/Java/Node on a suitable host. This report does not certify production readiness, security, every concurrent interleaving, dependency vulnerability status, or the completeness of every test path. Phase 5 remains not authorized.
