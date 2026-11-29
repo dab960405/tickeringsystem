@@ -1,12 +1,12 @@
 # Ticketing Platform
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I am Diego Bravo (`dab960405`). I developed Ticketing as an individual portfolio project to study and demonstrate modern software engineering and DevOps. I am responsible for its architecture, implementation, infrastructure, tests and documentation. My goal is a functional, reproducible local application, not an enterprise production platform.
 
 [![CI](https://github.com/dab960405/tickeringsystem/actions/workflows/ci.yml/badge.svg)](https://github.com/dab960405/tickeringsystem/actions/workflows/ci.yml)
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-11-28):** Phases 0–2 are closed. Phases 3 and 4 are closed by Diego Bravo under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. Diego Bravo developed this portfolio project independently to learn and demonstrate modern software engineering and DevOps technologies. It is not intended to represent an enterprise production platform. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
+> **Project status (2026-11-28):** Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
 
 ## Documentation and verification
 
@@ -110,7 +110,7 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 7 | CI/CD evolution and cloud deployment options | Not started |
 | 8 | Polish, documentation and optional improvements | Not started |
 
-Diego Bravo records the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; Phase 5 requires a separate recorded decision.
+I record the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; Phase 5 requires a separate recorded decision.
 
 ## Known boundaries and technical debt
 

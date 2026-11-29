@@ -1,6 +1,6 @@
 # Data model (ERD)
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I use the Flyway migrations as the source of truth for the relational model. I split the ERD into three views to make the domain and operation tables easier to study.
 
 Source of truth: Flyway migrations `V1__create_users.sql` through `V16__commercial_units_and_generations.sql` under `ticketing-api/src/main/resources/db/migration/`. These three diagram views represent all 22 tables from V1–V16. Repeated audit fields are omitted for readability; Flyway DDL remains authoritative. No schema or migration is changed by this document.
 

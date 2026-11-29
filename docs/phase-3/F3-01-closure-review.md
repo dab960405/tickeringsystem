@@ -1,6 +1,6 @@
 # F3-01 — Phase 3 technical closure dossier
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I used this dossier to evaluate the Phase 3 purchase flow, authorization and consistency guarantees. I retain earlier open findings as historical evidence and record their final disposition separately.
 
 > Phase 3 closed on 2026-11-22 under ADR-027; [issue #5](https://github.com/dab960405/tickeringsystem/issues/5), CI #354 at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. No independent review was performed. Phase 4 subsequently closed under ADR-029; Phase 5 remains unauthorized. The dated checkpoints below are historical, not current gates.
 
@@ -66,15 +66,15 @@ Historical regression progression:
 - Correctness, safe logging and API/security impacts verified.
 - No open blocking findings without an authorized risk disposition.
 - A coherent English dossier and traceable evidence on the final `main` SHA.
-- **review in issue #5** and **Diego Bravo's express formal Phase 3 closure**.
+- **review in issue #5** and **my recorded formal Phase 3 closure**.
 
-**Historical determination before owner authorization:** Code remediation for priority business-integrity defects was validated by CI #324; at that point architectural decisions and formal review still kept Phase 3 OPEN. At that checkpoint Phase 4 closure depended on Phase 3 closure. Phase 5 remains BLOCKED.
+**Historical determination before recorded authorization:** Code remediation for priority business-integrity defects was validated by CI #324; at that point architectural decisions and formal review still kept Phase 3 OPEN. At that checkpoint Phase 4 closure depended on Phase 3 closure. Phase 5 remains BLOCKED.
 
 ## E. review request — draft, not posted
 
 > Please inspect main at the final SHA provided in the delivery report and the updated F3-01 dossier. Approve/reject ADR-024 with precise conditions after considering AUD-05's additional module boundary exceptions. Confirm the Phase 3 functional/integrity acceptance matrix, outstanding finding dispositions, and whether Phase 3 may be formally closed. No status change or merge approval is presumed.
 
-## F3 technical follow-up — 2026-11-22 (maintainer evidence; not an approval)
+## F3 technical follow-up — 2026-11-22 (historical implementation evidence)
 
 The latest code correction within existing Phase 3 contracts addresses **BACK-01** with `EventLockService.lockExclusive` on both ticket-type name mutations. The initial [CI #342](https://github.com/dab960405/tickeringsystem/actions/runs/44986036343) reproduced case-folding duplicate create/rename outcomes with five failures. [CI #344](https://github.com/dab960405/tickeringsystem/actions/runs/44986504339) passed all nine new PostgreSQL Testcontainers cases, 191 integrations, 410 Java units, Spotless and JaCoCo. The existing schema and API remain unchanged; no old migration was rewritten. The later source tree adds create/rename cross-path coverage; use its matching final CI for final verdict.
 
@@ -85,7 +85,7 @@ REV-DEV-01/02, audit logging, DTO/BCrypt validation and BACK-04 remain part of t
 
 ## Owner-authorized Phase 3 handoff — 2026-11-22
 
-**Historical 2026-11-22 disposition:** [F3-02](F3-02-owner-disposition-2026-11-22.md) records authorization, code remediation and bounded architectural decisions. Diego Bravo has approved the narrow ADR-024 event-cancellation coordination and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md) for overdue-order and candidate-discovery boundaries. **No cross-module exception is assumed for Phase 4 provider/operation services.** Independent historical review process conformity remains pending in [issue #5](https://github.com/dab960405/tickeringsystem/issues/5).
+**Historical 2026-11-22 disposition:** [F3-02](F3-02-owner-disposition-2026-11-22.md) records authorization, code remediation and bounded architectural decisions. I approved the narrow ADR-024 event-cancellation coordination and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md) for overdue-order and candidate-discovery boundaries. **No cross-module exception is assumed for Phase 4 provider/operation services.** Independent historical review process conformity remains pending in [issue #5](https://github.com/dab960405/tickeringsystem/issues/5).
 
 | Previously open finding | Phase 3 disposition | Code/test evidence |
 | --- | --- | --- |
@@ -95,11 +95,11 @@ REV-DEV-01/02, audit logging, DTO/BCrypt validation and BACK-04 remain part of t
 | AUD-10 | Request-scoped correlation filter, safe header allowlist, generated UUID fallback, MDC cleanup, log pattern and CORS support implemented | `CorrelationIdFilterTest` 4 tests and `GlobalExceptionHandlerTest` 2 HTTP path checks; RED [CI #350](https://github.com/dab960405/tickeringsystem/actions/runs/44988342999), behavioral tests passed in #351 (only Spotless red), full GREEN [CI #352](https://github.com/dab960405/tickeringsystem/actions/runs/44988647465) |
 | AUD-12/H78 | Owner decided subsequent operation-cycle requirements belong to Phase 4, no Phase 3 API or H78 semantic change | `OperationCycleService`, ADR-018 and F4-05; Phase 4 later closed under ADR-029 |
 
-**Gate update:** Priority Phase 3 business-invariant corrections and HTTP correlation regressions have concrete CI evidence, but full end-to-end `clean verify` must pass on the **final** SHA. At that checkpoint the former gate required independent review of the bounded architecture and F3 acceptance matrix. ADR-027 later accepted the missing-review risk. Owner approval alone cannot be presented as the independent verdict. **Do not mark formal Phase 3 CLOSED or authorize Phase 5 while that gate is open.**
+**Gate update:** Priority Phase 3 business-invariant corrections and HTTP correlation regressions have concrete CI evidence, but full end-to-end `clean verify` must pass on the **final** SHA. At that checkpoint the former gate required independent review of the bounded architecture and F3 acceptance matrix. ADR-027 later accepted the missing-review risk. recorded acceptance alone cannot be presented as the independent verdict. **Do not mark formal Phase 3 CLOSED or authorize Phase 5 while that gate is open.**
 
 
 **Validated code baseline:** [CI #352](https://github.com/dab960405/tickeringsystem/actions/runs/44988647465) **COMPLETED SUCCESS** on `main@ff18f1ef59f9d7b92aa607f7ddb04a199bbad1db`, with 410 ticketing-api unit tests and 6 other Java unit tests, 195 PostgreSQL/Redis Testcontainers integration tests, Maven clean verify / JaCoCo / Spotless, Angular 19/19 + Chrome production-route smoke, and 14 Python tests. The subsequent owner-decision documentation commit requires independent same-SHA CI verification; this source-level code evidence is not an independent architectural audit.
 
 ## Formal Phase 3 closure — 2026-11-22 (supersedes historical pending status)
 
-Diego Bravo recorded a strictly **Phase-3-only procedural variance** in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md). Under [F3-03](F3-03-delegated-owner-closure-2026-11-22.md), Phase 3 is **CLOSED BY OWNER-DELEGATED EXCEPTION**, **not** by an independent review. The missing independent opinion remains disclosed rather than invented. The new documentation commit must pass matching CI before GitHub issue #5 is finally closed. All earlier references to F3 being OPEN are an immutable chronology, superseded by this recorded decision. Phase 4 remains OPEN and Phase 5 BLOCKED.
+I recorded a strictly **Phase-3-only procedural variance** in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md). Under [F3-03](F3-03-delegated-owner-closure-2026-11-22.md), Phase 3 is **CLOSED BY OWNER-DELEGATED EXCEPTION**, **not** by an independent review. The missing independent opinion remains disclosed rather than invented. The new documentation commit must pass matching CI before GitHub issue #5 is finally closed. All earlier references to F3 being OPEN are an immutable chronology, superseded by this recorded decision. Phase 4 remains OPEN and Phase 5 BLOCKED.

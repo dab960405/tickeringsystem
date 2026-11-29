@@ -1,6 +1,6 @@
 # ADR-018 — Operation cycles, leases, fencing and projections
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I separated event receipt, job execution and commercial effects to study durable recovery, leases and fencing. The protocol below records the transaction boundaries I adopted.
 
 - **Status:** ACCEPTED
 - **Date:** 2026-11-13

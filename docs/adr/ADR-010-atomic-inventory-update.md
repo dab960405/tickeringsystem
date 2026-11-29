@@ -1,6 +1,6 @@
 # ADR-010 — Conditional atomic inventory update
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I chose atomic conditional inventory updates to prevent overselling while studying PostgreSQL concurrency.
 
 - **Status:** ACCEPTED
 - **Date:** 2026-11-06
@@ -8,7 +8,7 @@
 
 ## Context
 
-Several buyers can attempt to reserve the last units of the same ticket type simultaneously. The system must prevent a negative `available_quantity` and avoid selling the same unit twice. We evaluated three PostgreSQL/JPA concurrency strategies.
+Several buyers can attempt to reserve the last units of the same ticket type simultaneously. The system must prevent a negative `available_quantity` and avoid selling the same unit twice. I evaluated three PostgreSQL/JPA concurrency strategies.
 
 ## Options considered
 

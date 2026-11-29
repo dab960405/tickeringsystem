@@ -1,6 +1,6 @@
 # Documentation audit — 2026-11-28
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I reviewed the repository documentation against the implementation, closure records and exact-SHA CI. I corrected inconsistencies without rewriting runtime behavior.
 
 ## Scope and method
 
@@ -10,7 +10,7 @@ Immutable baseline `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` (CI #376, all
 
 | Finding | Correction |
 | --- | --- |
-| Multi-role approval terminology incompatible with a individual portfolio | ADR-030 identifies Diego Bravo as the sole owner and developer. Historical missing independent review is explicitly retained; no fictitious sign-off. |
+| Multi-role approval terminology incompatible with an individual portfolio | ADR-030 records my individual ownership and first-person documentation policy. Historical missing independent review is explicitly retained; no fictitious sign-off. |
 | README/progress/architecture/decision register showed closed phases or accepted ADRs as pending | Current status reconciled with CI #376 and the closure records; historical checkpoints labeled. |
 | Phase 5 readiness assumed F3/F4 still open | Prior closure gates satisfied; ADR-023 design/start authorization still pending. No messaging implementation authorized. |
 | ADR-018/019 and architecture described only same-job recovery | Clarify durable provider-event outcome across generations/cycles, monotonic participation token, E → PE → J → XA, contended CLAIM SKIP LOCKED, and the initial-cycle-only production scope. |

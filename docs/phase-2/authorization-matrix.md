@@ -1,8 +1,8 @@
 # Phase 2 authorization matrix
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I defined this matrix to verify that roles and resource ownership are enforced consistently. I use controller and integration tests as evidence, not the UI alone.
 
-**Historical status:** Phase 2 was formally closed on 2026-11-13 with explicit project-owner authorization. CI run #154 validated isolation scenarios against SHA `06490392e86866094ee9dddbff450f4e76e646ad`; run [#43545520476](https://github.com/dab960405/tickeringsystem/actions/runs/43545520476) validated the pre-closure HEAD `7146517ef80f3fe350a57d00e272f66b59ffc923`.
+**Historical status:** Phase 2 was formally closed on 2026-11-13 with explicit project-recorded authorization. CI run #154 validated isolation scenarios against SHA `06490392e86866094ee9dddbff450f4e76e646ad`; run [#43545520476](https://github.com/dab960405/tickeringsystem/actions/runs/43545520476) validated the pre-closure HEAD `7146517ef80f3fe350a57d00e272f66b59ffc923`.
 
 **Sources of truth:** `SecurityConfig`, service-level `@PreAuthorize` declarations and associated HTTP/integration tests. This matrix describes the effective design; it does not replace test execution against the current SHA.
 

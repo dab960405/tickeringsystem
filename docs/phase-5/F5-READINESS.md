@@ -1,8 +1,8 @@
 # Phase 5 entry readiness — Ticketing
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I use this readiness checklist to decide when to begin Phase 5. I distinguish completed prerequisites from the still-pending design and start decisions.
 
-**Updated:** 2026-11-28 (America/Bogota). **Status:** BLOCKED — NOT AUTHORIZED TO IMPLEMENT. `main` is the sole permanent branch. Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; Diego Bravo must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
+**Updated:** 2026-11-28 (America/Bogota). **Status:** BLOCKED — NOT AUTHORIZED TO IMPLEMENT. `main` is the sole permanent branch. Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; I must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
 
 ## Current entry checklist
 
@@ -15,7 +15,7 @@
 | Phase 5 implementation authorization | Pending |
 | New Phase 5 integration and full local acceptance | Not executed |
 
-H78 production later-cycle activation is deferred, not silently moved into Phase 5. No independent review was performed. Diego Bravo retains decision accountability under [ADR-030](../adr/ADR-030-single-maintainer-governance.md). Preserve simulated-only payments/notifications, no external provisioning and the existing acceptance matrix. This document does not authorize messaging work.
+H78 production later-cycle activation is deferred, not silently moved into Phase 5. No independent review was performed. I retain decision accountability under [ADR-030](../adr/ADR-030-single-maintainer-governance.md). Preserve simulated-only payments/notifications, no external provisioning and the existing acceptance matrix. This document does not authorize messaging work.
 
 ## Historical readiness assessment (2026-11-21 to 2026-11-22)
 
@@ -77,11 +77,11 @@ Do **NOT** create functional Kafka producers, topics, relay publishers, consumer
 - **Remaining gates:** independently approve or explicitly reject AUD-03/05/10/12 contracts, ADR-024/022, then F3 technical conformance/owner formal closure, F4 conformance/owner formal closure, finally approve ADR-023 and explicitly authorize Phase 5 implementation. Do not implement Kafka relay, consumers or Mongo notifications before authorization.
 
 
-**Exact post-remediation code verification:** [CI #348](https://github.com/dab960405/tickeringsystem/actions/runs/44986963218), `main@e318c46f0623ee2cdebaf2dbe8241b8b7ddf78d7`, completed **SUCCESS**: 410 Java unit tests, 195 PostgreSQL/Redis Testcontainers integrations (including 13/13 ticket-type name races), Maven `clean verify`, Spotless and JaCoCo; Angular 19/19 with a production build, Prettier and **real Google Chrome** direct/deep-route independent reload and legacy bookmark with JS/CSS HTTP 200; Python frontend 11/11 and scripts 3/3. This is GitHub Actions evidence, **not** a fresh local Docker or full paid-order browser E2E run. Any later documentation commit requires separate same-SHA CI verification; neither test success nor this report grants Diego Bravo acceptance.
+**Exact post-remediation code verification:** [CI #348](https://github.com/dab960405/tickeringsystem/actions/runs/44986963218), `main@e318c46f0623ee2cdebaf2dbe8241b8b7ddf78d7`, completed **SUCCESS**: 410 Java unit tests, 195 PostgreSQL/Redis Testcontainers integrations (including 13/13 ticket-type name races), Maven `clean verify`, Spotless and JaCoCo; Angular 19/19 with a production build, Prettier and **real Google Chrome** direct/deep-route independent reload and legacy bookmark with JS/CSS HTTP 200; Python frontend 11/11 and scripts 3/3. This is GitHub Actions evidence, **not** a fresh local Docker or full paid-order browser E2E run. Any later documentation commit requires separate same-SHA CI verification; neither test success nor this report grants my recorded acceptance.
 
 ## Owner-authorized Phase 3 remediation update — 2026-11-22
 
-Diego Bravo has approved bounded Phase 3 architectural and risk dispositions recorded in [F3-02](../phase-3/F3-02-owner-disposition-2026-11-22.md), [ADR-024](../adr/ADR-024-event-cancellation-transactional-exception.md) and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md). The new HTTP correlation filter and tests do not implement notification delivery. **Independent Diego Bravo Phase 3 conformity and formal phase closure are still required**, followed by independent Phase 4 decisions (including ADR-022/H84-01) and formal closure before any separate Phase 5 authorization. The Phase 5 status remains **BLOCKED**. No Kafka, MongoDB or outbox delivery was added.
+I approved bounded Phase 3 architectural and risk dispositions recorded in [F3-02](../phase-3/F3-02-owner-disposition-2026-11-22.md), [ADR-024](../adr/ADR-024-event-cancellation-transactional-exception.md) and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md). The new HTTP correlation filter and tests do not implement notification delivery. **Independent Phase 3 review and formal phase closure are still required**, followed by independent Phase 4 decisions (including ADR-022/H84-01) and formal closure before any separate Phase 5 authorization. The Phase 5 status remains **BLOCKED**. No Kafka, MongoDB or outbox delivery was added.
 
 ## Superseding Phase 3 governance status — 2026-11-22
 

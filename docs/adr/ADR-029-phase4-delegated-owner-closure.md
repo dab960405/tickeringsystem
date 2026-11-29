@@ -1,6 +1,6 @@
 # ADR-029 — Phase 4 closure and recorded review-risk exception
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I accepted the Phase 4 closure risks only within the documented scope, after the required integration and CI checks passed.
 
 - **Status:** ACCEPTED, 2026-11-28 (America/Bogota); Phase 4 CLOSED after integration and CI.
 - **Scope:** Phase 4 only; no independent review was performed.
@@ -8,7 +8,7 @@
 
 ## Context and authority
 
-Diego Bravo expressly accepted the one-time Phase 4 closure exception, including the bounded decisions, CI gates and residual risks recorded below. The decision does not represent an independent review or Phase 5 authorization. ADR-027 remains a historical Phase 3-only decision.
+I expressly accepted the one-time Phase 4 closure exception, including the bounded decisions, CI gates and residual risks recorded below. The decision does not represent an independent review or Phase 5 authorization. ADR-027 remains a historical Phase 3-only decision.
 
 ## Alternatives and decision
 
@@ -22,7 +22,7 @@ Diego Bravo expressly accepted the one-time Phase 4 closure exception, including
 - **ADR-028/AUD-05:** accept only the four named read/coordination paths and the event-specific PE serialization lock in APPLY, no arbitrary cross-module writes or broad coupling exemption. Preserve E -> PE -> J -> XA ordering, implicit FK lock controls, physical transactions, fencing, append-only evidence and after-commit Redis behavior. Reopen for new cross-module accesses, lock or FK changes.
 - **H78/AUD-12:** the detailed original 03-E criterion is unavailable; no assertion of historical compliance beyond observed evidence. As an explicit maintainer scope decision, this Phase 4 portfolio release includes production initial-cycle registration, job replacement/recovery, monotonic participation fencing, and persistent multi-cycle capability with fixture-tested cross-cycle idempotence. Production subsequent-cycle activation is deferred; no public/admin API, scheduler or invented trigger. This accepts the missing-requirement risk and changes the closure scope explicitly rather than silently declaring the original requirement met. If recovered requirements conflict, reopen H78 and approve eligibility, authority, locking and tests before implementation; do not silently carry it into Kafka.
 - **H75–H84:** accept developer-tested mechanisms and documented scope dispositions for this release only. Original severities unavailable and not invented. No proof of all interleavings, financial correctness outside simulated provider, production security certification, or full paid-order browser E2E.
-- **Independent review:** NOT OBTAINED; Diego Bravo accepted this one-time procedural variance, not technical approval by a third party. Reopen any reproducible defect or contradictory recovered requirement.
+- **Independent review:** NOT OBTAINED; I accepted this one-time procedural variance, not technical approval by a third party. Reopen any reproducible defect or contradictory recovered requirement.
 
 ## Evidence and gates
 

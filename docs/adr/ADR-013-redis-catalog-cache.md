@@ -1,6 +1,6 @@
 # ADR-013 — Redis cache for catalog metadata
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I implemented catalog metadata caching in Redis to study cache-aside, TTL and invalidation while keeping PostgreSQL authoritative.
 
 - **Date:** 2026-11-07
 - **Status:** ACCEPTED

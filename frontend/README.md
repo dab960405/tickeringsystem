@@ -1,6 +1,6 @@
 # Ticketing Angular frontend
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I built this Angular client to demonstrate the buyer's journey through the existing API. I use a localhost Python gateway for the simulated payment flow rather than exposing signing secrets to the browser.
 
 A buyer-facing application built with Angular 22.2.6, Angular CLI 22.2.7 and strict TypeScript. It preserves the existing Java API contracts for the event catalog, authentication, reservations, orders, simulated payments, refunds and tickets. The Python server is a **local-only development tool** that serves the compiled Angular bundle and signs simulated payment webhooks.
 

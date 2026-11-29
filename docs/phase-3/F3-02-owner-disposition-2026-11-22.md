@@ -1,11 +1,11 @@
-# F3-02 — Phase 3 maintainer decision register (historical)
+# F3-02 — Phase 3 decision register (historical)
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I recorded the architectural and contract decisions I needed to complete Phase 3, including the limits of the cross-module persistence exceptions.
 
 > Phase 3 closed on 2026-11-22 under ADR-027; [issue #5](https://github.com/dab960405/tickeringsystem/issues/5), CI #354 at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. No independent review was performed. Phase 4 subsequently closed under ADR-029; Phase 5 remains unauthorized. Earlier pending gates below are preserved as history.
 
 **Date:** 2026-11-22. **Repository:** `dab960405/tickeringsystem`, permanent branch `main`.  
-**Authorization:** Diego Bravo recorded the Phase 3 code, architecture and contract decisions below. This historical record does not claim an independent review or a signed GitHub approval.
+**Authorization:** I recorded the Phase 3 code, architecture and contract decisions below. This historical record does not claim an independent review or a signed GitHub approval.
 **Status at this historical checkpoint:** OPEN; later closed under ADR-027. Owner disposition of the identified risks is recorded below. No Kafka/Mongo/notification Phase 5 functionality is authorized.
 
 ## A. Identification
@@ -46,11 +46,11 @@ Verification command on a Docker-capable development machine:
 ./mvnw -B clean verify
 ```
 
-The test suite was executed on GitHub Actions for CI #352; no separate local Docker/Testcontainers execution is claimed in the developer's environment. Existing concurrency tests establish sampled scenarios, not an exhaustive proof of all possible schedules.
+The test suite was executed on GitHub Actions for CI #352; no separate local Docker/Testcontainers execution is claimed in a separate local environment. Existing concurrency tests establish sampled scenarios, not an exhaustive proof of all possible schedules.
 
 ## E. Disposition and release gate
 
-1. **Owner architecture and Phase 3 risk dispositions recorded:** approved, as detailed in ADR-024/ADR-026 and the [AUD register](../audit/PENDING-DECISIONS.md). This is a maintainer decision, not independent assurance.
+1. **Architecture and Phase 3 risk dispositions recorded:** approved, as detailed in ADR-024/ADR-026 and the [AUD register](../audit/PENDING-DECISIONS.md). This is my recorded decision, not independent assurance.
 2. **Blocking independent verdict:** [Issue #5](https://github.com/dab960405/tickeringsystem/issues/5) must receive a substantive review (or concrete required corrections) on the exact final SHA and full green CI, including architecture scope and HTTP regression evidence.
 3. **Formal Phase 3 close:** record the review and resulting owner closure decision in F3-01. At that checkpoint Phase 3 was OPEN. ADR-027 subsequently recorded its closure. Do not imply Phase 4 closure or Phase 5 start from Phase 3 code being green.
 
@@ -64,4 +64,4 @@ The test suite was executed on GitHub Actions for CI #352; no separate local Doc
 
 ## Superseding owner delegation and formal closure procedure
 
-Later on 2026-11-22, Diego Bravo explicitly accepted the closure risk in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and recorded in [F3-03](F3-03-delegated-owner-closure-2026-11-22.md). It is an **explicit owner-delegated governance exception**, not a review. Previous statements that F3 is OPEN represent the pre-delegation state. F4 and F5 gates are unchanged.
+Later on 2026-11-22, I explicitly accepted the closure risk in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and recorded in [F3-03](F3-03-delegated-owner-closure-2026-11-22.md). It is an **explicit owner-delegated governance exception**, not a review. Previous statements that F3 is OPEN represent the pre-delegation state. F4 and F5 gates are unchanged.

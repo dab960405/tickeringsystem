@@ -1,12 +1,12 @@
 # Ticketing project progress
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I maintain this record to track my implementation milestones, technical decisions, regression tests and remaining work. I separate current status from historical checkpoints.
 
 **Updated:** 2026-11-28 (America/Bogota). **Permanent branch:** `main` only; temporary task branches are permitted. Former `dev` references are historical.
 
 ## Current status and gates
 
-Phases 0–2 are closed. Phases 3 and 4 are closed by Diego Bravo under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful.
+Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful.
 
 - [Phase 3 closure](phase-3/F3-03-delegated-owner-closure-2026-11-22.md) and [issue #5](https://github.com/dab960405/tickeringsystem/issues/5); [Phase 4 closure](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) and [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023).
 - ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 remains PROPOSED. H78 later-cycle production activation is deferred; original detailed criterion unavailable. No full paid-order browser E2E or exhaustive concurrency proof is claimed.
@@ -14,7 +14,7 @@ Phases 0–2 are closed. Phases 3 and 4 are closed by Diego Bravo under the reco
 
 ## Portfolio review
 
-[Portfolio engineering review](audit/PORTFOLIO-REVIEW-2026-11-28.md) records the learning-oriented scope, source-confirmed retry/backoff discrepancies and reproducibility risks. Diego Bravo owns all decisions; no runtime correction or Phase 5 start is implied by the review.
+[Portfolio engineering review](audit/PORTFOLIO-REVIEW-2026-11-28.md) records the learning-oriented scope, source-confirmed retry/backoff discrepancies and reproducibility risks. I retain responsibility for all decisions; no runtime correction or Phase 5 start is implied by the review.
 
 ## Historical implementation and verification record
 
@@ -187,7 +187,7 @@ Commit `889a5c5521c6f47f0604002c2d0425e31f534031` was integrated into the old `d
 
 ## Phase 2 authorization audit and formal closure (2026-11-13)
 
-**Historical formal status: CLOSED with explicit owner approval.** Diego Bravo's authorization followed comparison of specification criteria with [the authorization matrix](phase-2/authorization-matrix.md), [ADR-021](adr/ADR-021-phase-2-authorization-resource-concealment.md), JWT-based ownership tests and CI evidence.
+**Historical formal status: CLOSED with explicit recorded acceptance.** My authorization followed comparison of specification criteria with [the authorization matrix](phase-2/authorization-matrix.md), [ADR-021](adr/ADR-021-phase-2-authorization-resource-concealment.md), JWT-based ownership tests and CI evidence.
 
 - The matrix classifies HTTP endpoints by method, functional role, ownership and expected response.
 - ADR-021 maps foreign-owned and nonexistent private resources to concealed 404 while retaining 403 for missing functional roles.
@@ -220,15 +220,15 @@ The original acceptance wording in specification `22 requires a role-test matrix
 
 CI #154 ran **479 tests** (373 `ticketing-api`, 5 `common-events`, 1 `notification-service` Surefire = 379; API Failsafe = 100), zero failures/errors/skips; JaCoCo/Spotless and report uploads succeeded. Historical [run #43545520476](https://github.com/dab960405/tickeringsystem/actions/runs/43545520476) also validated HEAD `7146517ef80f3fe350a57d00e272f66b59ffc923` with successful Maven/coverage/Spotless and 100 API integration tests.
 
-A later document-only HEAD `c25e0d323edf32e86b3590df0131d0fe87181b29` differed from the code SHA only in this progress file; its own CI was required before calling that newer HEAD verified. The Phase 2 closure approval remained an independent owner decision, not a consequence of CI.
+A later document-only HEAD `c25e0d323edf32e86b3590df0131d0fe87181b29` differed from the code SHA only in this progress file; its own CI was required before calling that newer HEAD verified. The Phase 2 closure approval remained an independent recorded decision, not a consequence of CI.
 
 ## 2026-11-14 closure dossier preparation
 
-Diego Bravo authorized **preparation and technical validation** for F3/F4, not unilateral architectural acceptance. [F3-01](phase-3/F3-01-closure-review.md), [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md), the ERD up to V16 and [F4-05](phase-4/F4-05-closure-review.md) were assembled.
+At this checkpoint, I authorized preparation and technical validation of F3/F4, without accepting the outstanding architectural decisions. [F3-01](phase-3/F3-01-closure-review.md), [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md), the ERD up to V16 and [F4-05](phase-4/F4-05-closure-review.md) were assembled.
 
 The rollback regression was added in `4d381899`, SQL fixture repaired in `c18d9f2` and stock baseline assertion corrected in `9d11d833`. CI #313 failed on fixture SQL; #314 failed on an incorrect initial inventory expectation. [CI #315](https://github.com/dab960405/tickeringsystem/actions/runs/43654824223) succeeded with 390 units, 171 integrations and `EventGuardConcurrencyIT` 10/10. [CI #317](https://github.com/dab960405/tickeringsystem/actions/runs/43655953752) succeeded with 390 units, 171 integrations, `OrderPaymentFlowIT` 36/36, `OperationWorkerIT` 12/12, JaCoCo and Spotless.
 
-The [double-check policy](engineering-decision-verification.md) was applied to ADR-024 (Spring Framework, PostgreSQL and Spring Modulith) and ADR-022 (PostgreSQL, Java HMAC and IETF RFC 9110), and cross-referenced in CI #318. **None of these developer recommendations constitutes ADR acceptance or a phase closure.**
+The [double-check policy](engineering-decision-verification.md) was applied to ADR-024 (Spring Framework, PostgreSQL and Spring Modulith) and ADR-022 (PostgreSQL, Java HMAC and IETF RFC 9110), and cross-referenced in CI #318. **None of these technical recommendations constitutes ADR acceptance or a phase closure.**
 
 ## Technical debt and deferred scope
 
@@ -244,7 +244,7 @@ The [double-check policy](engineering-decision-verification.md) was applied to A
 - [flow.http](flow.http) is a manual sample, **not** run automatically in CI. The HMAC signature must be generated over the exact JSON bytes.
 - [Historical adversarial report](ADVERSARIAL_TESTING.md) contains reproducible red observations from an earlier SHA. Later production regressions were committed; the historical report was intentionally not overwritten.
 - Angular and Python are part of the **current** CI, in addition to Java. A passing workflow still does not establish a full production penetration test, accessibility audit or mathematical proof of concurrency.
-- Before closing F3/F4, review exact main HEAD and complete green CI, the current acceptance matrices, all relevant regression test XML, and the former review gate's **explicit verdict** on ADR-024 and ADR-022 in that order. Diego Bravo must then authorize each phase's formal closure separately.
+- Before closing F3/F4, review exact main HEAD and complete green CI, the current acceptance matrices, all relevant regression test XML, and the historical independent-review decision on ADR-024 and ADR-022 in that order. I would then authorize each phase's formal closure separately.
 - **Do not implement Phase 5.** Its design may be reviewed and a readiness document prepared, but Kafka/outbox/Mongo functional implementation stays blocked.
 
 ## Reference commands (safe local checkout)
@@ -269,7 +269,7 @@ Review uncommitted local changes before switching/pulling. Do not delete Docker 
 
 **Verified RED/GREEN:** [#359 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46195600873) reproduced PAID -> REFUNDED on stale event/job replacement (195/196 integrations); [98bd151 / #361 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46195871178) serialized APPLY per provider event and checked durable dispositions across generations/cycles (196/196). [#363 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46196219387) reproduced fencing reset (1 rather than >2; 197/198 integrations); concurrent same-event cycles test passed. [7168d38 / #365 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) allocates the next token from MAX over participation job generations under the existing effective-job lock, with overflow failure via Math.incrementExact. Three new permanent integration tests. No migrations, external APIs or dependencies changed.
 
-**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. F4 remains OPEN; issue #6 and PR #7 require an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. No merge is authorized by this developer evidence.
+**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. At this checkpoint, F4 remained OPEN; issue #6 and PR #7 recorded the earlier independent-review requirement on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. At that point, the evidence did not authorize integration.
 
 ## Final technical candidate update — 2026-11-28
 
@@ -282,4 +282,4 @@ ADR-018 claim-lock discrepancy is technically corrected: CLAIM uses `FOR UPDATE 
 
 ## Current closure record
 
-Diego Bravo accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.
+I accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.

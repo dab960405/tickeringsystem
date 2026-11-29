@@ -1,6 +1,6 @@
 # ADR-011 — Order creation and payment webhook idempotency
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I chose persistent idempotency keys and provider-event identities to protect orders and payment callbacks against repeated requests.
 
 - **Status:** ACCEPTED
 - **Date:** 2026-11-06

@@ -1,6 +1,6 @@
 # F4-03 — Cross-cutting PostgreSQL lock audit
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I inspected explicit and implicit lock acquisition across the operation and purchase flows. I retain this audit to explain why the global ordering and revalidation rules matter.
 
 - **Date:** 2026-11-14.
 - **Scope:** H75, H76 and H83, under ADR-016.

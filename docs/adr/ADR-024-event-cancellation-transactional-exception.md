@@ -1,12 +1,12 @@
 # ADR-024 — Narrow transactional exception for event cancellation
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I retained a narrow transactional exception for event cancellation because preserving atomicity and lock ordering was more important than an untested separation of persistence interfaces.
 
 - **Status:** ACCEPTED on 2026-11-22 as a strictly bounded exception; Phase 3 closed under ADR-027 without independent review.
 - **Date:** 2026-11-14
 - **Phase:** 3
 - **Related:** [ADR-016](ADR-016-global-lock-order.md), [F3-01](../phase-3/F3-01-closure-review.md).
-- **Scope:** Owner approval covers only the existing event-cancellation coordinator and invariants below. It does **not** authorize broad refactors, migrations, new public APIs or other cross-module persistence exceptions.
+- **Scope:** recorded acceptance covers only the existing event-cancellation coordinator and invariants below. It does **not** authorize broad refactors, migrations, new public APIs or other cross-module persistence exceptions.
 
 ## Context
 
@@ -20,7 +20,7 @@ The flow acquires E FOR UPDATE → sorted T → sorted R FOR UPDATE → sorted O
 | --- | --- | --- | --- |
 | Keep cross-module access silently | Zero changes | Hides architecture violation | Rejected |
 | **Accept a narrow exception for this coordinator** | Preserves one transaction, locks and successful regressions; simpler for portfolio | Explicit coupling across modules | **Recommended for approval** |
-| Refactor to other modules' application-service interfaces | Improves boundary isolation | May reopen atomicity, lock ordering and races | If evidence or Diego Bravo decision requires it |
+| Refactor to other modules' application-service interfaces | Improves boundary isolation | May reopen atomicity, lock ordering and races | If evidence or my decision requires it |
 | Saga/asynchronous compensations | Decoupling | Changes business semantics, distributed consistency and infrastructure | Outside Phase 3 |
 
 ## Precise proposed conditions
@@ -61,10 +61,10 @@ Preserve these constraints when assessing any refactor:
 - [PostgreSQL 17 — explicit locking and deadlocks](https://www.postgresql.org/docs/17/explicit-locking.html).
 - [Spring Modulith — module verification](https://docs.spring.io/spring-modulith/reference/verification.html).
 
-**Closure record:** [issue #5](https://github.com/dab960405/tickeringsystem/issues/5) and ADR-027. Diego Bravo accepted this specific exception; it is not a Spring/PostgreSQL vendor recommendation.
+**Closure record:** [issue #5](https://github.com/dab960405/tickeringsystem/issues/5) and ADR-027. I accepted this specific exception; it is not a Spring/PostgreSQL vendor recommendation.
 
 
-## Owner authorization and scope check — 2026-11-22
+## recorded authorization and scope check — 2026-11-22
 
 The owner expressly authorized architectural and code decisions needed for Phase 3 closure. After reviewing current `main` sources and the repository's ADR-016, the selected option is the **narrow exception**, not a redesign into multiple physical transactions or an asynchronous saga. The base technical regression evidence is [CI #349](https://github.com/dab960405/tickeringsystem/actions/runs/44987202435), `main@9d843c6d0bd78f8bf1fd5d56231c8ed96ba66917`, with 195 integration tests passing.
 

@@ -1,6 +1,6 @@
 # ADR-020 — Completion of the Phase 4 Redis scope
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I completed the Redis learning scope by implementing the previously deferred caching, reservation projection and rate-limiting behaviors.
 
 - **Status:** ACCEPTED
 - **Date:** 2026-11-13

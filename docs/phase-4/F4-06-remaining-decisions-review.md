@@ -1,13 +1,13 @@
 # F4-06 — Remaining Phase 4 decisions and source evidence
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I evaluated the unresolved Phase 4 decisions before the final corrections and closure. I retain the original reasoning as a historical checkpoint.
 
 > Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. The following proposal is retained as historical reasoning, not a current pending approval.
 
 - Date: 2026-11-28.
 - Status at historical checkpoint: review candidate before final corrections; see F4-07 for closure.
 - Review baseline: [1004796aac99e2f974ff37bf9b9e3c5bb46ece3c](https://github.com/dab960405/tickeringsystem/commit/1004796aac99e2f974ff37bf9b9e3c5bb46ece3c).
-- Temporary work branch: `fix/phase4-closure`, created with owner authorization from the verified baseline. At that checkpoint main remained unchanged; PR #7 subsequently merged.
+- Temporary work branch: `fix/phase4-closure`, created with recorded authorization from the verified baseline. At that checkpoint main remained unchanged; PR #7 subsequently merged.
 - [CI #354](https://github.com/dab960405/tickeringsystem/actions/runs/44990486336): historical successful baseline, 416 Java unit and 195 integration tests; all three jobs successful. No new local test execution or independent verdict is claimed.
 - [Issue #6](https://github.com/dab960405/tickeringsystem/issues/6) remains the independent Phase 4 review gate. ADR-027 applies only to the already closed Phase 3.
 
@@ -38,7 +38,7 @@
 | [PaymentOperationService.project / loadCommercialEvidence (129–169, 230–245)](https://github.com/dab960405/tickeringsystem/blob/1004796aac99e2f974ff37bf9b9e3c5bb46ece3c/ticketing-api/src/main/java/com/portfolio/ticketing/operation/service/PaymentOperationService.java#L129-L245) | Reads order/payment status for participation projection; fences job/execution and projection token | Allow the specific snapshot query; no commercial callback in PROJECT, no new financial evidence or locks |
 | [OperationJobService.lockJob (259–290)](https://github.com/dab960405/tickeringsystem/blob/1004796aac99e2f974ff37bf9b9e3c5bb46ece3c/ticketing-api/src/main/java/com/portfolio/ticketing/operation/service/OperationJobService.java#L259-L290) | Reads joined provider evidence with explicit FOR UPDATE OF j | Allow the exact immutable evidence join while locking J only; preserve J/XA fencing and examine implicit FK locks separately |
 
-These proposed exceptions are not a blanket exemption and are not approved by Phase 3 ADR-024/026. The proposal called for assessment of complete transaction paths, including implicit locks. The later maintainer decision accepted the bounded risks under ADR-029. The proposal favored preserving the physical transaction unless evidence required a module-owned interface.
+These proposed exceptions are not a blanket exemption and are not approved by Phase 3 ADR-024/026. The proposal called for assessment of complete transaction paths, including implicit locks. I later accepted the bounded risks under ADR-029. The proposal favored preserving the physical transaction unless evidence required a module-owned interface.
 
 ## D. Baseline verification and remaining gates
 

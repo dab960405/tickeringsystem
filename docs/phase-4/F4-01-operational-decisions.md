@@ -1,6 +1,6 @@
 # F4-01 — Operational decisions and compatibility
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I set these operational limits to make recovery behavior predictable in the local demo, with bounded transactions, leases and retry settings.
 
 - **Date:** 2026-11-13.
 - **Historical baseline SHA:** `c6917e152c5440fbd346b1f21e1b98d065bca519`.

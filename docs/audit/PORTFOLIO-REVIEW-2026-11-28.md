@@ -1,6 +1,6 @@
 # Portfolio engineering review — Ticketing
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I reviewed Ticketing against its actual purpose: a local, individual learning portfolio. I prioritized source-confirmed discrepancies and reproducibility risks over unnecessary enterprise complexity.
 
 **Date:** 2026-11-28 (America/Bogota). **Scope:** a learning-oriented local portfolio; no enterprise production, real payments, real email, paid cloud or team process required. Review baseline: `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` (CI #376), documentation candidate `8ca7b1760180885dab7accc2e2fb041bdf276253` (CI #384/#385 SUCCESS before this change). Final documentation requires its own CI.
 
@@ -33,11 +33,11 @@ The recursive Git tree of the documentation candidate contains 368 tracked files
 | PORT-07 | Medium; evidence gap, not failing functionality | CI runs Java integration, Angular unit/build and real Chrome deep-link smoke separately. It does not perform a complete browser purchase against the running PostgreSQL/Redis/API/gateway stack. | Make one reproducible local smoke walkthrough the next milestone: login, reserve, order, capture, ticket, refund; verify state after refresh. Prefer the existing local helpers rather than adding a new E2E framework first. |
 | PORT-08 | Low; configuration/documentation mismatch | .env.example Spanish comments promised a notification GET API that does not exist, notification-service POM description claimed delivery, full Compose profile only contains infrastructure. | Correct comments and nonbehavioral Maven description; retain all actual values and service definitions. Clearly label scaffolding. |
 | PORT-09 | Low; CI duplication | Workflow runs on every push and pull_request; concurrency groups use github.ref, so branch and PR runs may both execute for the same SHA (#384/#385). | Optional simplification: restrict push checks to main and retain PR checks when appropriate. Existing CI is reliable; avoid altering it solely for aesthetic reasons. |
-| PORT-10 | Low; terminology and attribution | Prior multi-role and generic maintainer language conflicts with the individual project. | Explicit name Diego Bravo in all 52 existing Markdown files, plus this report; ADR-030 clarifies ownership, purpose and retained evidence. Historical Git paths/PRs/issues remain immutable. |
+| PORT-10 | Low; terminology and attribution | Prior multi-role and generic maintainer language conflicts with the individual project. | I rewrote the maintained documentation in first person; ADR-030 clarifies ownership, purpose and retained evidence. Historical Git paths/PRs/issues remain immutable. |
 
 ## What not to add
 
-Do not require Kubernetes, service mesh, distributed tracing stack, real payment providers, multi-region databases, SRE staffing, a separate security organization or paid cloud for this project. Retain the existing local infrastructure and learn a small end-to-end vertical slice. Kafka and MongoDB are appropriate as a later learning goal if Diego Bravo explicitly chooses the scope; do not confuse a scaffold with delivered functionality. Do not re-open already accepted F3/F4 decisions merely because a more enterprise-grade alternative exists.
+Do not require Kubernetes, service mesh, distributed tracing stack, real payment providers, multi-region databases, SRE staffing, a separate security organization or paid cloud for this project. Retain the existing local infrastructure and learn a small end-to-end vertical slice. Kafka and MongoDB are appropriate as a later learning goal if I explicitly choose the scope; do not confuse a scaffold with delivered functionality. Do not re-open already accepted F3/F4 decisions merely because a more enterprise-grade alternative exists.
 
 ## Sources and validation plan
 

@@ -1,6 +1,6 @@
 # F4-00 — Historical Phase 4 baseline report
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I established this baseline to trace the original Phase 4 requirements to the implementation, tests and decisions before closing the phase.
 
 - **Date:** 2026-11-13 (UTC).
 - **Repository:** `dab960405/tickeringsystem`.
@@ -94,7 +94,7 @@ The original audit found no reason to stop all work: H79's financial evidence is
 4. **F4-04:** Cycles, participations, effective jobs, executions/leases/fencing, dispositions and projections; separate RX/CLAIM/APPLY/PROJECT.
 5. **F4-05:** Provider-event inbox, provider operations and global semantic identity with immutable digest, plus H79 rules without an unevidenced refund.
 6. **F4-06:** Original Redis scope, fresh/evolutionary Flyway tests, regression/concurrency/security/coverage/CI.
-7. **F4-07:** Acceptance/H75–H80 matrices, residual risks and Diego Bravo acceptance; historical plan completed under ADR-029.
+7. **F4-07:** Acceptance/H75–H80 matrices, residual risks and my recorded acceptance; historical plan completed under ADR-029.
 
 The later repository uses some F4-02/F4-03 numbers for different delivery milestones; **use filenames and SHAs**, not numbering alone, to match work.
 

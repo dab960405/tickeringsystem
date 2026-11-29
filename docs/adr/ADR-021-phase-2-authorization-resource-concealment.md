@@ -1,6 +1,6 @@
 # ADR-021 — Concealing resources owned by other users in Phase 2 authorization
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I chose resource concealment for foreign-owned resources so the authorization policy does not unnecessarily disclose their existence.
 
 - **Date:** 2026-11-13
 - **Status:** ACCEPTED

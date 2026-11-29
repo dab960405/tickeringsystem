@@ -1,6 +1,6 @@
 # F3-03 — Formal Phase 3 closure by delegated project-owner exception
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I closed Phase 3 under the documented risk exception after reviewing the available test evidence. I did not perform an independent review.
 
 > Phase 3 closed on 2026-11-22 under ADR-027; [issue #5](https://github.com/dab960405/tickeringsystem/issues/5), CI #354 at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. No independent review was performed. Phase 4 subsequently closed under ADR-029; Phase 5 remains unauthorized.
 
@@ -18,7 +18,7 @@
 
 ## B. Root-cause and scope assessment
 
-Business corrections were tested and Diego Bravo authorized their narrow architecture/risk dispositions. The remaining F3 blocker was the earlier independent-review requirement, not a demonstrated failing Phase 3 regression. No independent review was performed. The owner instead delegated the power to finish F3, and the delegate exercises a **one-off gate exception**, fully recorded in ADR-027. This is explicitly different from satisfying independent review.
+Business corrections were tested and I authorized their narrow architecture/risk dispositions. The remaining F3 blocker was the earlier independent-review requirement, not a demonstrated failing Phase 3 regression. No independent review was performed. I accepted a **one-off gate exception** to close Phase 3, fully recorded in ADR-027. This is explicitly different from satisfying independent review.
 
 ## C. Final disposition
 
@@ -45,6 +45,6 @@ Pre-closure technical baseline: [`main@7bd140535abf33a810988bbe718be55c6c0d60ac`
 
 ## E. Explicit closure and downstream gates
 
-**Project-owner delegated closure decision: Phase 3 CLOSED, with a recorded one-time procedural exception** to F3's earlier independent-review gate under ADR-027. No independent review was performed. The implementation and the known architectural exceptions remain subject to remediation if later evidence exposes a concrete defect.
+**My closure decision: Phase 3 CLOSED, with a recorded one-time procedural exception** to F3's earlier independent-review gate under ADR-027. No independent review was performed. The implementation and the known architectural exceptions remain subject to remediation if later evidence exposes a concrete defect.
 
 **No automatic authorization for later phases:** Phase 4 subsequently closed through its own ADR-029 and issue #6. Phase 5 remains blocked.

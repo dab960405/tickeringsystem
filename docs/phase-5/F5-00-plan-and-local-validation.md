@@ -1,10 +1,10 @@
 # F5-00 — Proposed Phase 5 plan and local validation
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I prepared this Phase 5 plan to learn asynchronous messaging and notification persistence without expanding the local demo beyond its purpose. Implementation has not started.
 
 - **Status:** **DOCUMENTATION-ONLY PROPOSAL. Phase 5 has NOT started and is BLOCKED.**
-- **Proposed design:** [F5-01](F5-01-technical-design.md), [F5-02](F5-02-test-and-acceptance-plan.md) and [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md); Diego Bravo design acceptance is pending.
-- **Entry requirement:** Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; Diego Bravo must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
+- **Proposed design:** [F5-01](F5-01-technical-design.md), [F5-02](F5-02-test-and-acceptance-plan.md) and [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md); my design acceptance is pending.
+- **Entry requirement:** Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; I must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
 - **Original intent:** first validate the current application locally; **after authorization**, implement transactional outbox, Kafka and simulated notification persistence in MongoDB.
 
 **Historical note:** the original text described the first manual local run as future work. Later evidence in [LOCAL_RUN](../LOCAL_RUN.md) documents a 2026-11-15 PostgreSQL/Redis API smoke walkthrough (34 HTTP checks). Preserve that historical evidence; new Phase 5 validation must still prove its own exact SHA and scope. This document grants **no permission to start messaging work**.
@@ -42,7 +42,7 @@ After implementation is separately authorized, verify registration → order →
 - Future Phase 5 covers messaging, local evidence and delivery tests **only after authorization**. Multi-stage Dockerfiles, full Compose and Grafana belong primarily to Phase 6.
 - No real payments, real external email, paid cloud services or AWS deployment.
 - Current permanent branch is **`main` only**; the historical statement that `main` was not to be touched described an earlier branching policy. Do not recreate `dev`.
-- No cloud resource may be created without explicit owner authorization and a documented zero-cost assessment.
+- No cloud resource may be created without explicit recorded authorization and a documented zero-cost assessment.
 
 ## Original official references
 

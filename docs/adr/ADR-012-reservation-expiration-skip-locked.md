@@ -1,6 +1,6 @@
 # ADR-012 — Concurrent reservation expiration using FOR UPDATE SKIP LOCKED
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I adopted bounded expiration batches and SKIP LOCKED to coordinate concurrent workers without waiting on already-locked reservations; ADR-016 clarifies the later lock protocol.
 
 - **Status:** ACCEPTED
 - **Date:** 2026-11-06

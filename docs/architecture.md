@@ -1,10 +1,10 @@
 # Architecture
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I organized Ticketing around a modular monolith, keeping the core purchase transaction in PostgreSQL and using Redis for auxiliary behavior. The diagrams describe the current implementation and distinguish planned components.
 
 ## System and module overview
 
-Phases 0–2 are closed. Phases 3 and 4 are closed by Diego Bravo under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. See [Diego Bravo's project governance](adr/ADR-030-single-maintainer-governance.md).
+Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. See [Project governance](adr/ADR-030-single-maintainer-governance.md).
 
 Ticketing is a **modular monolith** implemented by `ticketing-api`: domain packages share one Java process and PostgreSQL transactions while owning separate business responsibilities. The remaining Maven modules isolate a shared event envelope and a **future, currently unimplemented** notification application.
 

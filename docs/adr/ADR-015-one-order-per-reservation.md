@@ -1,6 +1,6 @@
 # ADR-015 — Exactly one order per reservation
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I identified a path that could create two orders for one reservation. I added an application guard and database uniqueness constraint to enforce the invariant.
 
 - **Status:** ACCEPTED
 - **Date:** 2026-11-12

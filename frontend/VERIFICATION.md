@@ -1,6 +1,6 @@
 # Historical local Angular verification
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I recorded the historical browser walkthrough and its limitations here. I distinguish the actual observed behavior from later CI checks and future full-flow validation.
 
 **Execution date:** 2026-11-15. **Historical checkout:** `dev` (the branch was subsequently integrated into `main` and deleted). Tested with the local Java API, PostgreSQL and Redis; Angular 22.2.6, CLI 22.2.7 and Node 24.22.3. All described payments were **simulated**.
 

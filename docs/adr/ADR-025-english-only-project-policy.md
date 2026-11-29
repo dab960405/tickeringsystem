@@ -1,12 +1,12 @@
 # ADR-025 — English-only project language policy
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I chose English as the language of actively maintained repository content to make the project consistent and accessible to a wider technical audience.
 
 - **Decision type:** Project governance and documentation policy; no public API or database contract is changed by this record.
-- **Status:** Accepted language policy; architectural ADRs require a recorded Diego Bravo decision under ADR-030.
+- **Status:** Accepted language policy; architectural ADRs require a recorded my decision under ADR-030.
 - **Effective date:** 2026-11-21.
 - **Scope:** All actively maintained, project-controlled files in the repository.
-- **Source of authority:** Diego Bravo explicitly required that the whole Ticketing repository be in English and authorized the associated implementation.
+- **Source of authority:** I chose English for the actively maintained Ticketing repository and implemented that policy.
 
 ## Context
 

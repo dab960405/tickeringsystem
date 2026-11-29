@@ -1,6 +1,6 @@
 # ADR-022 — Minimum refund evidence contract for the simulated provider
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I defined the minimum simulated refund-evidence contract to support legitimate state transitions without replaying an already-evaluated event.
 
 - **Status:** ACCEPTED for the simulated provider, 2026-11-28 (ADR-029).
 - **Date:** 2026-11-14
@@ -42,7 +42,7 @@ The specification explicitly requires simulated payments, clear code, simple arc
 - Historical CI #302 covered PENDING/REFUNDED races and dispositions; #306 covered state progression and fencing.
 - `OrderPaymentFlowIT.should_applyPreviouslyEarlyRefund_whenNewSignedEventArrivesAfterCapture`, introduced at `8e2c8787...` and formatted in `a8013f67...`, passed [CI #309](https://github.com/dab960405/tickeringsystem/actions/runs/43647059382), with 390 unit, 170 integration, `OrderPaymentFlowIT` 36/36 and `OperationWorkerIT` 12/12.
 - The separate **same-job** recovery regression added later in CI #324 passed alongside 181 total integration tests.
-- Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. Diego Bravo accepted the bounded scope and residual risks.
+- Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. I accepted the bounded scope and residual risks.
 
 ## Two-source mechanism cross-check
 

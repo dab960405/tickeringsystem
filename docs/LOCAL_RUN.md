@@ -1,6 +1,6 @@
 # Running Ticketing locally
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I use the following workflow to run and verify Ticketing locally. I keep the demo isolated from real payment systems and preserve local data unless a disposable environment is explicitly required.
 
 ## Guided API smoke test
 

@@ -1,6 +1,6 @@
 # F4-05 — Phase 4 final technical acceptance dossier
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I assembled this Phase 4 closure dossier to relate the requirements, regression tests and risk decisions to the verified source revisions.
 
 > Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. The chronological sections retain earlier findings and candidate states; [F4-07](F4-07-delegated-owner-closure-2026-11-28.md) is the final disposition. Historical proposed/OPEN statements below are superseded.
 
@@ -63,7 +63,7 @@ The proposed contract requires an **explicit independent verdict**, not unilater
 - **AUD-10:** Missing proven HTTP correlation/MDC implementation; decide minimal HTTP scope before the future async architecture, but do not implement Kafka propagation during Phase 4.
 - **AUD-12:** Check whether additional operation cycles are required beyond the initial cycle; do not invent a cycle API from the table.
 - **BACK-01/BACK-04:** Name normalization concurrency and JVM/DB expiration discovery are static risks that require a reproducible test before corrections.
-- **Language and CI:** The owner now expressly requires English-only active repository content (owner's instruction supersedes the original Spanish prose convention); [ADR-025](../adr/ADR-025-english-only-project-policy.md) records policy. Ensure final CI includes Java, Angular and Python, plus permanent regressions.
+- **Language and CI:** I adopted English-only active repository content, superseding the original Spanish prose convention; [ADR-025](../adr/ADR-025-english-only-project-policy.md) records policy. Ensure final CI includes Java, Angular and Python, plus permanent regressions.
 
 ## E. Historical versus current evidence
 
@@ -82,7 +82,7 @@ The proposed contract requires an **explicit independent verdict**, not unilater
 4. ADR-022/H84-01 contract expressly accepted or replaced by an approved alternative.
 5. All blocking business-integrity, privacy and security regressions resolved, and new debt assigned an authorized disposition.
 6. Final English documentation, correct branch description, verified CI across Java/Angular/Python for the final SHA.
-7. **independent review in issue #6**, followed by **owner's formal Phase 4 closure**.
+7. **independent review in issue #6**, followed by **my recorded Phase 4 closure**.
 
 **Historical status before ADR-029:** code coverage was strong, but architectural and contractual decisions were still open. The final closure is recorded below. Phase 5 Kafka/outbox/Mongo notification functionality remains BLOCKED.
 
@@ -90,7 +90,7 @@ The proposed contract requires an **explicit independent verdict**, not unilater
 
 > Please review the final main SHA and updated Phase 4 dossier after formal Phase 3 closure. Approve/reject ADR-022 for the SIMULATED provider with particular attention to early-refund NO_OP, a distinct signed event and technical PROJECT recovery. Confirm the H75–H84 evidence matrix, original Redis acceptance criteria, residual finding dispositions and whether Phase 4 can be formally closed. No approval or issue-state change is presumed.
 
-## F4 technical follow-up — 2026-11-22 (maintainer evidence; not an approval)
+## F4 technical follow-up — 2026-11-22 (historical implementation evidence)
 
 The durable same-job APPLY/PROJECT recovery regression and distinct signed event behavior stay covered in `OperationWorkerIT` and `OrderPaymentFlowIT`, including previously corrected REV-DEV-01/02 and PostgreSQL/Redis scenarios. A later Angular session-context correction additionally prevents a delayed response from a prior account being displayed or triggering navigation under the next account. New headless Chrome direct/reload deep-route verification is included in the Angular CI workflow; its scope is browser SPA bootstrap and asset loading, not a paid-order E2E flow.
 
@@ -101,7 +101,7 @@ Historic H75–H84 severities are not recreated. At this checkpoint ADR-022/H84-
 
 ## F3 owner-decision dependency update — 2026-11-22
 
-Diego Bravo has authorized Phase 3 decisions for the bounded [ADR-024](../adr/ADR-024-event-cancellation-transactional-exception.md) and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md), plus the documented AUD-03/AUD-10/AUD-12 dispositions in [F3-02](../phase-3/F3-02-owner-disposition-2026-11-22.md). These decisions **do not constitute the independent Phase 3 technical verdict**. Phase 4 retains its original H78/H84-01 business requirements, ADR-022 approval requirement, issue #6 and its separate acceptance and closure gates. F4 remains **OPEN**.
+I authorized Phase 3 decisions for the bounded [ADR-024](../adr/ADR-024-event-cancellation-transactional-exception.md) and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md), plus the documented AUD-03/AUD-10/AUD-12 dispositions in [F3-02](../phase-3/F3-02-owner-disposition-2026-11-22.md). These decisions **do not constitute the independent Phase 3 technical verdict**. Phase 4 retains its original H78/H84-01 business requirements, ADR-022 approval requirement, issue #6 and its separate acceptance and closure gates. F4 remains **OPEN**.
 
 ## Upstream gate superseding update — 2026-11-22
 
@@ -113,7 +113,7 @@ F3 is **CLOSED BY OWNER-DELEGATED EXCEPTION**, recorded in [F3-03](../phase-3/F3
 
 **Verified RED/GREEN:** [#359 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46195600873) reproduced PAID -> REFUNDED on stale event/job replacement (195/196 integrations); [98bd151 / #361 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46195871178) serialized APPLY per provider event and checked durable dispositions across generations/cycles (196/196). [#363 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46196219387) reproduced fencing reset (1 rather than >2; 197/198 integrations); concurrent same-event cycles test passed. [7168d38 / #365 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) allocates the next token from MAX over participation job generations under the existing effective-job lock, with overflow failure via Math.incrementExact. Three new permanent integration tests. No migrations, external APIs or dependencies changed.
 
-**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. At this checkpoint F4 was OPEN; issue #6 and PR #7 originally required an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. No merge is authorized by this maintainer evidence.
+**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. At this checkpoint F4 was OPEN; issue #6 and PR #7 originally required an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. At that checkpoint, the evidence did not authorize integration.
 
 ### Current acceptance matrix at code SHA 7168d38
 

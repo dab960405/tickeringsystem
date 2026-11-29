@@ -1,4 +1,4 @@
-# Project owner and sole developer: Diego Bravo (dab960405).
+# I use this example to exercise the local purchase flow and intentional webhook replay.
 # This workflow is a manual example and is not executed in CI.
 # Requires the VS Code REST Client extension.
 # Prerequisite: configure a PUBLISHED event with a ticket type whose sale window is open

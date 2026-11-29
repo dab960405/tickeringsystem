@@ -1,6 +1,6 @@
 # Historical local adversarial testing — 2026-11-15
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I used these adversarial scenarios to investigate failures in the purchase flow and authorization boundaries. I distinguish the original observations from the corrections and later CI evidence.
 
 Controlled adversarial probes were executed against the local API and frontend, with additional fault injection using disposable PostgreSQL/Redis instances. This **historical run reproduced four consistency or functionality defects**. These were **not four unauthorized accesses**: unauthorized resource access, forged signatures and attempted privilege escalation were rejected.
 
@@ -144,4 +144,4 @@ These are bounded scenarios, not a comprehensive security certification, product
 
 After the old probes, the API returned HTTP 200 at `/actuator/health` and the frontend HTTP 200 at `/`. The frontend server process stopped after some browser checks and was restarted; no evidence attributes that process exit to a vulnerability. The blank nested-route page was observed while the server itself was responding, with independent incorrect-asset URL evidence.
 
-For the original 2026-11-15 state, REV-DEV-01 was the highest-integrity priority and ADV-04 the most visible demo blocker, followed by REV-DEV-02 and quantity input validation. Each was subsequently treated in main without introducing Phase 5 infrastructure. Formal Diego Bravo phase approvals remain distinct from these technical fixes.
+For the original 2026-11-15 state, REV-DEV-01 was the highest-integrity priority and ADV-04 the most visible demo blocker, followed by REV-DEV-02 and quantity input validation. Each was subsequently treated in main without introducing Phase 5 infrastructure. My recorded phase decisions remain distinct from these technical fixes.

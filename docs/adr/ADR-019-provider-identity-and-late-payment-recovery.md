@@ -1,6 +1,6 @@
 # ADR-019 — Provider identity, semantic idempotency and late-payment recovery
 
-**Project owner and sole developer:** Diego Bravo (`dab960405`).
+I separated provider-event identity from operation identity and semantic application to handle duplicate callbacks and late payments without inventing financial evidence.
 
 - **Status:** ACCEPTED
 - **Date:** 2026-11-13
