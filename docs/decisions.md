@@ -184,11 +184,9 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 - **Proposal:** Stable reference per provider operation, `NO_OP` until newly signed eligible refund evidence arrives after capture, with no expansion into a real financial provider.
 - **Detail:** [ADR-022](adr/ADR-022-simulated-refund-evidence-contract.md).
 
-## ADR-023: Outbox and idempotent notification delivery — PROPOSED
+## ADR-023: Outbox and idempotent notification delivery
 
-- **Date:** 2026-11-14; **Phase:** 5 **design only**.
-- **Status:** PROPOSED for my decision; **NOT accepted or implemented**.
-- **Alternatives:** Direct publication (rejected), bounded `SKIP LOCKED` relay over V10 (proposed), a claim/lease with additive migration (conditional on evidence), CDC/2PC (outside scope).
+- **Accepted for implementation:** 2026-11-29. The owner authorized the incremental Phase 5 delivery on main.
 - **Detail:** [ADR-023](adr/ADR-023-phase-5-outbox-and-notification-delivery.md); [F5-01](phase-5/F5-01-technical-design.md) and [F5-02](phase-5/F5-02-test-and-acceptance-plan.md).
 
 ## ADR-024: Limited event-cancellation transactional exception — OWNER APPROVED

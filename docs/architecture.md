@@ -4,7 +4,7 @@ I organized Ticketing around a modular monolith, keeping the core purchase trans
 
 ## System and module overview
 
-Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. See [Project governance](adr/ADR-030-single-maintainer-governance.md).
+Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. The first increment defines shared notification event contracts. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. See [Project governance](adr/ADR-030-single-maintainer-governance.md).
 
 Ticketing is a **modular monolith** implemented by `ticketing-api`: domain packages share one Java process and PostgreSQL transactions while owning separate business responsibilities. The remaining Maven modules isolate a shared event envelope and a **future, currently unimplemented** notification application.
 
@@ -42,7 +42,7 @@ flowchart TB
     catalog -. metadata cache-aside .-> redis
     reservation -. temporary projection .-> redis
 
-    subgraph future["Phase 5 · PROPOSED / BLOCKED"]
+    subgraph future["Phase 5 · delivery design"]
       outbox[("outbox_events table already exists")]
       kafka{{"Kafka (not active)"}}
       envelope["common-events"]
@@ -70,7 +70,7 @@ flowchart TB
 | `ticketing-api.payment` | HMAC webhook validation, provider evidence, operation identity, semantic application identity and append-only records. |
 | `ticketing-api.operation` | Durable job cycles, RX/CLAIM/APPLY/PROJECT coordination, leases, fencing and projection recovery. |
 | `ticketing-api.common` | Errors, domain base types, supporting infrastructure and HTTP conventions. |
-| `notification-service` | Spring Boot application scaffold only. Functional Kafka consumers and MongoDB notifications remain blocked until Phase 5 authorization. |
+| `notification-service` | Spring Boot application scaffold only. Functional Kafka consumers and MongoDB notifications are pending implementation. |
 
 ## Buyer flow: reservation → order → simulated payment → tickets
 
@@ -128,7 +128,7 @@ sequenceDiagram
 5. **Durable recovery:** RX persists evidence, CLAIM uses a lease and fencing token, APPLY records the committed disposition together with the commercial effects, and PROJECT updates the technical projection. **An already-evaluated provider event is detected through its durable APPLIED/NO_OP disposition across job generations and cycles; a technical replay records NO_OP without invoking the commercial callback again.** CLAIM skips contended J rows and tokens increase per participation; APPLY serializes the event under E → PE → J → XA. A distinct valid signed event may be evaluated under accepted ADR-022.
 6. **Late capture and refunds:** if a valid capture cannot fulfill a purchase, preserve financial evidence `SUCCEEDED` with `UNFULFILLABLE` and `REQUIRED` refund obligation, but issue no tickets. Only valid signed refund evidence can confirm `REFUNDED`. The provider is simulated: there is no actual monetary movement.
 7. **Global locks:** all participating workflows must respect accepted [ADR-016](adr/ADR-016-global-lock-order.md), including implicit foreign-key locks and Hibernate flush behavior. Revalidate state after locking; do not infer safety from pre-lock entity snapshots.
-8. **Outbox and notifications:** `outbox_events` is a schema placeholder only. No production business flow writes/publishes outbox messages; Kafka, the notification consumer and Mongo persistence belong to **blocked Phase 5**.
+8. **Outbox and notifications:** `outbox_events` is a schema placeholder only. No production business flow writes/publishes outbox messages; Kafka, the notification consumer and Mongo persistence belong to the Phase 5 delivery increments.
 
 ## Persistence and cache policy
 
@@ -144,6 +144,6 @@ Redis stores hashed refresh-token identifiers, authentication/rate-limit counter
 - AUD-05 identified **additional** cross-module queries/coordinators beyond ADR-024. ADR-026/028 record the accepted bounded paths in the [decision register](audit/PENDING-DECISIONS.md); do not assume a blanket exception.
 - AUD-10 synchronous HTTP correlation is implemented; async propagation is future scope. AUD-12 later-cycle production activation is deferred; AUD-03 identifier-only Location limitation is accepted. See the decision register for boundaries and reopening criteria.
 - Integration tests requiring real PostgreSQL/Redis use Testcontainers and must run with Docker. A passing CI suite tests covered scenarios, not every possible interleaving.
-- Phase 5 Kafka, outbox publishing, MongoDB notification persistence and consumers are not implemented or authorized. The existing scaffold is not evidence of delivery.
+- Phase 5 Kafka, outbox publishing, MongoDB notification persistence and consumers are pending implementation. The existing scaffold is not evidence of delivery.
 
 **Working branch:** `main` only. Earlier `dev` references are historical; see [the remediation dossier](audit/MAIN-REMEDIATION-2026-11-21.md).

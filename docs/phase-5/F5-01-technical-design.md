@@ -1,4 +1,8 @@
-# F5-01 — Proposed Phase 5 comprehensive technical design
+# F5-01 — Phase 5 technical design
+
+The accepted delivery design is recorded in [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md). The v1 data fields for OrderConfirmed, OrderCancelled and OrderRefunded are orderId, recipientUserId, recipientEmail and correlationId. ReservationExpired substitutes reservationId for orderId. EventCancelled substitutes eventId and adds title. All identifiers except correlationId are UUIDs. Correlation uses the HTTP filter grammar. The Kafka key is the aggregate UUID. Event names and field names are case-sensitive. Keep routing metadata outside the JSON data object. Java records keep the common library framework-independent. [Java 21 records](https://docs.oracle.com/en/java/javase/21/language/records.html).
+
+## Historical proposal and acceptance criteria (2026-11-14)
 
 I designed this proposal around a transactional outbox and idempotent notification consumption. I have not yet accepted the proposed implementation or migration changes.
 

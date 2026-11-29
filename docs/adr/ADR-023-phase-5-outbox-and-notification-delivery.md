@@ -1,4 +1,19 @@
-# ADR-023 — Proposed transactional outbox and local idempotent consumption for Phase 5
+# ADR-023 — Transactional outbox and idempotent local notifications
+
+**Accepted for implementation on 2026-11-29.** The owner authorized Phase 5 on the integrated baseline `e30e32a480498a591fa2d83d81f44877ad775f1d`. Each increment goes directly to main with matching CI. Phase acceptance requires separate delivery evidence.
+
+## Decision
+
+- Share five typed v1 facts. The envelope identifies the individual message. Its data identifies the business aggregate and exactly one recipient. Store the entire envelope with the business transition in PostgreSQL. Preserve the original correlation on retry. Use a technical correlation for background work.
+- Serialize writers under the aggregate's commercial lock. Assign a persistent ordering value inside that lock. A bounded, single-row relay transaction skips locked rows and filters out successors with pending predecessors. Use the aggregate UUID as the Kafka key. Confirm the send before marking a row published. An uncertain send leaves the row pending and can yield a duplicate.
+- Emit reservation expiration only when the expiration survives the transaction. On event cancellation, snapshot distinct recipients before mutation: organizer, owners of active holds or pending orders, and buyers with valid tickets. Each receives one EventCancelled fact. Actual order cancellations and reservation expirations also emit their respective facts.
+- Use three local partitions per business topic and matching dead-letter topic. Acknowledge after a journaled Mongo insert or verification of an identical existing envelope. Conflicting evidence goes to the dead-letter topic. Recoverable failures get three total attempts. Commit the offset after confirmed dead-letter publication. Replay can deliver older facts after newer ones.
+- Keep the query internal, bound to loopback and authenticated by a server-side API key. SENT represents a simulated delivery. The service owns Mongo and has no PostgreSQL dependency.
+- The local notification image and restricted Prometheus endpoint belong to Phase 5. Deployment orchestration and dashboards belong to Phase 6.
+
+[Design and contract](../phase-5/F5-01-technical-design.md) · [Acceptance matrix](../phase-5/F5-02-test-and-acceptance-plan.md)
+
+## Historical proposal (2026-11-14)
 
 I prepared this proposal to study reliable asynchronous delivery using the transactional outbox pattern, Kafka and MongoDB. I have not yet accepted the design or implemented Phase 5.
 

@@ -2,15 +2,19 @@
 
 I maintain this record to track my implementation milestones, technical decisions, regression tests and remaining work. I separate current status from historical checkpoints.
 
-**Updated:** 2026-11-28 (America/Bogota). **Permanent branch:** `main` only; temporary task branches are permitted. Former `dev` references are historical.
+**Updated:** 2026-11-29 (America/Bogota). Phase 5 increments are committed directly to `main`. Former `dev` references are historical.
 
 ## Current status and gates
 
-Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful.
+Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. The first increment defines shared notification event contracts. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful.
 
 - [Phase 3 closure](phase-3/F3-03-delegated-owner-closure-2026-11-22.md) and [issue #5](https://github.com/dab960405/tickeringsystem/issues/5); [Phase 4 closure](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) and [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023).
-- ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 remains PROPOSED. H78 later-cycle production activation is deferred; original detailed criterion unavailable. No full paid-order browser E2E or exhaustive concurrency proof is claimed.
+- ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 was accepted on 2026-11-29. H78 later-cycle production activation is deferred; original detailed criterion unavailable. No full paid-order browser E2E or exhaustive concurrency proof is claimed.
 - [Project governance](adr/ADR-030-single-maintainer-governance.md); [architecture](architecture.md), [ERD](erd.md), [decisions](decisions.md), [verification policy](engineering-decision-verification.md).
+
+## Phase 5 verification
+
+- **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. Kafka/Mongo delivery remains open.
 
 ## Portfolio review
 

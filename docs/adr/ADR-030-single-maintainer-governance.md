@@ -15,7 +15,7 @@ Earlier documents used separate approval roles and risk exceptions. No independe
 
 I write the maintained documentation in my own first-person technical voice. The README does not require a personal introduction or an author label; repository history preserves attribution. No team, separate approval role or fictitious external sign-off is assumed. The explicit decision record, version-matched technical sources, regression tests and exact-SHA CI remain practical ways to demonstrate learning and correctness.
 
-I maintain English as the documentation language (ADR-025) and keep `main` as the permanent branch, using temporary task branches. I preserve existing contracts and migrations unless a documented reason and matching tests justify a change. I prefer framework-native solutions and add complexity only when it teaches a relevant concept or prevents a demonstrated defect.
+I maintain English as the documentation language (ADR-025) and keep `main` as the permanent branch, using temporary task branches under the original policy. On 2026-11-29 the owner superseded that branch policy for Phase 5: each increment is committed and verified directly on main. I preserve existing contracts and migrations unless a documented reason and matching tests justify a change. I prefer framework-native solutions and add complexity only when it teaches a relevant concept or prevents a demonstrated defect.
 
 ## Consequences and current gates
 

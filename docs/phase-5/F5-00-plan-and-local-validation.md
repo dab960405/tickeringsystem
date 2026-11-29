@@ -1,4 +1,8 @@
-# F5-00 — Proposed Phase 5 plan and local validation
+# F5-00 — Phase 5 plan and local validation
+
+The owner authorized the Phase 5 plan on 2026-11-29. Use the incremental acceptance matrix and retain the local validation evidence for each published SHA.
+
+## Historical proposal and acceptance criteria (2026-11-14)
 
 I prepared this Phase 5 plan to learn asynchronous messaging and notification persistence without expanding the local demo beyond its purpose. Implementation has not started.
 

@@ -4,7 +4,7 @@
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-11-28):** Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
+> **Project status (2026-11-28):** Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. The first increment defines shared notification event contracts. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
 
 ## Documentation and verification
 
@@ -17,7 +17,7 @@ Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 
 - [Angular client](frontend/README.md) and [frontend verification](frontend/VERIFICATION.md).
 - [Phase 3 dossier](docs/phase-3/F3-01-closure-review.md), [accepted ADR-024](docs/adr/ADR-024-event-cancellation-transactional-exception.md), and [closure record #5](https://github.com/dab960405/tickeringsystem/issues/5).
 - [Phase 4 dossier](docs/phase-4/F4-05-closure-review.md), [accepted ADR-022](docs/adr/ADR-022-simulated-refund-evidence-contract.md), and [closure record #6](https://github.com/dab960405/tickeringsystem/issues/6).
-- [Phase 5 planning only](docs/phase-5/F5-00-plan-and-local-validation.md). The design is not permission to implement it.
+- [Phase 5 implementation plan](docs/phase-5/F5-00-plan-and-local-validation.md). See the current entry decision and acceptance matrix.
 
 ## Architecture
 

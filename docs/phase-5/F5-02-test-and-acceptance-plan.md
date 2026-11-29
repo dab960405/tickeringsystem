@@ -1,4 +1,8 @@
-# F5-02 — Proposed Phase 5 test and acceptance plan
+# F5-02 — Phase 5 test and acceptance plan
+
+The owner authorized this matrix on 2026-11-29. F5-T15 maps to NotificationWireContractTest for the JSON round trip of all five facts and Phase5ContractTest for routing and constructor validation. Delivery, rollback, offsets, recovery and end-to-end acceptance require their own integration evidence.
+
+## Historical proposal and acceptance criteria (2026-11-14)
 
 I defined these proposed tests to verify message delivery, recovery and duplicate handling before accepting Phase 5. The matrix is not execution evidence.
 

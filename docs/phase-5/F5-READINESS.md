@@ -1,5 +1,11 @@
 # Phase 5 entry readiness — Ticketing
 
+**2026-11-29 — Implementation authorized.** The owner approved starting Phase 5 and recording its design in [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md). F3 and F4 closure records remain ADR-027 and ADR-029. The starting commit is `e30e32a480498a591fa2d83d81f44877ad775f1d`. All three jobs passed in [CI #407](https://github.com/dab960405/tickeringsystem/actions/runs/46265940598).
+
+Phase 5 delivery verification is open. Record matching CI and local evidence by increment in [PROGRESS](../PROGRESS.md). Formal phase closure remains with the owner.
+
+## Historical entry checkpoint (2026-11-28)
+
 I use this readiness checklist to decide when to begin Phase 5. I distinguish completed prerequisites from the still-pending design and start decisions.
 
 **Updated:** 2026-11-28 (America/Bogota). **Status:** BLOCKED — NOT AUTHORIZED TO IMPLEMENT. `main` is the sole permanent branch. Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; I must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
