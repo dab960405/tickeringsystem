@@ -28,11 +28,11 @@ Verify identity/digest, persist provider event and operation, create initial par
 
 ### TX-CLAIM
 
-Lock J with `FOR UPDATE SKIP LOCKED`; verify it remains effective; invalidate executions with expired leases; increment fencing token and insert new XA with a new lease. Concurrent workers must not both obtain the effective token.
+Lock J with `FOR UPDATE OF j SKIP LOCKED`; a skipped or absent job returns empty without creating an execution. Verify effectiveness and invalidate expired executions. Allocate `Math.incrementExact(MAX(fencing_token))` over retained job generations in the participation under the effective-job lock; insert XA with the new token and lease. REPLACE retains its blocking J lock. Concurrent workers must not both obtain the effective token.
 
 ### TX-APPLY
 
-Lock J → XA and verify effective job, fencing token and active lease using PostgreSQL `clock_timestamp()`. Execute business processing following ADR-016's lock order. Persist semantic application and immutable disposition before commit. Stale token, expired lease or replaced job abort the transaction.
+Acquire shared E, serialize the immutable PE row using `FOR NO KEY UPDATE`, then lock J → XA and verify effective job, fencing token and active lease using PostgreSQL `clock_timestamp()`. Execute business processing following ADR-016's lock order. Persist semantic application and immutable disposition before commit. Stale token, expired lease or replaced job abort the transaction.
 
 A pre-existing semantic identity with equal digest can correspond to known evidence, but **must not by itself determine the current event's business disposition**; [ADR-019](ADR-019-provider-identity-and-late-payment-recovery.md) clarifies when a different valid signed event may progress the operation. Mismatched digest is a conflict with rollback.
 
@@ -40,11 +40,11 @@ A pre-existing semantic identity with equal digest can correspond to known evide
 
 Read committed evidence and update K **without replaying the business operation**. Mark execution PROJECTED/COMPLETED only after projection. A crash between APPLY and PROJECT must recover the prior committed business decision.
 
-**Verified recovery correction:** REV-DEV-01 showed that the earlier process re-invoked business APPLY when reclaiming the **same already-applied job**, and could turn a later captured payment into a refund through an old NO_OP event. The `main` fix uses an existing committed APPLIED/NO_OP disposition for that job to skip business evaluation on technical recovery. It does **not** prohibit a different valid signed provider event from applying a genuine new state transition. [CI #324](https://github.com/dab960405/tickeringsystem/actions/runs/44981366848) verifies the targeted regression.
+**Verified recovery correction:** REV-DEV-01 showed that the earlier process re-invoked business APPLY when reclaiming the **same already-applied job**, and could turn a later captured payment into a refund through an old NO_OP event. The initial CI #324 fix scoped recovery to the job. The later CI #359/#361 correction scopes the durable APPLIED/NO_OP lookup to the provider event across all participations/jobs under the PE lock; no business reevaluation for that event. It does **not** prohibit a different valid signed provider event from applying a genuine new state transition. [CI #324](https://github.com/dab960405/tickeringsystem/actions/runs/44981366848) verifies the targeted regression.
 
 ## Replacement and recovery
 
-Replacing a job sets the previous job to REPLACED/`effective=false`, invalidates active executions and creates a higher-generation job. A partial unique index and fencing prevent old worker effects. A new cycle may create another participation/job, but the global semantic identity remains stable. New provider events can be evaluated under ADR-019 without replaying the old job.
+Replacing a job sets the previous job to REPLACED/`effective=false`, invalidates active executions and creates a higher-generation job. A partial unique index and fencing prevent old worker effects. The schema permits another cycle and participation/job with stable global semantic identity. Production only registers the initial cycle; later-cycle activation is deferred under ADR-029, while fixture-based cross-cycle tests verify the tested invariant. New provider events can be evaluated under ADR-019 without replaying the old job.
 
 Retries respect backoff and `max_attempts`. Exhaustion records FAILED **technical status**, not a fictitious completed financial operation.
 
@@ -53,3 +53,7 @@ Retries respect backoff and `max_attempts`. Exhaustion records FAILED **technica
 Operational defaults are specified in [F4-01](../phase-4/F4-01-operational-decisions.md) and validated by `OperationProperties`. Workers are internal; no public worker APIs. Evidence must not reveal HMAC signatures, secrets or complete personal information.
 
 Recovery uses PostgreSQL fencing/uniqueness, and technical, commercial and financial statuses remain separate. This decision implements **no Kafka, outbox publisher, SQS or Phase 5 feature**. All confirmed payment/refund processing remains simulated.
+
+## Verified implementation clarification (ADR-028/029)
+
+[CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on main verifies event-scoped recovery, participation-scoped fencing and contended CLAIM regressions (OperationWorkerIT 17/17). No new business activation mechanism or API is implied. Preserve retained job history and READ COMMITTED assumptions; revisit if changed.

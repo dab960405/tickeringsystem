@@ -22,11 +22,12 @@ For AUD-05, accept four precise coordination/read boundaries below and the event
 | ProviderEventInboxService.requireOrder | Order existence read in RX only | No business mutation; provider identity/operation/event append-only; review if FK or order lifecycle changes |
 | PaymentOperationService.findEventIdForOrder | Identifier-only discovery across orders/reservations/ticket types | Acquire E before J/XA and preserve under-lock commercial validation; review if mutable relationship assumptions change |
 | PaymentOperationService.loadCommercialEvidence | Read-only order/payment status snapshot for PROJECT | No commercial callback or financial invention; K updated under current fencing; review if projection semantics change |
-| OperationJobService.lockJob | Join immutable provider evidence in claim/replacement with explicit FOR UPDATE OF j | J before XA; retain effective-job and lease checks; implicit FK and table locks still require review |
+| OperationJobService.lockJob | Join immutable provider evidence; CLAIM uses FOR UPDATE OF j SKIP LOCKED; REPLACE uses FOR UPDATE OF j | J before XA; retain effective-job and lease checks; implicit FK and table locks must remain compatible |
+| PaymentOperationService.apply | Event-specific PE FOR NO KEY UPDATE and committed outcome lookup across participations/jobs | E → PE → J → XA; no provider payload mutation; preserve KEY SHARE compatibility and revalidate current execution |
 
 No blanket permission for direct foreign writes. Existing ADR-024/026 exceptions remain untouched. All accepted ADR-016 lock order and rollback requirements remain in force.
 
-## Verified recovery corrections (candidate implementation)
+## Verified recovery corrections
 
 1. **Stale event replay across job replacement:** the historical check used job_id, allowing an already-evaluated early refund to be reprocessed after capture. CI #359 reproduced REFUNDED instead of PAID. The correction locks the immutable provider-event row with FOR NO KEY UPDATE before J/XA (E → PE → J → XA), then queries durable APPLIED/NO_OP dispositions across all participations/jobs for that event. A new distinct signed provider event remains eligible; no new financial evidence is fabricated. CI #361 passed.
 2. **Fencing reset across generations:** CI #363 reproduced a replacement token of 1 after token 2. The correction computes Math.incrementExact(MAX(fencing_token)) across the participation's retained job history under the effective-job lock. It also handles pre-existing reset counters, unlike seeding only new replacements. CI #365 passed. Requires preserved job history, READ COMMITTED visibility and the single-effective-job constraint; any retention or lock protocol change requires review.

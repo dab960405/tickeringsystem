@@ -4,6 +4,9 @@
 # and whose inventory is available. Replace eventId and ticketTypeId with real UUIDs.
 # Send the requests in order. Copy accessToken and refreshToken from the login response.
 # Keep the access token for protected requests and perform logout last.
+# For a new purchase, use a fresh email (or sign in with an existing local buyer),
+# new Idempotency-Key, providerEventId, providerOperationId and providerReference.
+# Reuse the same values only when intentionally testing replay of the same operation.
 
 @baseUrl = http://localhost:8080
 @email = smoke.user@example.com

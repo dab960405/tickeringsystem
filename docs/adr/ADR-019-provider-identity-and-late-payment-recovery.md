@@ -36,7 +36,7 @@ A single refund operation with the same provider reference, amount and currency 
 
 The governing acquisition subsequence is E → J → XA → O → P → EN → IS → K from ADR-016. No schema/unique identity relaxation is implied.
 
-**Additional verified distinction:** recovering the **same technical job** after an APPLY commit is not a new event, even if a worker obtains a new claim. It must reuse the prior durable business outcome instead of applying the old signed event against a later state. REV-DEV-01 exposed a violation of this requirement; [CI #324](https://github.com/dab960405/tickeringsystem/actions/runs/44981366848) contains the correction and targeted regression.
+**Additional verified distinction:** recovering the **same provider event**, including a replaced job or another participation, after an APPLY commit is not a new event, even if a worker obtains a new claim. It must reuse the prior durable business outcome instead of applying the old signed event against a later state. REV-DEV-01 exposed a violation of this requirement; [CI #324](https://github.com/dab960405/tickeringsystem/actions/runs/44981366848) contains the initial same-job correction. CI #359/#361 extended the durable check across generations and cycles; CI #376 verifies the integrated implementation. See ADR-028/029.
 
 ### Residual contract proposal: ADR-022
 

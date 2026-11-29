@@ -31,7 +31,7 @@ The API is a modular monolith. PostgreSQL is the authority for stock, orders, pa
 
 ## Technology and reproducibility
 
-Java 21 · Maven Wrapper · Spring Boot 3.5.x · PostgreSQL 17 · Redis 7 · Flyway · Spring Security JWT · JUnit 5 · Testcontainers · Awaitility · JaCoCo · Spotless · Angular 22 · Node 24 · Python 3.10+ · Docker Compose.
+Java 21 · Maven Wrapper · Spring Boot 3.5.16 · PostgreSQL 17.11 · Redis 7.4.12 · Flyway · Spring Security JWT · JUnit 5 · Testcontainers · Awaitility · JaCoCo · Spotless · Angular 22.2.6 · Angular CLI 22.2.7 · Node 24 (24.15+) · Python 3.10+ · Docker Compose.
 
 The Compose file also includes pinned Kafka/MongoDB images as **unused Phase 5 scaffolding**. Their existence does not mean Kafka or notification persistence is implemented.
 
@@ -71,7 +71,9 @@ docker compose --profile infra config --quiet
 
 Maven `clean verify` runs Surefire unit tests, Failsafe integration tests with Testcontainers, Spotless and JaCoCo. PostgreSQL/Redis tests require a working Docker daemon. Angular and Python must be checked separately unless the GitHub Actions workflow includes them. Do not equate a Java-only green CI with full frontend or browser validation.
 
-### Verified historical baseline
+### Verified phase-closure baseline and historical checkpoints
+
+- [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`: **410 API units, 199 integrations, 19 Angular and 14 Python tests**, Maven, Spotless, JaCoCo, Prettier and Chrome deep-link smoke green.
 
 - [CI #322](https://github.com/dab960405/tickeringsystem/actions/runs/44974013851) on `main@236b31f46534f65c1249ff1f4cbd25586dc4938b`: **407 unit tests and 179 integration tests**, Spotless, JaCoCo, build success.
 - [CI #324](https://github.com/dab960405/tickeringsystem/actions/runs/44981366848) on `main@11dab6d00d8298024a2d10aee4857a0de11f236d`: **407 unit tests and 181 integration tests**, including new operation-recovery and cancelled-reservation expiration regressions, all checks green.
@@ -97,8 +99,8 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 0 | Maven modules, base configuration and infrastructure scaffold | **CLOSED** |
 | 1 | Entities, APIs, Flyway, domain and repositories | **CLOSED** |
 | 2 | Authentication, JWT, permissions and owned-resource isolation | **CLOSED** (approved 2026-11-13) |
-| 3 | Reservations, orders, payments and tickets | **OPEN** — fixes under verification; ADR-024 and independent decision pending |
-| 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **OPEN** — ADR-022, H84-01 and final verdict pending |
+| 3 | Reservations, orders, payments and tickets | **CLOSED** (ADR-027; 2026-11-22) |
+| 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **CLOSED** (ADR-029; 2026-11-28; later-cycle production activation deferred) |
 | 5 | Kafka outbox, producer, consumer and Mongo notification persistence | **BLOCKED; not started** |
 | 6 | Full Compose, observability and deployment-quality improvements | Not started |
 | 7 | CI/CD evolution and cloud deployment options | Not started |
@@ -108,10 +110,10 @@ The sole project maintainer records the scope, technical decision, exact source 
 
 ## Known boundaries and technical debt
 
-- ADR-024 proposes a narrowly scoped transactional exception for `EventCancellationService`; a broader cross-module-access inventory is still subject to design review.
-- ADR-022 defines the proposed stable-reference and independently signed subsequent refund-event contract for the `SIMULATED` provider. There is no automatic financial reconciliation or real payment provider.
+- ADR-024/026/028 accept specific cross-module coordination paths; no blanket exception. Reassess new boundaries, lock or FK changes.
+- ADR-022 defines the accepted stable-reference and independently signed subsequent refund-event contract for the `SIMULATED` provider. There is no automatic financial reconciliation or real payment provider.
 - Refresh tokens do not rotate on each refresh under the current contract.
 - HMAC webhooks do not provide a separate timestamp/replay window; persistence identities and signed evidence are the current simulator controls.
-- Other scoped findings and the owner-mandated English-language migration are tracked in the [remediation report](docs/audit/MAIN-REMEDIATION-2026-11-21.md).
+- Other scoped findings and historical English-language migration are tracked in the [remediation report](docs/audit/MAIN-REMEDIATION-2026-11-21.md).
 
 This is an educational/portfolio system. Do not configure it for real money transfers or send real email based on its mock capabilities.
