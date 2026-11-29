@@ -103,7 +103,7 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 2 | Authentication, JWT, permissions and owned-resource isolation | **CLOSED** (approved 2026-11-13) |
 | 3 | Reservations, orders, payments and tickets | **CLOSED** (ADR-027; 2026-11-22) |
 | 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **CLOSED** (ADR-029; 2026-11-28; later-cycle production activation deferred) |
-| 5 | Kafka outbox, producer, consumer and Mongo notification persistence | **Implementation under verification** |
+| 5 | Kafka outbox, producer, consumer and Mongo notification persistence | [**Technically verified; owner acceptance pending**](docs/phase-5/F5-READINESS.md) |
 | 6 | Full Compose, observability and deployment-quality improvements | Not started |
 | 7 | CI/CD evolution and cloud deployment options | Not started |
 | 8 | Polish, documentation and optional improvements | Not started |

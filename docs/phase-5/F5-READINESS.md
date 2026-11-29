@@ -2,7 +2,7 @@
 
 **2026-11-29 — Implementation authorized.** The owner approved starting Phase 5 and recording its design in [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md). F3 and F4 closure records remain ADR-027 and ADR-029. The starting commit is `e30e32a480498a591fa2d83d81f44877ad775f1d`. All three jobs passed in [CI #407](https://github.com/dab960405/tickeringsystem/actions/runs/46265940598).
 
-Phase 5 delivery verification is open. Record matching CI and local evidence by increment in [PROGRESS](../PROGRESS.md). Formal phase closure remains with the owner.
+**Technical GO, 2026-11-29.** [CI #410](https://github.com/dab960405/tickeringsystem/actions/runs/46274523010) passed on `main@30bc0058ac5c0132aa83c08142325f3add2b7b1e`. The [verification record](../PROGRESS.md#phase-5-verification) includes local outage and replay evidence and the [acceptance map](F5-02-test-and-acceptance-plan.md#acceptance-evidence-map) covers T01–T27. Formal phase closure remains with the owner.
 
 ## Historical entry checkpoint (2026-11-28)
 
