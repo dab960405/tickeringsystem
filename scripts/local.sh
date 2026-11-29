@@ -95,6 +95,13 @@ PY
     export TICKETING_BASE_URL="${TICKETING_BASE_URL:-http://localhost:${TICKETING_API_PORT:-8080}}"
     exec python3 scripts/local-smoke.py
     ;;
+  role-smoke)
+    load_environment
+    require_command python3
+    export TICKETING_BASE_URL="${TICKETING_BASE_URL:-http://127.0.0.1:${TICKETING_API_PORT:-8080}}"
+    export TICKETING_FRONTEND_URL="${TICKETING_FRONTEND_URL:-http://127.0.0.1:${FRONTEND_PORT:-5173}}"
+    exec python3 scripts/role-smoke.py
+    ;;
   adversarial)
     load_environment
     require_command python3
@@ -117,11 +124,12 @@ PY
     ;;
   help|-h|--help)
     printf '%s\n' \
-      'Usage: bash scripts/local.sh init|doctor|infra|run|ui|test|smoke|adversarial|stop' \
+      'Usage: bash scripts/local.sh init|doctor|infra|run|ui|test|smoke|role-smoke|adversarial|stop' \
       'init: create .env if missing; doctor: check required tools.' \
       'infra: start PostgreSQL and Redis; run: package without tests and start the API.' \
       'ui: start the local UI and simulator at http://localhost:5173.' \
       'test: run the full suite; smoke: verify the running API.' \
+      'role-smoke: exercise buyer, organizer and administrator flows on the local API and UI gateway.' \
       'adversarial [--with-integration]: local failure scenarios with JSON/Markdown evidence.' \
       'stop: stop PostgreSQL and Redis without removing stored data.'
     ;;

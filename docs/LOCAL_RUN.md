@@ -26,6 +26,8 @@ bash scripts/local.sh smoke
 
 The smoke script creates a synthetic future event and two buyer accounts. It checks authorization, stock/reservation transitions, idempotent order creation, HMAC signing, duplicate capture/refund processing, ticket issuance/invalidation and refresh-token revocation. It uses the development organizer and venue seeded under an **explicit `dev` Spring profile**; it preserves synthetic records for inspection and never prints credentials, tokens or signatures.
 
+With the local gateway also running, `bash scripts/local.sh role-smoke` checks buyer persistence and the full organizer and administrator workflows. It creates a synthetic event and buyer, and deletes only the disposable venue it creates for the venue deletion check. The JSON output records the functional results and HTTP count. The script defaults to the seeded development roles. `SMOKE_ADMIN_EMAIL` and `SMOKE_ADMIN_PASSWORD` select a different local administrator fixture.
+
 To select your own local fixtures, export `SMOKE_ORGANIZER_EMAIL`, `SMOKE_ORGANIZER_PASSWORD` and `SMOKE_VENUE_ID`. `TICKETING_BASE_URL` can select a **localhost-only** HTTP port. The smoke client rejects redirects so it cannot forward a bearer token to another origin.
 
 Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Redis **without deleting persistent data**. The Compose `infra` profile contains PostgreSQL, Redis, Kafka and MongoDB; the helper explicitly selects only PostgreSQL and Redis. To run Compose directly for the current API, use `docker compose --profile infra up -d --wait postgres redis` (not the entire profile). Kafka/MongoDB are not required.
