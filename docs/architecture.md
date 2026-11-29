@@ -42,18 +42,18 @@ flowchart TB
     catalog -. metadata cache-aside .-> redis
     reservation -. temporary projection .-> redis
 
-    subgraph future["Phase 5 · delivery design"]
-      outbox[("outbox_events table already exists")]
-      kafka{{"Kafka (not active)"}}
+    subgraph future["Phase 5 · local messaging"]
+      outbox[("outbox_events")]
+      kafka{{"Kafka"}}
       envelope["common-events"]
-      notifier["notification-service (scaffold only)"]
-      mongo[("MongoDB (not active)")]
-      outbox -. publisher not implemented .-> kafka
-      envelope -. proposed contract .-> kafka
-      kafka -. consumer not implemented .-> notifier
-      notifier -. persistence not implemented .-> mongo
+      notifier["notification-service"]
+      mongo[("MongoDB")]
+      outbox -->|relay and broker ACK| kafka
+      envelope -. version 1 contract .-> kafka
+      kafka -->|keyed records| notifier
+      notifier -->|journaled insert| mongo
     end
-    postgres -. existing schema table .-> outbox
+    postgres -->|commercial transaction| outbox
 ```
 
 ### Responsibilities
@@ -70,7 +70,7 @@ flowchart TB
 | `ticketing-api.payment` | HMAC webhook validation, provider evidence, operation identity, semantic application identity and append-only records. |
 | `ticketing-api.operation` | Durable job cycles, RX/CLAIM/APPLY/PROJECT coordination, leases, fencing and projection recovery. |
 | `ticketing-api.common` | Errors, domain base types, supporting infrastructure and HTTP conventions. |
-| `notification-service` | Spring Boot application scaffold only. Functional Kafka consumers and MongoDB notifications are pending implementation. |
+| `notification-service` | Independent Spring Kafka record listener, MongoDB notification store and loopback query. |
 
 ## Buyer flow: reservation → order → simulated payment → tickets
 
@@ -144,6 +144,6 @@ Redis stores hashed refresh-token identifiers, authentication/rate-limit counter
 - AUD-05 identified **additional** cross-module queries/coordinators beyond ADR-024. ADR-026/028 record the accepted bounded paths in the [decision register](audit/PENDING-DECISIONS.md); do not assume a blanket exception.
 - AUD-10 synchronous HTTP correlation is implemented; async propagation is future scope. AUD-12 later-cycle production activation is deferred; AUD-03 identifier-only Location limitation is accepted. See the decision register for boundaries and reopening criteria.
 - Integration tests requiring real PostgreSQL/Redis use Testcontainers and must run with Docker. A passing CI suite tests covered scenarios, not every possible interleaving.
-- Phase 5 Kafka, outbox publishing, MongoDB notification persistence and consumers are pending implementation. The existing scaffold is not evidence of delivery.
+- The relay processes at most 50 rows per poll, one PostgreSQL transaction per Kafka ACK. The listener inserts a journaled document keyed by message UUID, acknowledges the offset and serves the internal paginated query. See [recovery procedures](LOCAL_RUN.md#phase-5-messaging-and-recovery).
 
 **Working branch:** `main` only. Earlier `dev` references are historical; see [the remediation dossier](audit/MAIN-REMEDIATION-2026-11-21.md).

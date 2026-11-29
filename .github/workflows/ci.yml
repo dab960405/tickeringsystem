@@ -21,6 +21,23 @@ jobs:
           cache: maven
       - name: Build, test and verify coverage
         run: ./mvnw -B clean verify
+      - name: Smoke simulated purchase through notification delivery
+        run: |
+          bash scripts/local.sh init
+          set -a
+          source .env
+          set +a
+          export TICKETING_MESSAGING_ENABLED=true SMOKE_NOTIFICATIONS=true
+          docker compose --profile infra up -d --wait --wait-timeout 180 postgres redis kafka mongodb
+          java -jar ticketing-api/target/ticketing-api-0.1.0-SNAPSHOT.jar > "$RUNNER_TEMP/ticketing-api.log" 2>&1 &
+          api_pid=$!
+          java -jar notification-service/target/notification-service-0.1.0-SNAPSHOT.jar > "$RUNNER_TEMP/notifications.log" 2>&1 &
+          notification_pid=$!
+          trap 'kill "$api_pid" "$notification_pid" 2>/dev/null || true' EXIT
+          for port in "$TICKETING_API_PORT" "$NOTIFICATION_SERVICE_PORT"; do
+            curl --silent --fail --retry 90 --retry-delay 2 --retry-all-errors --max-time 5 "http://127.0.0.1:$port/actuator/health" >/dev/null
+          done
+          python3 scripts/local-smoke.py
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7

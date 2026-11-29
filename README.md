@@ -4,7 +4,7 @@
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-11-28):** Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. The first increment defines shared notification event contracts. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
+> **Project status (2026-11-29):** Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. Local messaging uses the transactional outbox, Kafka relay and simulated notification store. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
 
 ## Documentation and verification
 
@@ -25,7 +25,7 @@ Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 
 | --- | --- | --- |
 | `ticketing-api` | Modular Spring Boot REST API: authentication, events, venues, inventory, reservations, orders, simulated payments, recoverable operations and tickets | Active |
 | `common-events` | Shared, typed `EventEnvelope` contract | Scaffold for future phases |
-| `notification-service` | Separate health-only service shell | **No Kafka consumer or MongoDB delivery yet** |
+| `notification-service` | Independent Kafka consumer and MongoDB query service | Simulated delivery with manual offsets and a protected internal query |
 | `frontend` | Angular 22 standalone buyer SPA: catalog, registration/login, reservations, checkout, mock payments/refunds, orders and tickets | Local demo |
 | `docs/` | Architecture, ADRs, reviews, migration-driven ERD and phase dossiers | Maintained |
 
@@ -35,7 +35,7 @@ The API is a modular monolith. PostgreSQL is the authority for stock, orders, pa
 
 Java 21 · Maven Wrapper · Spring Boot 3.5.16 · PostgreSQL 17.11 · Redis 7.4.12 · Flyway · Spring Security JWT · JUnit 5 · Testcontainers · Awaitility · JaCoCo · Spotless · Angular 22.2.6 · Angular CLI 22.2.7 · Node 24 (24.15+) · Python 3.10+ · Docker Compose.
 
-The Compose file also includes pinned Kafka/MongoDB images as **unused Phase 5 scaffolding**. Their existence does not mean Kafka or notification persistence is implemented.
+For Kafka/MongoDB setup and the purchase-to-notification smoke, see [Phase 5 messaging and recovery](docs/LOCAL_RUN.md#phase-5-messaging-and-recovery).
 
 ### Prepare a local environment
 
@@ -103,12 +103,12 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 2 | Authentication, JWT, permissions and owned-resource isolation | **CLOSED** (approved 2026-11-13) |
 | 3 | Reservations, orders, payments and tickets | **CLOSED** (ADR-027; 2026-11-22) |
 | 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **CLOSED** (ADR-029; 2026-11-28; later-cycle production activation deferred) |
-| 5 | Kafka outbox, producer, consumer and Mongo notification persistence | **BLOCKED; not started** |
+| 5 | Kafka outbox, producer, consumer and Mongo notification persistence | **Implementation under verification** |
 | 6 | Full Compose, observability and deployment-quality improvements | Not started |
 | 7 | CI/CD evolution and cloud deployment options | Not started |
 | 8 | Polish, documentation and optional improvements | Not started |
 
-I record the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; Phase 5 requires a separate recorded decision.
+I record the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; ADR-023 records the Phase 5 start decision.
 
 ## Known boundaries and technical debt
 

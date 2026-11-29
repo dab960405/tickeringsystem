@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,16 @@ import org.springframework.http.ResponseEntity;
 class NotificationServiceApplicationTest {
 
   @Autowired private TestRestTemplate restTemplate;
+
+  @Test
+  void functionalConfigurationRequiresAServerSideKey() {
+    new ApplicationContextRunner()
+        .withUserConfiguration(NotificationAccessFilter.class)
+        .withPropertyValues("ticketing.messaging.enabled=true", "ticketing.notification.api-key=")
+        .run(context ->
+            assertThat(context.getStartupFailure())
+                .hasRootCauseInstanceOf(IllegalStateException.class));
+  }
 
   @Test
   void should_reportUp_when_healthEndpointIsCalled() {

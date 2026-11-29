@@ -1,4 +1,21 @@
 spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      fail-fast: false
+      operation-timeout: 10s
+      close-timeout: 2s
+      properties:
+        default.api.timeout.ms: 10000
+        request.timeout.ms: 4000
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 1500
+        request.timeout.ms: 1200
+        delivery.timeout.ms: 3000
+        linger.ms: 0
   application:
     name: ticketing-api
   profiles:
@@ -71,6 +88,8 @@ info:
     name: ${spring.application.name}
 
 ticketing:
+  messaging:
+    enabled: ${TICKETING_MESSAGING_ENABLED:false}
   cache:
     ticket-types:
       ttl: ${TICKET_TYPES_CACHE_TTL:5m}

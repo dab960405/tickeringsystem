@@ -301,7 +301,7 @@ erDiagram
 - **Three identities (V14):** `provider_operations` enforces `UNIQUE(provider_code, merchant_account_id, identity_namespace, provider_operation_id)`; `provider_events` enforces `UNIQUE(provider_code, merchant_account_id, provider_event_id)`; `semantic_applications` enforces `UNIQUE(provider_operation_id)` and `UNIQUE(application_scope, operation_kind, idempotency_key)`. These evidence tables have append-only triggers.
 - **Cycles (V15):** `operation_cycles` has `UNIQUE(aggregate_type, aggregate_id, cycle_number)`. The aggregate ID is **polymorphic, not a foreign key** to `orders`. `operation_participations` has `UNIQUE(cycle_id, provider_event_id)`.
 - **Jobs and fencing:** `operation_jobs` has `UNIQUE(participation_id, generation)` and partial unique index `ux_operation_jobs_effective` on `participation_id` where `effective=true`. `operation_executions` has `UNIQUE(job_id, fencing_token)` and lease. `operation_projections` is unique by participation and has a version; `operation_dispositions` is unique by execution, with `APPLIED`, `NO_OP`, and `FAILED` dispositions and append-only trigger.
-- **Outbox (V10):** `outbox_events.aggregate_id` has no FK because it is polymorphic. No publisher exists; Kafka is Phase 5 work.
+- **Outbox (V10):** `outbox_events.aggregate_id` has no FK because it is polymorphic. The Phase 5 relay publishes the stored envelope and sets published_at after Kafka acknowledgement.
 
 ## Subsequent schema changes after V11
 
@@ -312,7 +312,12 @@ erDiagram
 | V14 | `provider_operations`, `provider_events`, `semantic_applications` | Unique identities, digests and append-only triggers |
 | V15 | `operation_cycles`, `operation_participations`, `operation_jobs`, `operation_executions`, `operation_dispositions`, `operation_projections` | Cycles, jobs, leases, fencing, dispositions and projections |
 | V16 | `commercial_generations`, `commercial_units`, `commercial_unit_generations`; `tickets` | Stable units, generations, backfill, composite FKs, transitions and triggers |
+| V17 | `outbox_events` | Backfill and unique sequence per aggregate type and aggregate ID |
 
 V16 preserves `order_id` relationships and commercial unit/ticket/generation membership with composite FKs, not a standalone FK on `commercial_units.order_id`. These diagrams omit some `created_at`/`updated_at` and other audit fields. Read Flyway migrations for exact DDL and [ADR-016](adr/ADR-016-global-lock-order.md) for the implicit foreign-key lock audit.
 
 **Official sources:** [PostgreSQL 17 — constraints](https://www.postgresql.org/docs/17/ddl-constraints.html) and [row locks](https://www.postgresql.org/docs/17/explicit-locking.html).
+
+## Notification store
+
+The independent MongoDB collection `notifications` uses the envelope UUID string as its unique `_id`. Each document contains the complete envelope evidence for replay comparison, the recipient user ID and email, type, simulated subject/body, status and creation timestamp. The query index is `{recipientUserId: 1, createdAt: -1, _id: -1}`. The consumer has no database relationship to PostgreSQL. The original outbox UUID links operational evidence across stores.

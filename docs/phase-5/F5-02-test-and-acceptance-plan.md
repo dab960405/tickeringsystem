@@ -2,6 +2,21 @@
 
 The owner authorized this matrix on 2026-11-29. F5-T15 maps to NotificationWireContractTest for the JSON round trip of all five facts and Phase5ContractTest for routing and constructor validation. Delivery, rollback, offsets, recovery and end-to-end acceptance require their own integration evidence.
 
+## Acceptance evidence map
+
+| Criteria | Executable evidence |
+| --- | --- |
+| T01–T07 | OrderPaymentFlowIT exercises fulfilled capture, rollback, repeated callbacks, ignored early refunds, cancellation, late capture and real versus transient expiration. |
+| T05, T07–T08 | EventGuardConcurrencyIT asserts child events and deduplicated recipients, including the organizer of an event without ticket types. |
+| T09–T14 | OutboxRelayIT pauses a disposable broker, observes pending work, recreates a missing business topic, holds a predecessor row locked, races relays and replays a confirmed send after database rollback. OrderPaymentFlowIT checks the order of concurrent commercial producers. |
+| T15–T18 | Phase5ContractTest, NotificationWireContractTest and NotificationDeliveryIT exercise v1 fields, routing, identity, unsupported versions and contradictory payloads. |
+| T19–T20 | NotificationDeliveryIT interrupts its own Mongo container and removes its own DLT. It reads Kafka group offsets and DLT contents and counts delivery attempts. |
+| T21–T23 | NotificationDeliveryIT uses the HTTP query, checks credentials and page boundaries and forces equal timestamps. NotificationServiceApplicationTest verifies missing-key startup failure. |
+| T24 | The simulated purchase smoke runs over HTTP against the packaged applications and four Compose services. See the [runbook](../LOCAL_RUN.md#phase-5-messaging-and-recovery). The E2E uses Compose to exercise the actual JAR entry points. Integration suites use Testcontainers to control individual faults. |
+| T25–T27 | Full reactor, Angular, Python, Chrome and same-SHA Actions. NotificationDeliveryIT observes the listener's virtual thread via its execution counter. Existing PostgreSQL/Redis suites run with messaging disabled and the commercial writer active. |
+
+The delivery guarantee covers the first successful publication of each fact per aggregate. The relay rollback test observes the same message ID twice in Kafka. The consumer test independently demonstrates one Mongo document for an identical redelivery. The [release candidate smoke](../PROGRESS.md#phase-5-verification) also verifies the complete relay replay, group offset and protected query with Kafka paused during purchase. DLT recovery may produce a gap until replay.
+
 ## Historical proposal and acceptance criteria (2026-11-14)
 
 I defined these proposed tests to verify message delivery, recovery and duplicate handling before accepting Phase 5. The matrix is not execution evidence.

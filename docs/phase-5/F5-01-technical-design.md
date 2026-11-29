@@ -2,6 +2,14 @@
 
 The accepted delivery design is recorded in [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md). The v1 data fields for OrderConfirmed, OrderCancelled and OrderRefunded are orderId, recipientUserId, recipientEmail and correlationId. ReservationExpired substitutes reservationId for orderId. EventCancelled substitutes eventId and adds title. All identifiers except correlationId are UUIDs. Correlation uses the HTTP filter grammar. The Kafka key is the aggregate UUID. Event names and field names are case-sensitive. Keep routing metadata outside the JSON data object. Java records keep the common library framework-independent. [Java 21 records](https://docs.oracle.com/en/java/javase/21/language/records.html).
 
+## Delivery guarantees
+
+V17 sequences each aggregate under the existing commercial lock. Two relay instances can make progress on independent aggregates. The pre-publication query excludes every row with an unpublished predecessor even when that predecessor is locked. Broker idempotence and a bounded send complement the database ordering. Losing the database commit after a broker ACK can still publish a duplicate.
+
+Kafka records use the topic in the v1 routing table below. The relay sets the X-Correlation-Id header from the stored envelope. The listener uses the envelope as its correlation authority. Mongo stores the envelope UUID as its unique primary key (_id), the complete JSON evidence, recipient, generated text, status and creation time. A duplicate compares the complete JSON tree. Mongo writes use w=1 with journaling. The error handler gives recoverable failures an initial delivery plus two retries. The attempt budget survives changes in the underlying driver exception. A failed DLT send leaves the offset pending for redelivery. Permanent schema conflicts go directly to the matching DLT partition. The consumer commits only after a successful insert, identical duplicate or confirmed DLT write.
+
+Resolved with the project BOM: Spring Kafka 3.3.16, kafka-clients 3.9.2, Spring Data MongoDB 4.5.13 and Testcontainers 1.21.4. The local broker image is Kafka 4.4.0. [Spring Kafka error handling](https://docs.spring.io/spring-kafka/reference/3.3/kafka/annotation-error-handling.html) · [MongoDB write concern](https://www.mongodb.com/docs/v7.0/reference/write-concern/).
+
 ## Historical proposal and acceptance criteria (2026-11-14)
 
 I designed this proposal around a transactional outbox and idempotent notification consumption. I have not yet accepted the proposed implementation or migration changes.

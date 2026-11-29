@@ -67,7 +67,7 @@ For architecture, test commands and official sources see the [frontend guide](..
 - Node 24 LTS (24.15+), npm, Python 3.10+ for the frontend.
 - Maven 3.9 or newer (prefer the checked-in Maven Wrapper).
 - Docker Engine/Desktop, Docker Compose v2 and a working Docker daemon for Testcontainers.
-- Free local ports: PostgreSQL 5432, Redis 6379, API 8080; Kafka 9092 and MongoDB 27017 are needed **only if their later-phase containers are deliberately started**, and all may be overridden in `.env`.
+- Free local ports: PostgreSQL 5432, Redis 6379, API 8080; Kafka 9092 and MongoDB 27017 are needed **when running Phase 5 messaging**, and all may be overridden in `.env`.
 
 ## Environment setup
 
@@ -137,7 +137,29 @@ docker compose ps
 docker compose logs --tail=100 postgres redis kafka mongodb
 ```
 
-These infrastructure definitions are **not** a Kafka/MongoDB application implementation and do not authorize Phase 5.
+For the relay and consumer, follow the Phase 5 procedure below.
+
+## Phase 5 messaging and recovery
+
+Run `bash scripts/local.sh init` and set `TICKETING_MESSAGING_ENABLED=true` in the local .env. Use a generated NOTIFICATION_API_KEY and an authenticated MONGODB_URI. Run the following from the repository root with the project's trusted .env. The application JARs use the host Kafka listener. The notification service listens on loopback.
+
+```bash
+set -a
+source ./.env
+set +a
+docker compose --profile infra up -d --wait postgres redis kafka mongodb
+./mvnw -B package -DskipTests
+# In separate terminals with the same environment loaded
+java -jar ticketing-api/target/ticketing-api-0.1.0-SNAPSHOT.jar
+java -jar notification-service/target/notification-service-0.1.0-SNAPSHOT.jar
+SMOKE_NOTIFICATIONS=true bash scripts/local.sh smoke
+```
+
+The smoke registers a fresh buyer, signs simulated capture and refund callbacks, repeats both requests and polls the protected query for two distinct notifications. It prints their message IDs. The [internal query contract](openapi/notifications-v1.yaml) defines page limits and fields. Services expose health on /actuator/health. Use the same X-Api-Key for the notification service's /actuator/prometheus. The local notification image can be built with `docker build -t ticketing-notifications notification-service` after packaging. On Linux use host networking to preserve loopback addressing for the service and dependencies.
+
+**Broker recovery.** Check the age and count of unpublished outbox rows. Start Kafka, check its advertised host port and check that all three topics and their DLTs exist with three partitions. On first startup the API provisions the topics. If a send fails, the scheduler repeats topic provisioning outside the database transaction at most once per 30 seconds. The relay retries pending rows on its next poll. An uncertain send may have reached Kafka. Preserve the stored UUID and payload.
+
+**Mongo or DLT recovery.** Restore Mongo connectivity and its writable journal. Compare consumer-group offsets with the topic end offsets. Delivery failures and failed DLT publications increment the notification service counters. A DLT publication failure leaves the source offset pending. A confirmed DLT record requires operator review. After fixing the cause, replay its original key and value into the original source partition. Preserve message identity and correlation. Conflicting evidence requires investigation against the outbox. A replay after later events can arrive out of order. Stop the two JARs and use `docker compose --profile infra stop` to retain local data.
 
 ## Executing tests
 

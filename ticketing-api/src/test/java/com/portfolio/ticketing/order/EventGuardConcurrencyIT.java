@@ -204,7 +204,7 @@ class EventGuardConcurrencyIT extends AbstractIntegrationTest {
     assertThat(cancellationRecipients(emptyEvent)).containsExactly(fixture.userId());
   }
 
-  private java.util.List<UUID> cancellationRecipients(UUID id) {
+  private List<UUID> cancellationRecipients(UUID id) {
     return jdbcTemplate.queryForList(
         """
         SELECT (payload->'data'->>'recipientUserId')::uuid FROM outbox_events
@@ -232,6 +232,18 @@ class EventGuardConcurrencyIT extends AbstractIntegrationTest {
 
     assertThat(outcome(fixture))
         .isEqualTo(new Outcome("CANCELLED", "PENDING", "EXPIRED", "PENDING", 0, 2));
+    assertThat(
+            jdbcTemplate.queryForList(
+                "SELECT event_type FROM outbox_events WHERE aggregate_id=?",
+                String.class,
+                fixture.orderId()))
+        .containsExactly("OrderCancelled");
+    assertThat(
+            jdbcTemplate.queryForList(
+                "SELECT event_type FROM outbox_events WHERE aggregate_id=?",
+                String.class,
+                fixture.reservation().reservationId()))
+        .containsExactly("ReservationExpired");
   }
 
   @Test

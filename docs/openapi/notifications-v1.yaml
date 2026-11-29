@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info:
+  title: Internal simulated notification query
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8081
+paths:
+  /notifications:
+    get:
+      summary: List a recipient's notifications, newest first
+      security:
+        - ApiKey: []
+      parameters:
+        - { name: userId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Ordered by createdAt and eventId descending
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [page, size, hasNext, content]
+                properties:
+                  page: { type: integer }
+                  size: { type: integer }
+                  hasNext: { type: boolean }
+                  content:
+                    type: array
+                    items:
+                      type: object
+                      required: [eventId, type, subject, body, status, createdAt]
+                      properties:
+                        eventId: { type: string, format: uuid }
+                        type: { type: string, enum: [OrderConfirmed, OrderCancelled, OrderRefunded, EventCancelled, ReservationExpired] }
+                        subject: { type: string }
+                        body: { type: string }
+                        status: { type: string, enum: [SENT] }
+                        createdAt: { type: string, format: date-time }
+        '400': { description: Invalid UUID, page, size or offset }
+        '401': { description: Missing or incorrect key }
+components:
+  securitySchemes:
+    ApiKey: { type: apiKey, in: header, name: X-Api-Key }

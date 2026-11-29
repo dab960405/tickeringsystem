@@ -48,6 +48,13 @@ class Phase5ContractTest {
     assertThat(fact.correlationId()).isEqualTo(correlation);
   }
 
+  @Test
+  void acceptsQuotedMailboxesAdmittedByRegistration() {
+    String quoted = "\"buyer @ desk\"@example.test";
+    assertThat(new OrderConfirmed(aggregate, user, quoted, correlation).recipientEmail())
+        .isEqualTo(quoted);
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"", "not an address", "a@b\nc", "a@@b"})
   void rejectsInvalidRecipient(String invalidEmail) {

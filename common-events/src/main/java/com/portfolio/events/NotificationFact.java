@@ -24,7 +24,11 @@ public sealed interface NotificationFact
 
 final class FactValidation {
   private static final Pattern CORRELATION = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,63}");
-  private static final Pattern EMAIL = Pattern.compile("[^@\\s\\p{Cntrl}]+@[^@\\s\\p{Cntrl}]+");
+  // Registration accepts quoted local parts. Keep the original mailbox evidence verbatim.
+  private static final String MAILBOX_WORD =
+      "(?:[^.@\"\\s\\p{Cntrl}]+|\"(?:[^\"\\\\\\p{Cntrl}]|\\\\[^\\p{Cntrl}])*\")";
+  private static final Pattern EMAIL =
+      Pattern.compile(MAILBOX_WORD + "(?:\\." + MAILBOX_WORD + ")*@[^@\\s\\p{Cntrl}]+");
 
   private FactValidation() {}
 

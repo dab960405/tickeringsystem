@@ -7,6 +7,7 @@ import json
 import os
 import secrets
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -110,13 +111,13 @@ def main():
     def new_buyer(label):
         email = f"smoke-{label}-{run_id}@example.com"
         password = "Smoke1!" + secrets.token_hex(16)
-        client.request("POST", "/api/v1/auth/register", 201,
+        registration = client.request("POST", "/api/v1/auth/register", 201,
                        {"email": email, "password": password, "fullName": "Local Smoke"})
-        return client.login(email, password)
+        return client.login(email, password), registration["id"]
 
-    buyer = new_buyer("buyer")
+    buyer, buyer_id = new_buyer("buyer")
     token = buyer["accessToken"]
-    stranger = new_buyer("stranger")["accessToken"]
+    stranger = new_buyer("stranger")[0]["accessToken"]
     client.request("POST", "/api/v1/events", 403, event_body, token)
     reservation = client.request(
         "POST", "/api/v1/reservations", 201,
@@ -147,7 +148,7 @@ def main():
         }
         raw = json.dumps(payload, separators=(",", ":")).encode()
         signature = hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
-        return raw, {"X-Signature": signature}
+        return raw, {"X-Signature": signature, "X-Correlation-Id": run_id}
 
     raw, signature = webhook("SUCCEEDED", "PAYMENT_CAPTURE")
     client.request("POST", "/api/v1/payments/webhook", 401, raw,
@@ -183,7 +184,27 @@ def main():
                    body={"refreshToken": refreshed["refreshToken"]})
     client.request("POST", "/api/v1/auth/refresh", 401,
                    body={"refreshToken": refreshed["refreshToken"]})
+    notification_ids = []
+    if os.environ.get("SMOKE_NOTIFICATIONS") == "true":
+        port = int(os.environ.get("NOTIFICATION_SERVICE_PORT", "8081"))
+        notifications = Client(f"http://127.0.0.1:{port}")
+        path = "/notifications?userId=" + str(uuid.UUID(buyer_id))
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            page = notifications.request("GET", path, headers={"X-Api-Key": os.environ["NOTIFICATION_API_KEY"]})
+            rows = page["content"]
+            if len(rows) >= 2:
+                check(sorted(r["type"] for r in rows) == ["OrderConfirmed", "OrderRefunded"],
+                      "Expected exactly one confirmation and one refund")
+                check(all(r["status"] == "SENT" and order["id"] in r["body"] for r in rows),
+                      "Notification content did not match the fulfilled order")
+                notification_ids = [str(uuid.UUID(r["eventId"])) for r in rows]
+                check(len(set(notification_ids)) == 2, "Notification identifiers must be distinct")
+                break
+            time.sleep(0.25)
+        check(bool(notification_ids), "Timed out waiting for the confirmation and refund")
     print(json.dumps({"result": "PASS", "http_checks": client.count,
+                      **({"notificationIds": notification_ids} if notification_ids else {}),
                       "runId": run_id, "eventId": event["id"], "orderId": order["id"]}, indent=2))
 
 

@@ -61,6 +61,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 @TestPropertySource(
@@ -89,7 +90,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
   @Autowired private JdbcTemplate jdbcTemplate;
   @Autowired private StringRedisTemplate redisTemplate;
 
-  @Autowired private org.springframework.transaction.support.TransactionTemplate transaction;
+  @Autowired private TransactionTemplate transaction;
 
   @Test
   void rollsBackConfirmationTicketsAndOutboxTogether() {
@@ -113,6 +114,38 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
     orderPaymentService.process(webhook(fixture, PaymentStatus.SUCCEEDED, "capture-recover"));
     assertThat(facts(fixture.reservationId())).isEmpty();
     assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed");
+  }
+
+  @Test
+  void sequencesConcurrentCaptureAndRefundUnderTheCommercialLock() throws Exception {
+    OrderFixture fixture = createOrder(1);
+    var captured = new CountDownLatch(1);
+    try (var workers = Executors.newVirtualThreadPerTaskExecutor()) {
+      var refund =
+          workers.submit(() -> {
+            if (!captured.await(10, TimeUnit.SECONDS))
+              throw new IllegalStateException("Capture did not reach the outbox");
+            orderPaymentService.process(
+                refundWebhook(fixture, PaymentStatus.REFUNDED, "concurrent-refund"));
+            return true;
+          });
+      transaction.executeWithoutResult(status -> {
+        int backend = jdbcTemplate.queryForObject("SELECT pg_backend_pid()", Integer.class);
+        orderPaymentService.process(
+            webhook(fixture, PaymentStatus.SUCCEEDED, "concurrent-capture"));
+        captured.countDown();
+        await()
+            .atMost(Duration.ofSeconds(10))
+            .until(() ->
+                Boolean.TRUE.equals(
+                    jdbcTemplate.queryForObject(
+                        "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE ?=ANY(pg_blocking_pids(pid)))",
+                        Boolean.class,
+                        backend)));
+      });
+      assertThat(refund.get(10, TimeUnit.SECONDS)).isTrue();
+    }
+    assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed", "OrderRefunded");
   }
 
   private List<String> facts(UUID aggregateId) {

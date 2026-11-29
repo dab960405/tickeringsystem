@@ -6,7 +6,7 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 
 **Mandatory decision verification:** [official-source double-check policy](engineering-decision-verification.md), version-matched primary sources, real code inspection and SHA-specific tests. Sources validate mechanisms; I record architectural acceptance.
 
-**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 is PROPOSED and Phase 5 is not authorized. ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded.
+**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 was accepted for Phase 5 on 2026-11-29. ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded.
 
 ---
 
@@ -34,7 +34,7 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 | Maven Enforcer | 3.7.0 | Java 21 and Maven >= 3.9 |
 | PostgreSQL | `postgres:17.11-alpine` | Pinned tag |
 | Redis | `redis:7.4.12-alpine` | Specification requires Redis 7 |
-| Kafka | `apache/kafka:4.4.0` | KRaft-mode scaffold only until authorized Phase 5 |
+| Kafka | `apache/kafka:4.4.0` | Local KRaft broker for Phase 5 |
 | MongoDB | `mongo:7.0.45` | Specification requires MongoDB 7 |
 
 - **Consequences:** Dependabot upgrades remain planned for Phase 7; later version upgrades must be tested and documented rather than inferred from this historical table.
@@ -233,7 +233,7 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 
 ## ADR-030: Project governance
 
-- **Status:** ACCEPTED — 2026-11-28. I am responsible for design, implementation, verification and recorded decisions; no separate approval role is assumed. Historical F3/F4 risk dispositions and evidence remain intact. Phase 5 still requires a specific recorded design and start decision.
+- **Status:** ACCEPTED — 2026-11-28. I am responsible for design, implementation, verification and recorded decisions; no separate approval role is assumed. Historical F3/F4 risk dispositions and evidence remain intact. ADR-023 records the subsequent Phase 5 design and start decision.
 - [ADR-030](adr/ADR-030-single-maintainer-governance.md).
 
 ## Current closure record
