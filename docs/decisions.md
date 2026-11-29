@@ -1,10 +1,12 @@
 # Architecture decision register (ADR)
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 **Format:** context, alternatives, decision and consequences. ADRs are numbered and are not silently deleted or rewritten. When a decision changes, a subsequent decision supersedes or qualifies it. The detailed ADRs are in [`docs/adr/`](adr/).
 
-**Mandatory decision verification:** [official-source double-check policy](engineering-decision-verification.md), version-matched primary sources, real code inspection and SHA-specific tests. Sources validate mechanisms; the sole project maintainer records architectural acceptance.
+**Mandatory decision verification:** [official-source double-check policy](engineering-decision-verification.md), version-matched primary sources, real code inspection and SHA-specific tests. Sources validate mechanisms; Diego Bravo records architectural acceptance.
 
-**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 is PROPOSED and Phase 5 is not authorized. ADR-030 defines the single-maintainer governance. Prior checkpoint descriptions below are historical where explicitly superseded.
+**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 is PROPOSED and Phase 5 is not authorized. ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded.
 
 ---
 
@@ -164,7 +166,7 @@
 ## Decision checkpoints and current dispositions
 
 - **H84-01 — SIMULATED provider evidence contract (historical proposal):** [ADR-022](adr/ADR-022-simulated-refund-evidence-contract.md) proposes immutable digest/HTTP 409 and a **new signed provider event** to reevaluate a previously early refund, without automatic financial reconciliation. Historical CI #302/#306 validated state classification and transitions; later main regressions correct same-job APPLY/PROJECT recovery. **Accepted under ADR-029.**
-- **Event cancellation cross-module coordinator:** [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) approves a narrow owner-authorized exception preserving E → T → R → O, rollback and after-commit Redis projection. Historical CI #315/#317 verified rollback and 390 API units/171 integrations. **Approved by project owner on 2026-11-22** for this coordinator only; Phase 3 subsequently closed under ADR-027 without independent review. AUD-05's other Phase 3 boundaries are addressed by ADR-026, and Phase 4 boundaries remain separate.
+- **Event cancellation cross-module coordinator:** [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) approves a narrow owner-authorized exception preserving E → T → R → O, rollback and after-commit Redis projection. Historical CI #315/#317 verified rollback and 390 API units/171 integrations. **Approved by Diego Bravo on 2026-11-22** for this coordinator only; Phase 3 subsequently closed under ADR-027 without independent review. AUD-05's other Phase 3 boundaries are addressed by ADR-026, and Phase 4 boundaries remain separate.
 - **AWS region:** a region would be selected during the authorized AWS path and would require explicit owner confirmation before provisioning. **No cloud resources are authorized under Phases 0–4.**
 - **AUD-03, AUD-05, AUD-10, AUD-12 and BACK-01:** see the [superseding Phase 3 owner dispositions and current audit register](audit/PENDING-DECISIONS.md); Phase 4 H84 is accepted; H78 later-cycle activation is explicitly deferred under ADR-029.
 
@@ -185,7 +187,7 @@
 ## ADR-023: Outbox and idempotent notification delivery — PROPOSED
 
 - **Date:** 2026-11-14; **Phase:** 5 **design only**.
-- **Status:** PROPOSED for project maintainer decision; **NOT accepted or implemented**.
+- **Status:** PROPOSED for Diego Bravo decision; **NOT accepted or implemented**.
 - **Alternatives:** Direct publication (rejected), bounded `SKIP LOCKED` relay over V10 (proposed), a claim/lease with additive migration (conditional on evidence), CDC/2PC (outside scope).
 - **Detail:** [ADR-023](adr/ADR-023-phase-5-outbox-and-notification-delivery.md); [F5-01](phase-5/F5-01-technical-design.md) and [F5-02](phase-5/F5-02-test-and-acceptance-plan.md).
 
@@ -215,7 +217,7 @@
 
 - **Date:** 2026-11-22; **Phase:** 3.
 - **Status:** Accepted solely as a **one-time owner-delegated governance exception** for the F3 closeout.
-- **Decision:** The project maintainer explicitly accepted the missing-review risk and closed Phase 3; no independent review was performed. Preserve ADR-024/026 limits, documented acceptance evidence and original finding severities. Phase 4 later closed under ADR-029; Phase 5 requires its own decision.
+- **Decision:** Diego Bravo explicitly accepted the missing-review risk and closed Phase 3; no independent review was performed. Preserve ADR-024/026 limits, documented acceptance evidence and original finding severities. Phase 4 later closed under ADR-029; Phase 5 requires its own decision.
 - **Detail:** [ADR-027](adr/ADR-027-phase3-delegated-owner-closure.md), [F3-03](phase-3/F3-03-delegated-owner-closure-2026-11-22.md).
 
 ## ADR-028: Phase 4 operation boundaries and recovery scope — PROPOSED
@@ -231,11 +233,11 @@
 
 - **Date:** 2026-11-28; **Status:** ACCEPTED by delegated owner authority, Phase 4 only; closure gates satisfied by CI #376 and issue #6. No independent review was performed. [ADR-029](adr/ADR-029-phase4-delegated-owner-closure.md).
 
-## ADR-030: Single-maintainer governance
+## ADR-030: Diego Bravo's project governance
 
-- **Status:** ACCEPTED — 2026-11-28. One project maintainer is responsible for design, implementation, verification and recorded decisions; no separate approval role is assumed. Historical F3/F4 risk dispositions and evidence remain intact. Phase 5 still requires a specific recorded design and start decision.
+- **Status:** ACCEPTED — 2026-11-28. Diego Bravo is solely responsible for design, implementation, verification and recorded decisions; no separate approval role is assumed. Historical F3/F4 risk dispositions and evidence remain intact. Phase 5 still requires a specific recorded design and start decision.
 - [ADR-030](adr/ADR-030-single-maintainer-governance.md).
 
 ## Current closure record
 
-The project maintainer accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.
+Diego Bravo accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.

@@ -1,11 +1,13 @@
 # Main branch remediation — Phases 3 and 4
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 > Phase 3 and 4 are closed under ADR-027/029 without independent review. Phase 4 final baseline: `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027), [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). Phase 5 is not authorized. The dated observations and earlier pending decisions below are historical, not current gates.
 
 - **Baseline:** `main@236b31f46534f65c1249ff1f4cbd25586dc4938b`, [CI #322](https://github.com/dab960405/tickeringsystem/actions/runs/44974013851): 407 Java unit tests, 179 integration tests, Spotless/JaCoCo green.
 - **Review date:** 2026-11-21 (America/Bogota).
 - **Scope:** Phases 0–4 only; Kafka/outbox relay, notification consumer, Mongo notification storage and other Phase 5 functionality **not authorized**.
-- **Source:** [Main audit](AUD-2026-11-21.md), [adversarial report](../ADVERSARIAL_TESTING.md), original specification, current code and project maintainer issues [#5](https://github.com/dab960405/tickeringsystem/issues/5) and [#6](https://github.com/dab960405/tickeringsystem/issues/6).
+- **Source:** [Main audit](AUD-2026-11-21.md), [adversarial report](../ADVERSARIAL_TESTING.md), original specification, current code and Diego Bravo issues [#5](https://github.com/dab960405/tickeringsystem/issues/5) and [#6](https://github.com/dab960405/tickeringsystem/issues/6).
 - **Governance:** This developer remediation record is not a review. Historical H75–H84 severities were not recoverable from the original review and must not be invented.
 
 ## Confirmed regressions and corrections
@@ -57,4 +59,4 @@ The first two fixes are validated by [CI #324](https://github.com/dab960405/tick
 
 ## Evidence limitations
 
-The independent review used disposable containers and browser/Angular probes; its reports do not assert that the final implementation has been independently browser-tested. No separate fresh local Docker or browser run was recorded in this follow-up. Final production claims require independently recorded tests, CI completion, code review and the project maintainer's actual written verdict.
+The independent review used disposable containers and browser/Angular probes; its reports do not assert that the final implementation has been independently browser-tested. No separate fresh local Docker or browser run was recorded in this follow-up. Final production claims require independently recorded tests, CI completion, code review and Diego Bravo's actual written verdict.

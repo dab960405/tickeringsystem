@@ -1,5 +1,7 @@
 # ADR-013 — Redis cache for catalog metadata
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Date:** 2026-11-07
 - **Status:** ACCEPTED
 - **Phase:** 4

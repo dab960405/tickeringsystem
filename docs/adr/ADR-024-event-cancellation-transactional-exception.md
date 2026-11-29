@@ -1,5 +1,7 @@
 # ADR-024 — Narrow transactional exception for event cancellation
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Status:** ACCEPTED on 2026-11-22 as a strictly bounded exception; Phase 3 closed under ADR-027 without independent review.
 - **Date:** 2026-11-14
 - **Phase:** 3
@@ -18,7 +20,7 @@ The flow acquires E FOR UPDATE → sorted T → sorted R FOR UPDATE → sorted O
 | --- | --- | --- | --- |
 | Keep cross-module access silently | Zero changes | Hides architecture violation | Rejected |
 | **Accept a narrow exception for this coordinator** | Preserves one transaction, locks and successful regressions; simpler for portfolio | Explicit coupling across modules | **Recommended for approval** |
-| Refactor to other modules' application-service interfaces | Improves boundary isolation | May reopen atomicity, lock ordering and races | If evidence or project maintainer decision requires it |
+| Refactor to other modules' application-service interfaces | Improves boundary isolation | May reopen atomicity, lock ordering and races | If evidence or Diego Bravo decision requires it |
 | Saga/asynchronous compensations | Decoupling | Changes business semantics, distributed consistency and infrastructure | Outside Phase 3 |
 
 ## Precise proposed conditions
@@ -59,7 +61,7 @@ Preserve these constraints when assessing any refactor:
 - [PostgreSQL 17 — explicit locking and deadlocks](https://www.postgresql.org/docs/17/explicit-locking.html).
 - [Spring Modulith — module verification](https://docs.spring.io/spring-modulith/reference/verification.html).
 
-**Closure record:** [issue #5](https://github.com/dab960405/tickeringsystem/issues/5) and ADR-027. The project maintainer accepted this specific exception; it is not a Spring/PostgreSQL vendor recommendation.
+**Closure record:** [issue #5](https://github.com/dab960405/tickeringsystem/issues/5) and ADR-027. Diego Bravo accepted this specific exception; it is not a Spring/PostgreSQL vendor recommendation.
 
 
 ## Owner authorization and scope check — 2026-11-22

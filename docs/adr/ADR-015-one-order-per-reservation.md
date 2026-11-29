@@ -1,5 +1,7 @@
 # ADR-015 — Exactly one order per reservation
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Status:** ACCEPTED
 - **Date:** 2026-11-12
 - **Phase:** 3

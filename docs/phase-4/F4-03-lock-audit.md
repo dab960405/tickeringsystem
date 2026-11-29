@@ -1,5 +1,7 @@
 # F4-03 — Cross-cutting PostgreSQL lock audit
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Date:** 2026-11-14.
 - **Scope:** H75, H76 and H83, under ADR-016.
 - **Historically verified SHA:** `24be7cbe670e7076d8e6999a9d708ef4cad09fe1`, CI #292.

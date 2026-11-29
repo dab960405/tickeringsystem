@@ -1,5 +1,7 @@
 # ADR-014 — Redis outage resilience and authentication degradation
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Date:** 2026-11-10
 - **Status:** ACCEPTED
 - **Phase:** 4

@@ -1,5 +1,7 @@
 # Phase 3 / Phase 4 technical verification — historical follow-up
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 > Phase 3 and 4 are closed under ADR-027/029 without independent review. Phase 4 final baseline: `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027), [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). Phase 5 is not authorized. The dated observations and earlier pending decisions below are historical, not current gates.
 
 **Assessment:** 2026-11-22 UTC (2026-11-21 America/Bogota).  
@@ -63,7 +65,7 @@ For BACK-01 use only disposable Testcontainers PostgreSQL, never a user database
 
 ## Decisions needing explicit authorization
 
-1. **BACK-01:** Prefer serializing ticket-type name create/update with an **exclusive E lock before any T lock**, if the project maintainer accepts the concurrency impact and ADR-016 interpretation. Alternative: authorize a *new* additive `UNIQUE(event_id, lower(name))` index after a preflight duplicate audit, with database migration approval and conflict-to-409 regression. Never alter historical V4. Compare transactional throughput and deadlock behavior before selection. This recommendation is not an implementation authorization.
+1. **BACK-01:** Prefer serializing ticket-type name create/update with an **exclusive E lock before any T lock**, if Diego Bravo accepts the concurrency impact and ADR-016 interpretation. Alternative: authorize a *new* additive `UNIQUE(event_id, lower(name))` index after a preflight duplicate audit, with database migration approval and conflict-to-409 regression. Never alter historical V4. Compare transactional throughput and deadlock behavior before selection. This recommendation is not an implementation authorization.
 2. **AUD-03:** Confirm current `Location` semantics per resource or authorize backward-compatible GET contract changes.
 3. **AUD-05 / ADR-024:** Approve narrowly specified coordination exceptions or authorize owner-module application interfaces without splitting transactions or inverting locks.
 4. **AUD-10:** Approve a minimal HTTP correlation/MDC contract and tests before modifying public headers; Kafka metadata is later-phase scope.
@@ -83,11 +85,11 @@ For BACK-01 use only disposable Testcontainers PostgreSQL, never a user database
 
 **Prepared, not sent — Phase 3 review request:**
 
-> Please review `main@9e4d918f634fbee04117e55ac6341bc25bf6d4d0` and CI #339 against F3-01. Decide ADR-024 and AUD-05 boundaries, assign a disposition to unresolved contract items and issue the independent Phase 3 technical verdict. The project maintainer will separately authorize formal closure; this request grants no automatic acceptance.
+> Please review `main@9e4d918f634fbee04117e55ac6341bc25bf6d4d0` and CI #339 against F3-01. Decide ADR-024 and AUD-05 boundaries, assign a disposition to unresolved contract items and issue the independent Phase 3 technical verdict. Diego Bravo will separately authorize formal closure; this request grants no automatic acceptance.
 
 **Prepared, not sent — Phase 4 review request:**
 
-> After formal Phase 3 closure, review the same verified `main` baseline against F4-05 and H75–H84. Accept or reject ADR-022/H84-01 SIMULATED evidence rules, assess Redis acceptance and residual findings, and issue an independent Phase 4 technical verdict. The project maintainer will separately authorize formal closure.
+> After formal Phase 3 closure, review the same verified `main` baseline against F4-05 and H75–H84. Accept or reject ADR-022/H84-01 SIMULATED evidence rules, assess Redis acceptance and residual findings, and issue an independent Phase 4 technical verdict. Diego Bravo will separately authorize formal closure.
 
 **Verdict:** Current code remediation has extensive verified coverage, but **Phase 3 and Phase 4 are not formally closed**; AUD-03/05/10/12 and ADR-022/024 acceptance remain open. **Phase 5 is not ready for implementation or start authorization.**
 
@@ -116,4 +118,4 @@ The repository owner explicitly authorized Phase 3 architectural and code decisi
 
 ## Formal Phase 3 closure follow-up — 2026-11-22
 
-Technical source baseline [`main@7bd140535abf33a810988bbe718be55c6c0d60ac`](https://github.com/dab960405/tickeringsystem/commit/7bd140535abf33a810988bbe718be55c6c0d60ac); [CI #353](https://github.com/dab960405/tickeringsystem/actions/runs/44988996961) successful on the same SHA. The project maintainer delegated F3 closure authority, exercised by the developer as a **one-time procedural exception** to an independent project maintainer gate; **no independent review was obtained**. See [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and [F3-03](../phase-3/F3-03-delegated-owner-closure-2026-11-22.md). Earlier F3-OPEN references are historical, now superseded. No business/API/SQL migration source was changed by the closure record. The documentation-only closure SHA and successful matching CI are recorded in issue #5. F4 OPEN; F5 BLOCKED.
+Technical source baseline [`main@7bd140535abf33a810988bbe718be55c6c0d60ac`](https://github.com/dab960405/tickeringsystem/commit/7bd140535abf33a810988bbe718be55c6c0d60ac); [CI #353](https://github.com/dab960405/tickeringsystem/actions/runs/44988996961) successful on the same SHA. Diego Bravo delegated F3 closure authority, exercised by the developer as a **one-time procedural exception** to an independent Diego Bravo gate; **no independent review was obtained**. See [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and [F3-03](../phase-3/F3-03-delegated-owner-closure-2026-11-22.md). Earlier F3-OPEN references are historical, now superseded. No business/API/SQL migration source was changed by the closure record. The documentation-only closure SHA and successful matching CI are recorded in issue #5. F4 OPEN; F5 BLOCKED.

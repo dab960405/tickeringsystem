@@ -1,5 +1,7 @@
 # ADR-012 — Concurrent reservation expiration using FOR UPDATE SKIP LOCKED
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Status:** ACCEPTED
 - **Date:** 2026-11-06
 - **Phase:** 3

@@ -1,5 +1,7 @@
 # F4-04 — Integrated operations and simulated-refund audit
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 > Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. This dated audit preserves earlier findings; consult ADR-022/028 for the current contract.
 
 - **Date:** 2026-11-14.

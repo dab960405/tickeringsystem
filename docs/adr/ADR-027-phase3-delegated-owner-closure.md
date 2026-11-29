@@ -1,12 +1,14 @@
 # ADR-027 — Phase 3 closure and recorded review-risk exception
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Status:** ACCEPTED, 2026-11-22; Phase 3 only.
-- **Accountability:** Sole project maintainer. No independent review was performed.
+- **Accountability:** Diego Bravo. No independent review was performed.
 - **Related:** [F3-01](../phase-3/F3-01-closure-review.md), [F3-02](../phase-3/F3-02-owner-disposition-2026-11-22.md), [F3-03](../phase-3/F3-03-delegated-owner-closure-2026-11-22.md), ADR-024/026, [issue #5](https://github.com/dab960405/tickeringsystem/issues/5).
 
 ## Context and decision
 
-The earlier closure process included an independent-review prerequisite. The project maintainer expressly authorized a one-time exception for Phase 3 and accepted the risk of the missing review. This is a recorded governance variance, not evidence of independent conformity. Alternatives were to keep the gate open or close using the verified evidence and recorded risk acceptance; falsely claiming independent approval was rejected.
+The earlier closure process included an independent-review prerequisite. Diego Bravo expressly authorized a one-time exception for Phase 3 and accepted the risk of the missing review. This is a recorded governance variance, not evidence of independent conformity. Alternatives were to keep the gate open or close using the verified evidence and recorded risk acceptance; falsely claiming independent approval was rejected.
 
 Preserve the limited cross-module coordination exceptions ADR-024/026, the recorded AUD-03/05/10/12 dispositions, original severity provenance, exact-SHA CI and regression tests. Do not infer a blanket coupling exemption or broader functional scope. Reopen a finding if subsequent evidence contradicts the decision.
 

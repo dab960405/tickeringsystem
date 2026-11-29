@@ -1,5 +1,7 @@
 # F4-07 — Owner-delegated Phase 4 closure decision
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 > Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized.
 
 - **Date:** 2026-11-28 (America/Bogota).
@@ -9,7 +11,7 @@
 
 ## A. Identification and analysis
 
-Issue #6 and PR #7. Phase 3 was closed by ADR-027. Phase 4 has three reproduced and corrected defects (stale provider-event replay, nonmonotonic fencing, blocking CLAIM). The historical approval gate and missing detailed H78 criterion were resolved by the project maintainer through the recorded scope and risk decision. No original H75–H84 severity is invented.
+Issue #6 and PR #7. Phase 3 was closed by ADR-027. Phase 4 has three reproduced and corrected defects (stale provider-event replay, nonmonotonic fencing, blocking CLAIM). The historical approval gate and missing detailed H78 criterion were resolved by Diego Bravo through the recorded scope and risk decision. No original H75–H84 severity is invented.
 
 ## B. Delegated dispositions
 
@@ -35,4 +37,4 @@ Issue #6 and PR #7. Phase 3 was closed by ADR-027. Phase 4 has three reproduced 
 3. Verify exact resulting main SHA and green CI.
 4. Record formal F4 closure in issue #6 under ADR-029, without claiming independent approval.
 
-All gates completed: CI #375 green on be79e4f, PR #7 merged, Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. Issue #6 is the authoritative closure record. Phase 5 requires a separate design and start decision by the project maintainer.
+All gates completed: CI #375 green on be79e4f, PR #7 merged, Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. Issue #6 is the authoritative closure record. Phase 5 requires a separate design and start decision by Diego Bravo.

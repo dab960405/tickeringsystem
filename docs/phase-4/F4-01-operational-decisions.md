@@ -1,5 +1,7 @@
 # F4-01 — Operational decisions and compatibility
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Date:** 2026-11-13.
 - **Historical baseline SHA:** `c6917e152c5440fbd346b1f21e1b98d065bca519`.
 - **F4-00 publication SHA:** `0a16001eebf934bfd466878aacf058d8cf6bc89b`.

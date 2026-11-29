@@ -1,5 +1,7 @@
 # F3-01 — Phase 3 technical closure dossier
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 > Phase 3 closed on 2026-11-22 under ADR-027; [issue #5](https://github.com/dab960405/tickeringsystem/issues/5), CI #354 at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. No independent review was performed. Phase 4 subsequently closed under ADR-029; Phase 5 remains unauthorized. The dated checkpoints below are historical, not current gates.
 
 - **Formal status (superseding update, 2026-11-22):** **CLOSED BY DELEGATED PROJECT-OWNER EXCEPTION** under [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and [F3-03](F3-03-delegated-owner-closure-2026-11-22.md). **No independent review was obtained.** Historical text below describing the originally mandatory gate is preserved for audit, not represented as fulfilled.
@@ -64,7 +66,7 @@ Historical regression progression:
 - Correctness, safe logging and API/security impacts verified.
 - No open blocking findings without an authorized risk disposition.
 - A coherent English dossier and traceable evidence on the final `main` SHA.
-- **review in issue #5** and **project maintainer's express formal Phase 3 closure**.
+- **review in issue #5** and **Diego Bravo's express formal Phase 3 closure**.
 
 **Historical determination before owner authorization:** Code remediation for priority business-integrity defects was validated by CI #324; at that point architectural decisions and formal review still kept Phase 3 OPEN. At that checkpoint Phase 4 closure depended on Phase 3 closure. Phase 5 remains BLOCKED.
 
@@ -83,7 +85,7 @@ REV-DEV-01/02, audit logging, DTO/BCrypt validation and BACK-04 remain part of t
 
 ## Owner-authorized Phase 3 handoff — 2026-11-22
 
-**Historical 2026-11-22 disposition:** [F3-02](F3-02-owner-disposition-2026-11-22.md) records authorization, code remediation and bounded architectural decisions. The owner has approved the narrow ADR-024 event-cancellation coordination and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md) for overdue-order and candidate-discovery boundaries. **No cross-module exception is assumed for Phase 4 provider/operation services.** Independent historical review process conformity remains pending in [issue #5](https://github.com/dab960405/tickeringsystem/issues/5).
+**Historical 2026-11-22 disposition:** [F3-02](F3-02-owner-disposition-2026-11-22.md) records authorization, code remediation and bounded architectural decisions. Diego Bravo has approved the narrow ADR-024 event-cancellation coordination and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md) for overdue-order and candidate-discovery boundaries. **No cross-module exception is assumed for Phase 4 provider/operation services.** Independent historical review process conformity remains pending in [issue #5](https://github.com/dab960405/tickeringsystem/issues/5).
 
 | Previously open finding | Phase 3 disposition | Code/test evidence |
 | --- | --- | --- |
@@ -100,4 +102,4 @@ REV-DEV-01/02, audit logging, DTO/BCrypt validation and BACK-04 remain part of t
 
 ## Formal Phase 3 closure — 2026-11-22 (supersedes historical pending status)
 
-The project maintainer recorded a strictly **Phase-3-only procedural variance** in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md). Under [F3-03](F3-03-delegated-owner-closure-2026-11-22.md), Phase 3 is **CLOSED BY OWNER-DELEGATED EXCEPTION**, **not** by an independent review. The missing independent opinion remains disclosed rather than invented. The new documentation commit must pass matching CI before GitHub issue #5 is finally closed. All earlier references to F3 being OPEN are an immutable chronology, superseded by this recorded decision. Phase 4 remains OPEN and Phase 5 BLOCKED.
+Diego Bravo recorded a strictly **Phase-3-only procedural variance** in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md). Under [F3-03](F3-03-delegated-owner-closure-2026-11-22.md), Phase 3 is **CLOSED BY OWNER-DELEGATED EXCEPTION**, **not** by an independent review. The missing independent opinion remains disclosed rather than invented. The new documentation commit must pass matching CI before GitHub issue #5 is finally closed. All earlier references to F3 being OPEN are an immutable chronology, superseded by this recorded decision. Phase 4 remains OPEN and Phase 5 BLOCKED.

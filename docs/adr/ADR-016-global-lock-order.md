@@ -1,5 +1,7 @@
 # ADR-016 — Global lock order and ticket-inventory-before-reservation protocol
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Status:** ACCEPTED
 - **Date:** 2026-11-13
 - **Phase:** 4

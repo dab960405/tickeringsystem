@@ -1,5 +1,7 @@
 # F4-05 — Phase 4 final technical acceptance dossier
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 > Phase 4 closed on 2026-11-28 under ADR-029; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023), [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. No independent review was performed. Phase 5 remains unauthorized. The chronological sections retain earlier findings and candidate states; [F4-07](F4-07-delegated-owner-closure-2026-11-28.md) is the final disposition. Historical proposed/OPEN statements below are superseded.
 
 - **Formal status:** CLOSED on 2026-11-28 under ADR-029; all integration and CI gates satisfied. No independent review was performed.
@@ -99,7 +101,7 @@ Historic H75–H84 severities are not recreated. At this checkpoint ADR-022/H84-
 
 ## F3 owner-decision dependency update — 2026-11-22
 
-The owner has authorized Phase 3 decisions for the bounded [ADR-024](../adr/ADR-024-event-cancellation-transactional-exception.md) and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md), plus the documented AUD-03/AUD-10/AUD-12 dispositions in [F3-02](../phase-3/F3-02-owner-disposition-2026-11-22.md). These decisions **do not constitute the independent Phase 3 technical verdict**. Phase 4 retains its original H78/H84-01 business requirements, ADR-022 approval requirement, issue #6 and its separate acceptance and closure gates. F4 remains **OPEN**.
+Diego Bravo has authorized Phase 3 decisions for the bounded [ADR-024](../adr/ADR-024-event-cancellation-transactional-exception.md) and [ADR-026](../adr/ADR-026-bounded-phase-3-cross-module-coordination.md), plus the documented AUD-03/AUD-10/AUD-12 dispositions in [F3-02](../phase-3/F3-02-owner-disposition-2026-11-22.md). These decisions **do not constitute the independent Phase 3 technical verdict**. Phase 4 retains its original H78/H84-01 business requirements, ADR-022 approval requirement, issue #6 and its separate acceptance and closure gates. F4 remains **OPEN**.
 
 ## Upstream gate superseding update — 2026-11-22
 

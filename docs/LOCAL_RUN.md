@@ -1,5 +1,7 @@
 # Running Ticketing locally
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 ## Guided API smoke test
 
 On Linux/macOS with Bash and Python 3, from the repository root:

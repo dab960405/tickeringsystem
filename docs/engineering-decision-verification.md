@@ -1,10 +1,12 @@
 # Technical decision verification policy — Ticketing
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Status:** Required engineering review procedure for new decisions and retrospective assessments.
 - **Introduced:** 2026-11-14.
 - **Scope:** Backend, PostgreSQL, concurrency, security, caching, messaging, Docker, Terraform, AWS and local development infrastructure.
 - **Purpose:** Demonstrate practical software-engineering competence in a portfolio project without reinventing standard technology mechanisms or introducing enterprise-scale infrastructure outside the specification.
-- **Governance:** Ticketing is maintained by one person. The project maintainer owns design, implementation, verification and decisions. Record acceptance explicitly; CI is evidence, not automatic approval. No independent review is claimed. See [ADR-030](adr/ADR-030-single-maintainer-governance.md).
+- **Governance:** Ticketing is Diego Bravo's individual portfolio project. Diego Bravo owns design, implementation, verification and decisions. Record acceptance explicitly; CI is evidence, not automatic approval. No independent review is claimed. See [ADR-030](adr/ADR-030-single-maintainer-governance.md).
 
 ## Two-source verification protocol
 
@@ -14,7 +16,7 @@
 4. **Inspect real source and configuration.** Check exact files/functions against the referenced SHA, not comments or diagrams alone. Record conditions such as Spring proxy invocation, implicit foreign-key locks and dependency versions.
 5. **Compare alternatives.** Consider retaining the existing mechanism, reusing supported framework/database features or writing something new. Compare complexity, security, operations, reversibility, lock ordering, API/database compatibility and zero-cost requirements.
 6. **Execute proof.** Before claiming success, require pertinent regression tests and `./mvnw -B clean verify` with a successful CI tied to the exact tested SHA; use real PostgreSQL/Redis via Testcontainers for concurrency and transactions. Clearly distinguish local tests from CI, and never claim tests that were not executed.
-7. **Record the decision.** Document alternatives, sources, observed evidence, unresolved risks and the ADR disposition. The project maintainer explicitly accepts or rejects the decision and records phase closure after exact-SHA CI. A new phase requires its own authorization; do not infer it from prior closure.
+7. **Record the decision.** Document alternatives, sources, observed evidence, unresolved risks and the ADR disposition. Diego Bravo explicitly accepts or rejects the decision and records phase closure after exact-SHA CI. A new phase requires its own authorization; do not infer it from prior closure.
 
 **Stop condition:** If a relevant official source is absent, source and code disagree, or the affected requirement lacks a test, pause the architectural/behavioral change and request the missing technical decision. Do not create workers, migrations, libraries or infrastructure merely to address an unreproduced hypothesis.
 
@@ -62,4 +64,4 @@ The dated cross-checks below preserve historical decisions and evidence, not cur
 
 ## Current closure record
 
-The project maintainer accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.
+Diego Bravo accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.

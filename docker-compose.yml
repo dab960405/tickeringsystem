@@ -1,8 +1,8 @@
 name: ticketing
 
 # Profiles:
-#   infra -> only dependencies (develop the apps from the IDE)
-#   full  -> dependencies + applications + observability (added in phase 6)
+#   infra -> infrastructure dependencies; explicitly select postgres redis for Phases 0–4.
+#   full  -> currently the same dependencies; applications and observability are future work.
 
 services:
   postgres:

@@ -1,5 +1,7 @@
 # F3-03 — Formal Phase 3 closure by delegated project-owner exception
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 > Phase 3 closed on 2026-11-22 under ADR-027; [issue #5](https://github.com/dab960405/tickeringsystem/issues/5), CI #354 at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. No independent review was performed. Phase 4 subsequently closed under ADR-029; Phase 5 remains unauthorized.
 
 **Decision date:** 2026-11-22 (America/Bogota).  
@@ -16,7 +18,7 @@
 
 ## B. Root-cause and scope assessment
 
-Business corrections were tested and the project maintainer authorized their narrow architecture/risk dispositions. The remaining F3 blocker was the earlier independent-review requirement, not a demonstrated failing Phase 3 regression. No independent review was performed. The owner instead delegated the power to finish F3, and the delegate exercises a **one-off gate exception**, fully recorded in ADR-027. This is explicitly different from satisfying independent review.
+Business corrections were tested and Diego Bravo authorized their narrow architecture/risk dispositions. The remaining F3 blocker was the earlier independent-review requirement, not a demonstrated failing Phase 3 regression. No independent review was performed. The owner instead delegated the power to finish F3, and the delegate exercises a **one-off gate exception**, fully recorded in ADR-027. This is explicitly different from satisfying independent review.
 
 ## C. Final disposition
 

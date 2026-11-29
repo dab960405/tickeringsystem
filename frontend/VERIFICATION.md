@@ -1,5 +1,7 @@
 # Historical local Angular verification
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 **Execution date:** 2026-11-15. **Historical checkout:** `dev` (the branch was subsequently integrated into `main` and deleted). Tested with the local Java API, PostgreSQL and Redis; Angular 22.2.6, CLI 22.2.7 and Node 24.22.3. All described payments were **simulated**.
 
 **Evidence scope:** this record captures the local tests and walkthrough performed on that date. It is not a claim of fresh browser testing on the current `main` SHA or approval of Phases 3/4. Later adversarial testing identified an Angular deep-link issue and a checkout selection race; subsequent fixes must be validated against their own commits and CI.

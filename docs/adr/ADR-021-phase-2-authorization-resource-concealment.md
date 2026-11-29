@@ -1,5 +1,7 @@
 # ADR-021 — Concealing resources owned by other users in Phase 2 authorization
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Date:** 2026-11-13
 - **Status:** ACCEPTED
 - **Phase:** 2

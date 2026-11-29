@@ -1,5 +1,7 @@
 # ADR-028 — Phase 4 operation boundaries and recovery scope
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - Date: 2026-11-28.
 - Status: ACCEPTED within the scope recorded in ADR-029, 2026-11-28; no independent review performed.
 - Related: ADR-016/018/019/022/024/026, [F4-06](../phase-4/F4-06-remaining-decisions-review.md), [issue #6](https://github.com/dab960405/tickeringsystem/issues/6).
@@ -9,7 +11,7 @@
 
 H78's detailed 03-E source is not available in the repository history according to [F4-00](../phase-4/F4-00-baseline.md). The original specification sections 10, 11 and 22 require simulated payments, safe reservation and Redis operations, not a public cycle-management workflow. Accepted ADR-018 additionally supports multiple persistent cycles, generations, recovery and semantic identities. It does not define a new-cycle business trigger. Do not silently replace it or claim the original H78 criterion was recovered.
 
-Options for H78: initial-cycle activation and technical recovery/replacement; a separately authorized internal later-cycle trigger; public/admin endpoints. The project maintainer accepted the first for this release under ADR-029. Production later-cycle activation is deferred, not implemented. The original detailed requirement remains unavailable; reopen if recovered evidence conflicts.
+Options for H78: initial-cycle activation and technical recovery/replacement; a separately authorized internal later-cycle trigger; public/admin endpoints. Diego Bravo accepted the first for this release under ADR-029. Production later-cycle activation is deferred, not implemented. The original detailed requirement remains unavailable; reopen if recovered evidence conflicts.
 
 For H84-01, retain ADR-022's stable provider operation reference/digest, HTTP 409 on incompatible evidence, early refund NO_OP and subsequent independently signed event for legitimate reevaluation. Reject silent null-reference enrichment and automatic reconciliation for this scope. This preserves immutable evidence, not real financial settlement. ADR-022 is accepted under ADR-029.
 
@@ -46,7 +48,7 @@ The APPLY provider-event lock is an additional specific cross-module coordinatio
 
 ## Acceptance and consequences
 
-CI #365 passed on the exact code SHA; the consolidated documentation SHA requires its own CI. Retain all existing tests. For a demonstrated defect, use RED -> GREEN and full Maven verify with PostgreSQL/Redis Testcontainers; do not skip checks or change applied migrations. The project maintainer accepted H78 scope, ADR-022 and the bounded AUD-05 exceptions under ADR-029. Preserve the risks, tests and reopening triggers.
+CI #365 passed on the exact code SHA; the consolidated documentation SHA requires its own CI. Retain all existing tests. For a demonstrated defect, use RED -> GREEN and full Maven verify with PostgreSQL/Redis Testcontainers; do not skip checks or change applied migrations. Diego Bravo accepted H78 scope, ADR-022 and the bounded AUD-05 exceptions under ADR-029. Preserve the risks, tests and reopening triggers.
 
 ## Phase 4 closure candidate — 2026-11-28 (superseding current-state update)
 
@@ -62,8 +64,8 @@ CI #365 passed on the exact code SHA; the consolidated documentation SHA require
 
 ADR-018 claim-lock discrepancy is technically corrected: CLAIM uses `FOR UPDATE OF j SKIP LOCKED`, returns empty without creating an execution when the row is contended, and can claim successfully after release. An absent job also returns empty in CLAIM; REPLACE retains its previous blocking lock and absent-job error. RENEW, failure recording, APPLY/PROJECT, fencing and timeouts are unchanged. [PostgreSQL 17 SELECT locking clause](https://www.postgresql.org/docs/17/sql-select.html#SQL-FOR-UPDATE-SHARE), [explicit locking](https://www.postgresql.org/docs/17/explicit-locking.html), [Spring Framework 6.2 propagation](https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/tx-propagation.html). SKIP LOCKED concerns row contention only, not table locks or fairness. No public API, dependency or migration change. This evidence supersedes prior pending claim-lock correction text; the independent conformance review still applies.
 
-**Final disposition:** Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. The sole project maintainer accepted the bounded scope and residual risks. H78 later-cycle production activation remains deferred; Phase 5 is not authorized.
+**Final disposition:** Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. Diego Bravo accepted the bounded scope and residual risks. H78 later-cycle production activation remains deferred; Phase 5 is not authorized.
 
 ## Current closure evidence
 
-Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. The sole project maintainer accepted the bounded scope and residual risks.
+Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. Diego Bravo accepted the bounded scope and residual risks.

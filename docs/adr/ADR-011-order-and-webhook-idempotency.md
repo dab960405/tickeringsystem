@@ -1,5 +1,7 @@
 # ADR-011 — Order creation and payment webhook idempotency
 
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
+
 - **Status:** ACCEPTED
 - **Date:** 2026-11-06
 - **Phase:** 3

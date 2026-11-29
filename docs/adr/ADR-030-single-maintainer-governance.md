@@ -1,20 +1,22 @@
-# ADR-030 — Single-maintainer project governance
+# ADR-030 — Diego Bravo: project ownership and portfolio governance
+
+**Project owner and sole developer:** Diego Bravo (`dab960405`).
 
 - **Status:** ACCEPTED, 2026-11-28.
-- **Scope:** Documentation and operating governance; no change to functional requirements, public interfaces, migrations, dependencies or application behavior.
+- **Scope:** Documentation, authorship and project governance; no change to application behavior or phase-specific acceptance criteria.
 
-## Context
+## Context and purpose
 
-Ticketing is a portfolio project developed and maintained by one responsible person. Earlier documents used a multi-role approval workflow and accumulated superseding closure notes. That terminology did not represent separate people performing independent reviews. The prior F3/F4 closure records expressly state that no independent review was performed; the original records, Git history, CI and risk decisions remain traceable.
+Ticketing is Diego Bravo's individual portfolio project. He is the repository owner and the only person responsible for architecture, development, infrastructure, testing, documentation and technical decisions. Its purpose is to understand and demonstrate modern software engineering and DevOps technologies through a working local application, not to meet the operational, staffing or compliance requirements of a senior-level enterprise platform.
+
+Earlier documents used separate approval roles and risk exceptions. No independent human review was performed for Phase 3 or 4. Historical Git history, CI runs and issue/PR records preserve the original wording and evidence.
 
 ## Decision
 
-Use **project maintainer** for the sole accountable person across design, development, testing, architecture decisions and release/phase acceptance. Retain external review as an optional quality improvement, not a fictional mandatory role. An independent source cross-check is a verification method, not independent human approval. Keep issue/PR/CI history intact; do not fabricate sign-offs or erase historical evidence. Label historical snapshots and update active status from immutable evidence. Preserve the English-only documentation policy (ADR-025).
+Identify Diego Bravo by name as the project owner and sole developer throughout the maintained documentation. No team, separate approval role or fictitious external sign-off is assumed. The explicit decision record, version-matched technical sources, regression tests and exact-SHA CI remain practical ways to demonstrate learning and correctness.
 
-## Alternatives and consequences
+Maintain English as the project documentation language (ADR-025). Keep main as the permanent branch and use temporary task branches. Preserve existing contracts and migrations; change them only with a documented reason and matching tests. Prefer simple framework-native solutions and scope features to local demonstrability. Add complexity only when it teaches a relevant concept or prevents a demonstrated functional defect.
 
-A multi-person approval process would add role separation but does not reflect this project's staffing. Self-verification is appropriate to this portfolio scope when risks are explicit, tests reproducible, and acceptance recorded; it is not equivalent to independent assurance. Continue version-matched source verification, RED/GREEN regressions, exact-SHA CI and scope control. Use temporary task branches and reviewed diffs; keep main as the sole permanent branch. Record any material risk, decision or scope change in the relevant ADR. Reopen a finding if contradictory evidence appears.
+## Consequences and current gates
 
-## Current baseline and phase gate
-
-Phases 0–2 are closed. Phases 3 and 4 are closed by the sole project maintainer under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. Phase 3 and 4 closure dispositions remain bounded by ADR-027/029. [Phase 4 final closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). ADR-023 remains a proposal. This change does not authorize Phase 5 or weaken prior acceptance tests.
+A single-owner project cannot claim independent assurance. Green CI supports exercised scenarios, not production readiness. Use the risk-based audit and targeted acceptance tests; do not introduce infrastructure, compliance gates or distributed architecture simply to imitate an enterprise. The prior closure decisions remain in ADR-027/029 and issue #5/#6. Phase 5 design and implementation remain separate decisions for Diego Bravo. No external payment, real email or paid cloud deployment is authorized by this ADR.
