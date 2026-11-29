@@ -21,7 +21,7 @@ The very first HTTP run at `run-20261115-01/http.json` incorrectly required HTTP
 
 ### REV-DEV-01 — Recovering PROJECT reevaluated an older refund
 
-**Severity: HIGH proposed**, retaining the original audit's proposed classification pending the independent Tech Lead verdict.
+**Severity: HIGH proposed**, retaining the original audit's proposed classification as a historical proposed classification, not a recovered original severity.
 
 Reproduction was performed in `OperationWorkerIT` using [this additional historical test fixture](../scripts/adversarial-fixtures/recovery-projection.java.txt):
 
@@ -140,4 +140,4 @@ These are bounded scenarios, not a comprehensive security certification, product
 
 After the old probes, the API returned HTTP 200 at `/actuator/health` and the frontend HTTP 200 at `/`. The frontend server process stopped after some browser checks and was restarted; no evidence attributes that process exit to a vulnerability. The blank nested-route page was observed while the server itself was responding, with independent incorrect-asset URL evidence.
 
-For the original 2026-11-15 state, REV-DEV-01 was the highest-integrity priority and ADV-04 the most visible demo blocker, followed by REV-DEV-02 and quantity input validation. Each was subsequently treated in main without introducing Phase 5 infrastructure. Formal Tech Lead phase approvals remain distinct from these technical fixes.
+For the original 2026-11-15 state, REV-DEV-01 was the highest-integrity priority and ADV-04 the most visible demo blocker, followed by REV-DEV-02 and quantity input validation. Each was subsequently treated in main without introducing Phase 5 infrastructure. Formal project maintainer phase approvals remain distinct from these technical fixes.
