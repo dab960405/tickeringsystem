@@ -161,10 +161,10 @@
 - **Decision:** Add public-event metadata cache with 60-second TTL, expiring reservation projection keys and reservation/order rate limiting. PostgreSQL remains authoritative for stock/business state.
 - **Detail:** [ADR-020](adr/ADR-020-phase-4-redis-completion.md).
 
-## Decisions pending an explicit verdict
+## Decision checkpoints and current dispositions
 
-- **H84-01 — SIMULATED provider evidence contract:** [ADR-022](adr/ADR-022-simulated-refund-evidence-contract.md) proposes immutable digest/HTTP 409 and a **new signed provider event** to reevaluate a previously early refund, without automatic financial reconciliation. Historical CI #302/#306 validated state classification and transitions; later main regressions correct same-job APPLY/PROJECT recovery. **PROPOSED, not accepted.**
-- **Event cancellation cross-module coordinator:** [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) approves a narrow owner-authorized exception preserving E → T → R → O, rollback and after-commit Redis projection. Historical CI #315/#317 verified rollback and 390 API units/171 integrations. **Approved by project owner on 2026-11-22** for this coordinator only; independent external review conformity review still pending. AUD-05's other Phase 3 boundaries are addressed by ADR-026, and Phase 4 boundaries remain separate.
+- **H84-01 — SIMULATED provider evidence contract (historical proposal):** [ADR-022](adr/ADR-022-simulated-refund-evidence-contract.md) proposes immutable digest/HTTP 409 and a **new signed provider event** to reevaluate a previously early refund, without automatic financial reconciliation. Historical CI #302/#306 validated state classification and transitions; later main regressions correct same-job APPLY/PROJECT recovery. **Accepted under ADR-029.**
+- **Event cancellation cross-module coordinator:** [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) approves a narrow owner-authorized exception preserving E → T → R → O, rollback and after-commit Redis projection. Historical CI #315/#317 verified rollback and 390 API units/171 integrations. **Approved by project owner on 2026-11-22** for this coordinator only; Phase 3 subsequently closed under ADR-027 without independent review. AUD-05's other Phase 3 boundaries are addressed by ADR-026, and Phase 4 boundaries remain separate.
 - **AWS region:** a region would be selected during the authorized AWS path and would require explicit owner confirmation before provisioning. **No cloud resources are authorized under Phases 0–4.**
 - **AUD-03, AUD-05, AUD-10, AUD-12 and BACK-01:** see the [superseding Phase 3 owner dispositions and current audit register](audit/PENDING-DECISIONS.md); Phase 4 H84 is accepted; H78 later-cycle activation is explicitly deferred under ADR-029.
 
@@ -192,7 +192,7 @@
 ## ADR-024: Limited event-cancellation transactional exception — OWNER APPROVED
 
 - **Date:** 2026-11-14; **Phase:** 3.
-- **Status:** Owner-approved on 2026-11-22 with strictly limited scope. The independent external review verdict and formal Phase 3 closure are **not** implied.
+- **Status:** Accepted on 2026-11-22 with strictly limited scope; Phase 3 closed under ADR-027 without independent review.
 - **Alternatives:** Refactor through module-owned application services or a narrow deliberate exception. The latter is recommended for current atomicity/lock order, subject to the broader AUD-05 assessment.
 - **Detail:** [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md); [F3-01](phase-3/F3-01-closure-review.md).
 
@@ -206,7 +206,7 @@
 ## ADR-026: Bounded Phase 3 cross-module coordination — OWNER APPROVED
 
 - **Date:** 2026-11-22; **Phase:** 3.
-- **Status:** Owner-approved decision with pending independent external review conformity review; does not grant a blanket persistence exception.
+- **Status:** Accepted for the bounded paths under ADR-026/027; no blanket persistence exception.
 - **Decision:** Preserve existing E → T → R → O transaction semantics and narrowly allow `OrderExpirationProcessor` to coordinate reservation and order state, plus bounded unlocked expiration candidate joins. ADR-024 alone covers `EventCancellationService.cancel(UUID)`; remaining Phase 4 operational joins are not approved by this ADR.
 - **Technical basis:** Spring Framework 6.2 transaction propagation, PostgreSQL 17 explicit locks, Spring Modulith 1.4 modular boundaries and current Testcontainers evidence.
 - **Detail:** [ADR-026](adr/ADR-026-bounded-phase-3-cross-module-coordination.md); [Phase 3 owner disposition](phase-3/F3-02-owner-disposition-2026-11-22.md).
@@ -215,20 +215,17 @@
 
 - **Date:** 2026-11-22; **Phase:** 3.
 - **Status:** Accepted solely as a **one-time owner-delegated governance exception** for the F3 closeout.
-- **Decision:** The owner delegated the authority necessary to close Phase 3. The delegated closure explicitly substitutes **owner risk acceptance** for the previously required independent external review sign-off; no such independent verdict was obtained or claimed. Preserve ADR-024/026 limits, documented acceptance evidence and original finding severities. F4 and F5 governance gates are not waived.
+- **Decision:** The project maintainer explicitly accepted the missing-review risk and closed Phase 3; no independent review was performed. Preserve ADR-024/026 limits, documented acceptance evidence and original finding severities. Phase 4 later closed under ADR-029; Phase 5 requires its own decision.
 - **Detail:** [ADR-027](adr/ADR-027-phase3-delegated-owner-closure.md), [F3-03](phase-3/F3-03-delegated-owner-closure-2026-11-22.md).
 
 ## ADR-028: Phase 4 operation boundaries and recovery scope — PROPOSED
 
 - **Date:** 2026-11-28; **Phase:** 4.
-- **Status:** Accepted under ADR-029 within its documented scope. Owner authorizes work, not an independent verdict. Verified code [CI #365](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) covers event-scoped recovery and participation-scoped fencing. Original H78 activation scope, ADR-022 and bounded AUD-05 exceptions require verdict. No Phase 5 authorization.
+- **Status:** Accepted under ADR-029 within its documented scope; no independent review was performed. Verified code [CI #365](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) covers event-scoped recovery and participation-scoped fencing. Original H78 scope and the bounded AUD-05 exceptions were accepted under ADR-029; ADR-022 is accepted. No Phase 5 authorization.
 - **Detail:** [ADR-028](adr/ADR-028-phase4-operation-boundaries-and-recovery.md), [F4-05](phase-4/F4-05-closure-review.md).
 
 - **ADR-028 verification update (2026-11-28):** [CI #371](https://github.com/dab960405/tickeringsystem/actions/runs/46197999259) confirms the additional ADR-018 CLAIM SKIP LOCKED correction; 199/199 integrations. ADR-028 remains PROPOSED. See the final technical candidate update in [F4-05](phase-4/F4-05-closure-review.md).
 
-## Superseding owner-delegated Phase 4 disposition — 2026-11-28
-
-The owner explicitly authorized option B ("te autorizo") after being offered the specific one-time owner-delegated closure procedure. [ADR-029](adr/ADR-029-phase4-delegated-owner-closure.md) and [F4-07](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) record this new decision, not an extension of ADR-027. ADR-022 and ADR-028 are accepted under delegated owner authority only, including narrowly bounded AUD-05 and an explicit initial-cycle production activation scope for H78/AUD-12. The missing detailed original 03-E H78 requirement is not claimed recovered or fulfilled; later-cycle production activation is deferred, with reopening if recovered evidence conflicts. No independent external review verdict was obtained. Historical pending-review statements above are superseded for Phase 4 only. Formal closure is conditional on successful same-SHA CI for this documentation, authorized integration of PR #7 and successful CI for the resulting main SHA, recorded in issue #6. Until then F4 remains OPEN (owner-approved closure candidate); Phase 5 is not authorized by this decision.
 
 ## ADR-029: One-time owner-delegated Phase 4 closure exception
 
@@ -238,3 +235,7 @@ The owner explicitly authorized option B ("te autorizo") after being offered the
 
 - **Status:** ACCEPTED — 2026-11-28. One project maintainer is responsible for design, implementation, verification and recorded decisions; no separate approval role is assumed. Historical F3/F4 risk dispositions and evidence remain intact. Phase 5 still requires a specific recorded design and start decision.
 - [ADR-030](adr/ADR-030-single-maintainer-governance.md).
+
+## Current closure record
+
+The project maintainer accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.

@@ -29,7 +29,7 @@ The following dated checkpoints preserve original evidence and earlier gate stat
 
 ## H75–H84 closing matrix — historical implementation evidence
 
-The individually assigned original severity document was not recovered. **Do not invent or reassign historical severities.** The entries below record mechanisms and evidence; final dispositions still require the independent external review verdict.
+The individually assigned original severity document was not recovered. **Do not invent or reassign historical severities.** The entries below record mechanisms and evidence; at that checkpoint, final dispositions still required an acceptance decision. ADR-029 records the later disposition.
 
 | Finding | Technical status at historical evidence SHA | Remaining gate |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ The individually assigned original severity document was not recovered. **Do not
 | H77 — commercial units/generations | V16, stable commercial unit identity, generations, backfill, issuance/reissuance, integrity constraints; CI #278 | Preserve under new changes and obtain verdict |
 | H78 — durable jobs, leases, fencing, recovery | V15 and RX/CLAIM/APPLY/PROJECT; CI #306 `OperationWorkerIT` 12/12 | Later **REV-DEV-01** exposed a same-job recovery defect; main corrected it in CI #324. Validate new evidence and obtain verdict |
 | H79 — late payment recovery | CI #296 covered expiry, grace, concurrent expiration, `UNFULFILLABLE` and `REQUIRED` | Confirm newer cancellation/expiry fixes and close dossier |
-| H80 — persistent identities and semantic idempotency | V14/V15 provider inbox, three identities, digests, append-only data and dispositions; CI #298/#306 | former external-review gate verdict on proposed ADR-022 |
+| H80 — persistent identities and semantic idempotency | V14/V15 provider inbox, three identities, digests, append-only data and dispositions; CI #298/#306 | historical acceptance decision on proposed ADR-022 |
 | H81 — Redis completion | Event/ticket-type cache, reservation projections, login/reservation/order rate limits and outage behavior; CI #286 | Acceptance documentation |
 | H82 — operation configuration | CI #296 tested configured RX/CLAIM/APPLY/PROJECT timeouts and defaults | Acceptance documentation |
 | H83 — implicit lock consistency | CI #292 corrected EN → U reissuance and R → T FK ordering during order creation | Reaudit when locks/FKs/flush change |
@@ -226,8 +226,8 @@ The [double-check policy](engineering-decision-verification.md) was applied to A
 
 ## Technical debt and deferred scope
 
-1. **ADR-022 / H84-01:** Immutable provider reference and distinct HMAC-signed event for early refund reevaluation; no automatic financial reconciliation. Pending former external-review gate verdict in issue #6. Later same-job recovery regression was implemented; verify final SHA.
-2. **ADR-024 / AUD-05:** EventCancellationService's narrow transactional exception and additional cross-package accesses need explicit dispositions. Pending former external-review gate verdict in issue #5.
+1. **ADR-022 / H84-01:** Immutable provider reference and distinct HMAC-signed event for early refund reevaluation; no automatic financial reconciliation. Pending historical acceptance decision in issue #6. Later same-job recovery regression was implemented; verify final SHA.
+2. **ADR-024 / AUD-05:** EventCancellationService's narrow transactional exception and additional cross-package accesses need explicit dispositions. Pending historical acceptance decision in issue #5.
 3. **AUD-03, AUD-10, AUD-12 and BACK-01:** HTTP 201 Location semantics, HTTP correlation/MDC, additional operation-cycle requirements and case-insensitive concurrent ticket-name uniqueness. See [pending decisions](audit/PENDING-DECISIONS.md).
 4. **Known hardening:** Refresh tokens are not rotated on every refresh and webhooks have no timestamp-based replay expiry. These are documented risks of the SIMULATED portfolio, not claims of production payment security.
 5. **Phase 5 remains blocked:** Functional outbox publishing, Kafka, notification consumers and MongoDB persistence require later explicit authorization.
@@ -273,6 +273,7 @@ ADR-018 claim-lock discrepancy is technically corrected: CLAIM uses `FOR UPDATE 
 
 **Review gate:** H78/AUD-12 original subsequent-cycle activation requirement remains unavailable; no production activation beyond the initial cycle is claimed. ADR-022 and ADR-028 (bounded AUD-05 including PE lock) remain PROPOSED. Independent H75–H84 verdict in issue #6 and formal owner closure remain required. F3's ADR-027 exception is not extended. F4 OPEN; F5 BLOCKED. The documentation-only successor of the verified code SHA needs its own CI before integration. No merge or phase closure implied.
 
-## Superseding owner-delegated Phase 4 disposition — 2026-11-28
 
-The owner explicitly authorized option B ("te autorizo") after being offered the specific one-time owner-delegated closure procedure. [ADR-029](adr/ADR-029-phase4-delegated-owner-closure.md) and [F4-07](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) record this new decision, not an extension of ADR-027. ADR-022 and ADR-028 are accepted under delegated owner authority only, including narrowly bounded AUD-05 and an explicit initial-cycle production activation scope for H78/AUD-12. The missing detailed original 03-E H78 requirement is not claimed recovered or fulfilled; later-cycle production activation is deferred, with reopening if recovered evidence conflicts. No independent external review verdict was obtained. Historical pending-review statements above are superseded for Phase 4 only. Formal closure is conditional on successful same-SHA CI for this documentation, authorized integration of PR #7 and successful CI for the resulting main SHA, recorded in issue #6. Until then F4 remains OPEN (owner-approved closure candidate); Phase 5 is not authorized by this decision.
+## Current closure record
+
+The project maintainer accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.

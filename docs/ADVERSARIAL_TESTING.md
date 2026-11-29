@@ -6,11 +6,13 @@ Controlled adversarial probes were executed against the local API and frontend, 
 
 ## Historical results and evidence
 
+The six original generated report files are not tracked in Git (`reports/adversarial/` is excluded by `.gitignore`) and were not found in the historical source tree. The table retains the recorded outcomes and artifact names, but they are not downloadable evidence. Do not recreate or claim to have inspected the missing artifacts. Subsequent regression and exact-SHA CI evidence is linked in PROGRESS.
+
 | Group | Passed | Failed | Inconclusive | Historical local evidence |
 | --- | ---: | ---: | ---: | --- |
-| HTTP: 16 scenarios, 219 requests | 15 | 1 | 0 | [Markdown](../reports/adversarial/run-20261115-02/http.md), [JSON traces](../reports/adversarial/run-20261115-02/http.json) |
-| Isolated integration: 14 tests | 12 | 2 | 0 | [Markdown](../reports/adversarial/run-20261115-01/integration.md), [JSON](../reports/adversarial/run-20261115-01/integration.json), [Maven log](../reports/adversarial/run-20261115-01/integration.log) |
-| Real browser: 2 checks | 1 | 1 | 0 | [Browser and asset observations](../reports/adversarial/run-20261115-02/browser.json) |
+| HTTP: 16 scenarios, 219 requests | 15 | 1 | 0 | Markdown: `reports/adversarial/run-20261115-02/http.md` (local artifact unavailable), JSON traces: `reports/adversarial/run-20261115-02/http.json` (local artifact unavailable) |
+| Isolated integration: 14 tests | 12 | 2 | 0 | Markdown: `reports/adversarial/run-20261115-01/integration.md` (local artifact unavailable), JSON: `reports/adversarial/run-20261115-01/integration.json` (local artifact unavailable), Maven log: `reports/adversarial/run-20261115-01/integration.log` (local artifact unavailable) |
+| Real browser: 2 checks | 1 | 1 | 0 | Browser and asset observations: `reports/adversarial/run-20261115-02/browser.json` (local artifact unavailable) |
 | Harness self-tests | 2 | 0 | 0 | `python3 -m unittest discover -s scripts -p test_adversarial.py -v` |
 
 Files generated under `reports/adversarial/` are ignored by Git and created afresh for each execution. The historical paths above refer to **local evidence**, which may not be present in a fresh checkout. This document preserves the findings within versioned project documentation. Browser observations were captured using a computer-use session, not by the Python harness; the historical `browser.json` identifies that provenance.

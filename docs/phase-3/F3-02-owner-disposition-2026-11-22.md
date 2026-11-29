@@ -3,7 +3,7 @@
 > Phase 3 closed on 2026-11-22 under ADR-027; [issue #5](https://github.com/dab960405/tickeringsystem/issues/5), CI #354 at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. No independent review was performed. Phase 4 subsequently closed under ADR-029; Phase 5 remains unauthorized. Earlier pending gates below are preserved as history.
 
 **Date:** 2026-11-22. **Repository:** `dab960405/tickeringsystem`, permanent branch `main`.  
-**Authorization:** The project maintainer explicitly authorized code/architecture/contract decisions needed for Phase 3 and approved those decisions in this conversation. This document records that authorization for traceability; it **does not claim a personally signed GitHub approval or an independent review**.  
+**Authorization:** The sole project maintainer recorded the Phase 3 code, architecture and contract decisions below. This historical record does not claim an independent review or a signed GitHub approval.
 **Status at this historical checkpoint:** OPEN; later closed under ADR-027. Owner disposition of the identified risks is recorded below. No Kafka/Mongo/notification Phase 5 functionality is authorized.
 
 ## A. Identification
