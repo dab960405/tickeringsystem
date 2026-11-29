@@ -48,7 +48,7 @@ Read committed evidence and update K **without replaying the business operation*
 
 Replacing a job sets the previous job to REPLACED/`effective=false`, invalidates active executions and creates a higher-generation job. A partial unique index and fencing prevent old worker effects. The schema permits another cycle and participation/job with stable global semantic identity. Production only registers the initial cycle; later-cycle activation is deferred under ADR-029, while fixture-based cross-cycle tests verify the tested invariant. New provider events can be evaluated under ADR-019 without replaying the old job.
 
-Retries respect backoff and `max_attempts`. Exhaustion records FAILED **technical status**, not a fictitious completed financial operation.
+Retries respect backoff and `max_attempts`. TX-CLAIM rechecks `PENDING` eligibility under the existing J lock using PostgreSQL `clock_timestamp()` and returns no claim when `next_attempt_at` is not due, regardless of whether invoked by the scheduled worker or a webhook retry. Recovery of committed projections retains its existing rules. Exhaustion records FAILED **technical status**, not a fictitious completed financial operation.
 
 ## Parameters, access and consequences
 

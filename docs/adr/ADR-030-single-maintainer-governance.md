@@ -13,7 +13,7 @@ Earlier documents used separate approval roles and risk exceptions. No independe
 
 ## Decision
 
-I write the maintained documentation in my own first-person technical voice. I identify myself once in the README rather than repeating an author label in every document. No team, separate approval role or fictitious external sign-off is assumed. The explicit decision record, version-matched technical sources, regression tests and exact-SHA CI remain practical ways to demonstrate learning and correctness.
+I write the maintained documentation in my own first-person technical voice. The README does not require a personal introduction or an author label; repository history preserves attribution. No team, separate approval role or fictitious external sign-off is assumed. The explicit decision record, version-matched technical sources, regression tests and exact-SHA CI remain practical ways to demonstrate learning and correctness.
 
 I maintain English as the documentation language (ADR-025) and keep `main` as the permanent branch, using temporary task branches. I preserve existing contracts and migrations unless a documented reason and matching tests justify a change. I prefer framework-native solutions and add complexity only when it teaches a relevant concept or prevents a demonstrated defect.
 

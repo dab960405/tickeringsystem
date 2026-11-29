@@ -32,7 +32,7 @@ Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Re
 
 ## Local demo safety and fixture lifetime
 
-The Python gateway and Compose-published infrastructure ports bind to loopback; the Spring application does not specify `server.address` in its base configuration. The local command above sets `SERVER_ADDRESS` for the API; ensure `.env` does not override it. Verify on Linux with `ss -ltnp | grep ':8080'` (or `lsof -nP -iTCP:8080 -sTCP:LISTEN`). Do not expose the public development seed credentials or simulated gateway beyond the local machine.
+The Python gateway and Compose-published infrastructure ports bind to loopback. The Spring API now defaults to `server.address=127.0.0.1`; `SERVER_ADDRESS` can override it, including through `.env`. Keep the local demo on loopback. Verify on Linux with `ss -ltnp | grep ':8080'` (or `lsof -nP -iTCP:8080 -sTCP:LISTEN`). Do not expose the public development seed credentials or simulated gateway beyond the local machine.
 
 The repeatable development seed uses fixed IDs, relative event dates at insertion and `ON CONFLICT DO NOTHING`. Existing PostgreSQL volumes retain those dates; a months-old demo may contain no currently saleable event. Create a new future event and ticket type through the organizer API/Swagger, then publish it. Use a separate disposable database if a clean seed is needed. Do not delete an existing volume merely to refresh demo fixtures.
 
@@ -163,7 +163,7 @@ With environment variables exported and PostgreSQL/Redis available:
 java -jar ticketing-api/target/ticketing-api-0.1.0-SNAPSHOT.jar
 ```
 
-The Maven command packages shared module dependencies but deliberately skips tests. Java listens on `TICKETING_API_PORT` (default 8080). Keep the terminal open to view diagnostics.
+The Maven command packages shared module dependencies but deliberately skips tests. Java binds to `SERVER_ADDRESS` (default `127.0.0.1`) and `TICKETING_API_PORT` (default 8080). Keep the terminal open to view diagnostics.
 
 Check health from a separate terminal:
 

@@ -49,6 +49,7 @@ springdoc:
     path: /swagger-ui.html
 
 server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${TICKETING_API_PORT:8080}
   shutdown: graceful
 

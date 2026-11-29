@@ -48,7 +48,7 @@ bash scripts/local.sh infra
 bash scripts/local.sh run
 ```
 
-The API is accessed at localhost port 8080 by default. For a strictly local demo, launch it with `SERVER_ADDRESS=127.0.0.1 bash scripts/local.sh run`; check the listening address. Do not expose the development seed accounts or mock gateway publicly. In a separate terminal:
+The API binds to `127.0.0.1:8080` by default. `SERVER_ADDRESS` and `TICKETING_API_PORT` can override this configuration; verify the listening address and keep the local demo on loopback. Do not expose the development seed accounts or mock gateway publicly. In a separate terminal:
 
 ```bash
 cd frontend
