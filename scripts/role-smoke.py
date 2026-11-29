@@ -56,6 +56,10 @@ def run(api, frontend, frontend_origin, results):
     record("BUY-01", "Required field 400, signup 201, duplicate 409, invalid login 401, demo roles signed in")
 
     venue_body = {"name": "Role smoke " + run_id, "city": "Lima", "address": "Local test venue", "capacity": 50}
+    api.request("POST", "/api/v1/auth/register", 400, b"{")
+    api.request("GET", "/api/v1/events/not-a-uuid", 400)
+    api.request("POST", "/api/v1/venues", 400, {**venue_body, "name": "a" * 151}, admin)
+    api.request("POST", "/api/v1/venues", 400, {**venue_body, "capacity": None}, admin)
     disposable = api.request("POST", "/api/v1/venues", 201, venue_body, admin)
     disposable_path = "/api/v1/venues/" + disposable["id"]
     smoke.check(api.request("GET", disposable_path)["capacity"] == 50, "Venue was not readable")
@@ -68,6 +72,8 @@ def run(api, frontend, frontend_origin, results):
     event_body = {"venueId": venue["id"], "title": event_title, "category": "MUSIC",
                   "description": "Synthetic draft", "startsAt": (now + timedelta(days=2)).isoformat(),
                   "endsAt": (now + timedelta(days=2, hours=2)).isoformat()}
+    api.request("POST", "/api/v1/events", 422,
+                {**event_body, "endsAt": (now + timedelta(days=1)).isoformat()}, organizer)
     event = api.request("POST", "/api/v1/events", 201, event_body, organizer)
     event_path = "/api/v1/events/" + event["id"]
     api.request("GET", event_path, 404)
@@ -110,8 +116,9 @@ def run(api, frontend, frontend_origin, results):
         return frontend.request("POST", "/demo/payment", body={"orderId": order_id, "action": action},
                                 token=token, headers={"Origin": frontend_origin, "X-Demo-Action": "simulate"})
 
-    for quantity, status in ((0, 400), (-1, 400), (1.5, 400), (3, 422)):
+    for quantity, status in ((0, 400), (-1, 400), (1.5, 400), (None, 400), (2**31, 400), (3, 422)):
         reserve(quantity, status)
+    record("DEF-02", "Invalid UUID, incomplete JSON, null, size, integer and date boundaries rejected")
     multiple = reserve(2)
     api.request("DELETE", "/api/v1/reservations/" + multiple["id"], 204, token=token)
     api.request("DELETE", "/api/v1/reservations/" + multiple["id"], 204, token=token)
