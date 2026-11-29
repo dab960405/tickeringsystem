@@ -12,6 +12,10 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 - ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 was accepted on 2026-11-29. H78 later-cycle production activation is deferred; original detailed criterion unavailable. No full paid-order browser E2E or exhaustive concurrency proof is claimed.
 - [Project governance](adr/ADR-030-single-maintainer-governance.md); [architecture](architecture.md), [ERD](erd.md), [decisions](decisions.md), [verification policy](engineering-decision-verification.md).
 
+## Phase 6 verification
+
+[CI #413](https://github.com/dab960405/tickeringsystem/actions/runs/46280294702) passed for the first increment on `d14af4a`. The [backend container increment](phase-6/F6-02-backend-containers.md) adds both Spring services to the full profile and runs the purchase smoke in both execution modes.
+
 ## Phase 5 verification
 
 - **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. All three jobs passed for [2dec4ee in CI #408](https://github.com/dab960405/tickeringsystem/actions/runs/46270495966).

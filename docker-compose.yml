@@ -2,7 +2,7 @@ name: ticketing
 
 # Profiles:
 #   infra -> infrastructure dependencies; explicitly select postgres redis for Phases 0–4.
-#   full  -> currently the same dependencies; applications and observability are future work.
+#   full  -> infrastructure, ticketing API and notification service.
 
 services:
   postgres:
@@ -89,6 +89,86 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
+
+
+  ticketing-api:
+    build: ./ticketing-api
+    image: ticketing-api:0.1.0-SNAPSHOT
+    profiles: [full]
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      TICKETING_MESSAGING_ENABLED: "true"
+      JWT_SECRET: ${JWT_SECRET:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      JWT_ACCESS_TTL_MINUTES: ${JWT_ACCESS_TTL_MINUTES:-15}
+      JWT_REFRESH_TTL_DAYS: ${JWT_REFRESH_TTL_DAYS:-7}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_WINDOW_SECONDS: ${LOGIN_WINDOW_SECONDS:-60}
+      RESERVATION_RATE_LIMIT_MAX: ${RESERVATION_RATE_LIMIT_MAX:-20}
+      RESERVATION_RATE_LIMIT_WINDOW_SECONDS: ${RESERVATION_RATE_LIMIT_WINDOW_SECONDS:-60}
+      ORDER_RATE_LIMIT_MAX: ${ORDER_RATE_LIMIT_MAX:-10}
+      ORDER_RATE_LIMIT_WINDOW_SECONDS: ${ORDER_RATE_LIMIT_WINDOW_SECONDS:-60}
+      RESERVATION_TTL_MINUTES: ${RESERVATION_TTL_MINUTES:-10}
+      RESERVATION_RECOVERY_GRACE: ${RESERVATION_RECOVERY_GRACE:-15m}
+      OPERATION_TX_RX_TIMEOUT: ${OPERATION_TX_RX_TIMEOUT:-3s}
+      OPERATION_TX_CLAIM_TIMEOUT: ${OPERATION_TX_CLAIM_TIMEOUT:-3s}
+      OPERATION_TX_APPLY_TIMEOUT: ${OPERATION_TX_APPLY_TIMEOUT:-5s}
+      OPERATION_TX_PROJECT_TIMEOUT: ${OPERATION_TX_PROJECT_TIMEOUT:-3s}
+      OPERATION_LOCK_TIMEOUT: ${OPERATION_LOCK_TIMEOUT:-1s}
+      OPERATION_LEASE_DURATION: ${OPERATION_LEASE_DURATION:-30s}
+      OPERATION_BATCH_SIZE: ${OPERATION_BATCH_SIZE:-50}
+      OPERATION_MAX_ATTEMPTS: ${OPERATION_MAX_ATTEMPTS:-3}
+      OPERATION_RETRY_BACKOFF: ${OPERATION_RETRY_BACKOFF:-5s}
+      OPERATION_RECOVERY_INTERVAL: ${OPERATION_RECOVERY_INTERVAL:-1s}
+      OPERATION_RECOVERY_ENABLED: ${OPERATION_RECOVERY_ENABLED:-true}
+      PAYMENT_PROVIDER_CODE: ${PAYMENT_PROVIDER_CODE:-SIMULATED}
+      PAYMENT_MERCHANT_ACCOUNT_ID: ${PAYMENT_MERCHANT_ACCOUNT_ID:-default}
+      PAYMENT_IDENTITY_NAMESPACE: ${PAYMENT_IDENTITY_NAMESPACE:-payments.v1}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${TICKETING_API_PORT:-8080}:8080"
+    networks: [ticketing-net]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  notification-service:
+    build: ./notification-service
+    image: ticketing-notifications:0.1.0-SNAPSHOT
+    profiles: [full]
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      TICKETING_MESSAGING_ENABLED: "true"
+      NOTIFICATION_API_KEY: ${NOTIFICATION_API_KEY:-}
+      MONGODB_URI: ${COMPOSE_MONGODB_URI:-mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongodb:27017/notifications?authSource=admin}
+    depends_on:
+      mongodb: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${NOTIFICATION_SERVICE_PORT:-8081}:8081"
+    networks: [ticketing-net]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
 
 networks:
   ticketing-net:

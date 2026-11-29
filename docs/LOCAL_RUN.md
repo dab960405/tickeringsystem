@@ -244,3 +244,18 @@ bash scripts/local.sh adversarial
 Adding `--with-integration` uses disposable Testcontainers to exercise the recovery, expiration and Redis-outage cases in addition to the local HTTP probes. The harness uses synthetic fixtures and writes JSON/Markdown reports to `reports/adversarial/`. An exit status of **1** indicates a reported failure. Read [adversarial evidence and limitations](ADVERSARIAL_TESTING.md) and the [remediation dossier](audit/MAIN-REMEDIATION-2026-11-21.md).
 
 The older report documents defects discovered on an earlier SHA; subsequent fixes must be checked against their own regression tests and CI, not assumed from historical log files.
+
+### Run the six-service backend with Compose
+
+Run from the repository root with Java 21 and Docker Compose. Keep the host JARs stopped when using the same published ports. The initial package step creates both application JARs from the current checkout.
+
+```bash
+bash scripts/local.sh init
+./mvnw -B clean verify
+docker compose --profile full build ticketing-api notification-service
+docker compose --profile full up -d --wait --wait-timeout 240
+SMOKE_NOTIFICATIONS=true bash scripts/local.sh smoke
+docker compose --profile full down
+```
+
+The API and notification ports default to 8080 and 8081 on loopback. Use the existing host port variables for parallel projects. Container clients use the internal PostgreSQL, Redis, Kafka and MongoDB ports independently of host mappings. The generated MongoDB credentials are URI-safe. For credentials with reserved characters, set `COMPOSE_MONGODB_URI` to the percent-encoded URI using `mongodb:27017` as its host. Rebuild the application images after packaging source changes. For diagnosis, run `docker compose --profile full ps` and inspect the affected service's logs. Use the same project name to reattach existing volumes on restart.

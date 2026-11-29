@@ -12,7 +12,7 @@ Keep the notification listener on loopback by default. Select a container-wide b
 | Notification configuration resolves an explicit bind address | NotificationServiceApplicationTest |
 | Existing API and notification flow works with this configuration | CI purchase-to-notification smoke |
 
-The full application profile, probes, protected metrics, dashboards and outage exercises remain open. See [Compose networks](https://docs.docker.com/reference/compose-file/networks/#name) and [Spring Boot external configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html).
+The [second increment](F6-02-backend-containers.md) adds the six-service backend to the full profile. Probes for degraded operation, protected API metrics, dashboards and outage exercises remain open. See [Compose networks](https://docs.docker.com/reference/compose-file/networks/#name) and [Spring Boot external configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html).
 
 ## Phase acceptance map
 
@@ -20,10 +20,10 @@ The full application profile, probes, protected metrics, dashboards and outage e
 | --- | --- | --- |
 | A01 | Owner closure and exact baseline CI | Recorded in [phase entry](F6-00-entry.md) and above |
 | A02 | Validate infra/full configuration and selective PostgreSQL/Redis startup | Project isolation covered by this increment. Full profile pending |
-| A03 | Build application images, verify runtime user and secret exclusion | Pending |
-| A04 | Start full stack, resolve service names and check published addresses | Pending |
+| A03 | Build application images, verify runtime user and secret exclusion | Backend images use JAR-only application inputs and run as UID 10001. Gateway runs on host |
+| A04 | Start full stack, resolve service names and check published addresses | Six-service backend covered. Observability pending |
 | A05 | Run host JARs and verify SPA deep links, CSP and CORS | Existing host smoke and frontend CI. Repeat on full-profile changes |
-| A06 | Trace purchase through outbox, Kafka and protected notification query | Existing host-mode CI smoke. Full-stack smoke pending |
+| A06 | Trace purchase through outbox, Kafka and protected notification query | Host and containerized backend smoke in CI |
 | A07 | Verify liveness and readiness through dependency failure and recovery | Pending |
 | A08 | Verify scrape authorization, endpoint exposure and browser credential boundaries | Pending |
 | A09 | Inspect Prometheus targets and series under traffic for bounded labels and sensitive values | Pending |
