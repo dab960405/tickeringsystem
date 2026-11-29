@@ -141,7 +141,7 @@ services:
       - "127.0.0.1:${TICKETING_API_PORT:-8080}:8080"
     networks: [ticketing-net]
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -164,7 +164,7 @@ services:
       - "127.0.0.1:${NOTIFICATION_SERVICE_PORT:-8081}:8081"
     networks: [ticketing-net]
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8081/actuator/health/readiness"]
       interval: 10s
       timeout: 5s
       retries: 10

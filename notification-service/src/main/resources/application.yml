@@ -37,6 +37,9 @@ ticketing:
   messaging:
     enabled: ${TICKETING_MESSAGING_ENABLED:false}
   notification:
+    readiness-members:
+      "true": readinessState,mongo
+      "false": readinessState
     api-key: ${NOTIFICATION_API_KEY:}
 
 management:
@@ -49,6 +52,11 @@ management:
         include: health,info,prometheus
   endpoint:
     health:
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: ${ticketing.notification.readiness-members.${ticketing.messaging.enabled}}
       probes:
         enabled: true
   info:

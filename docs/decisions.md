@@ -243,3 +243,7 @@ I accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github
 ## Current closure record — Phase 5
 
 I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 now uses a [project-scoped Compose bridge](phase-6/F6-01-compose-network.md). I retain ADR-023 and its bounded local delivery guarantees. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [F6-00](phase-6/F6-00-entry.md).
+
+## Phase 6 application availability
+
+[ADR-031](adr/ADR-031-application-health-groups.md) records the dependency and HTTP access decisions for backend liveness and readiness.

@@ -259,3 +259,15 @@ docker compose --profile full down
 ```
 
 The API and notification ports default to 8080 and 8081 on loopback. Use the existing host port variables for parallel projects. Container clients use the internal PostgreSQL, Redis, Kafka and MongoDB ports independently of host mappings. The generated MongoDB credentials are URI-safe. For credentials with reserved characters, set `COMPOSE_MONGODB_URI` to the percent-encoded URI using `mongodb:27017` as its host. Rebuild the application images after packaging source changes. For diagnosis, run `docker compose --profile full ps` and inspect the affected service's logs. Use the same project name to reattach existing volumes on restart.
+
+### Interpret the backend probes
+
+Send an unauthenticated GET to `/actuator/health/liveness` or `/actuator/health/readiness` on the application's loopback port. Both return a status without component details. HTTP 200 on liveness means the application is alive. HTTP 503 on readiness means it cannot accept its core workload. Aggregate `/actuator/health` can report additional dependency failures.
+
+| Dependency unavailable after startup | API readiness | Notification readiness with messaging enabled |
+| --- | --- | --- |
+| Kafka or Redis | 200 | 200 |
+| PostgreSQL | 503 | 200 |
+| MongoDB | 200 | 503 |
+
+Liveness stays independent of all four dependencies. With notification messaging disabled, readiness checks application availability alone. Check the failed datastore's service status and logs, restore it, then poll readiness again. Some database checks take a connection timeout to respond. Compose may mark a service unhealthy before its HTTP probe returns 503. The [health decision](adr/ADR-031-application-health-groups.md) explains the behavior during degradation.

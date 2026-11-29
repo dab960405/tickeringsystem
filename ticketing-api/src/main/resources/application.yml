@@ -77,6 +77,11 @@ management:
         include: health,info
   endpoint:
     health:
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
       probes:
         enabled: true
   info:

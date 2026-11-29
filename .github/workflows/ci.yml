@@ -44,13 +44,14 @@ jobs:
           set -a
           source .env
           set +a
-          export COMPOSE_PROJECT_NAME=ticketing-f6-ci COMPOSE_PROFILES=full
+          export COMPOSE_PROJECT_NAME=ticketing-f6-test-ci COMPOSE_PROFILES=full
           docker compose build ticketing-api notification-service
           docker compose up -d --wait --wait-timeout 240 --pull never
           for service in ticketing-api notification-service; do
             test "$(docker compose exec -T "$service" id -u)" = 10001
           done
           SMOKE_NOTIFICATIONS=true python3 scripts/local-smoke.py
+          bash scripts/verify-compose-probes.sh "$COMPOSE_PROJECT_NAME"
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
