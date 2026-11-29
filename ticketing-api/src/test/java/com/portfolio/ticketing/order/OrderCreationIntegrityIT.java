@@ -190,14 +190,13 @@ class OrderCreationIntegrityIT extends AbstractIntegrationTest {
   }
 
   @Test
-  void should_neverReturn500_when_sameKeyAndReservationAreCreatedConcurrently() throws Exception {
+  void should_returnOriginalOrder_when_sameKeyAndReservationAreCreatedConcurrently()
+      throws Exception {
     OrderFixture fixture = createReservation();
     List<MvcResult> results = runConcurrently(fixture, "checkout-same-race", "checkout-same-race");
 
-    assertThat(statuses(results)).contains(201);
-    assertThat(statuses(results))
-        .allMatch(status -> status == 201 || status == 200 || status == 409);
-    assertConflictIsProblemDetail(results);
+    assertThat(statuses(results)).containsExactlyInAnyOrder(201, 200);
+    assertThat(orderId(results.get(0))).isEqualTo(orderId(results.get(1)));
     assertThat(countOrders(fixture.reservationId())).isEqualTo(1);
     assertThat(countPayments(fixture.reservationId())).isEqualTo(1);
   }
