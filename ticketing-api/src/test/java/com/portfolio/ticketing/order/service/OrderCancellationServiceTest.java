@@ -60,7 +60,11 @@ class OrderCancellationServiceTest {
   void setUp() {
     cancellationService =
         new OrderCancellationService(
-            orderRepository, reservationService, Clock.fixed(NOW, ZoneOffset.UTC), entityManager);
+            orderRepository,
+            reservationService,
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            entityManager,
+            org.mockito.Mockito.mock(com.portfolio.ticketing.messaging.OutboxWriter.class));
   }
 
   @Test

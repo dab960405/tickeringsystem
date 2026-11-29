@@ -4,6 +4,7 @@ import com.portfolio.ticketing.common.exception.BusinessRuleViolationException;
 import com.portfolio.ticketing.common.exception.DuplicateResourceException;
 import com.portfolio.ticketing.common.exception.InvalidStateTransitionException;
 import com.portfolio.ticketing.common.exception.ResourceNotFoundException;
+import com.portfolio.ticketing.messaging.OutboxWriter;
 import com.portfolio.ticketing.order.domain.Order;
 import com.portfolio.ticketing.order.domain.OrderStatus;
 import com.portfolio.ticketing.order.domain.RefundStatus;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class OrderPaymentService {
 
+  private final OutboxWriter outbox;
   private final OrderRepository orderRepository;
   private final PaymentService paymentService;
   private final ReservationService reservationService;
@@ -38,7 +40,9 @@ public class OrderPaymentService {
       PaymentService paymentService,
       ReservationService reservationService,
       TicketService ticketService,
-      EntityManager entityManager) {
+      EntityManager entityManager,
+      OutboxWriter outbox) {
+    this.outbox = outbox;
     this.orderRepository = orderRepository;
     this.paymentService = paymentService;
     this.reservationService = reservationService;
@@ -111,6 +115,7 @@ public class OrderPaymentService {
       orderRepository.save(order);
       ticketService.issueForOrder(order);
       order.markFulfilled();
+      outbox.orderConfirmed(order.getId(), order.getUserId());
     } else {
       if (order.getStatus() == OrderStatus.PENDING_PAYMENT) {
         order.markPaid();
@@ -151,6 +156,7 @@ public class OrderPaymentService {
     }
     requirePending(order, payment);
     order.cancel();
+    outbox.orderCancelled(order.getId(), order.getUserId());
     payment.markFailed();
     orderRepository.save(order);
     paymentService.save(payment);
@@ -190,6 +196,7 @@ public class OrderPaymentService {
     payment.refund(request.providerReference());
     order.confirmRefund();
     ticketService.cancelForOrder(order.getId());
+    outbox.orderRefunded(order.getId(), order.getUserId());
     orderRepository.save(order);
     paymentService.save(payment);
     return PaymentEffectOutcome.APPLIED;

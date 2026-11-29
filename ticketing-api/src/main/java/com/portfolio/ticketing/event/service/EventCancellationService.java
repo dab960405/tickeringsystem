@@ -5,6 +5,7 @@ import com.portfolio.ticketing.common.exception.ResourceNotFoundException;
 import com.portfolio.ticketing.event.domain.Event;
 import com.portfolio.ticketing.event.domain.EventStatus;
 import com.portfolio.ticketing.event.repository.EventRepository;
+import com.portfolio.ticketing.messaging.OutboxWriter;
 import com.portfolio.ticketing.order.domain.Order;
 import com.portfolio.ticketing.order.domain.OrderStatus;
 import com.portfolio.ticketing.order.repository.OrderRepository;
@@ -35,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class EventCancellationService {
 
+  private final OutboxWriter outbox;
   private final EventRepository eventRepository;
   private final EventLockService eventLockService;
   private final TicketTypeInventoryService inventoryService;
@@ -50,7 +52,9 @@ public class EventCancellationService {
       ReservationRepository reservationRepository,
       ReservationRedisProjectionService redisProjectionService,
       OrderRepository orderRepository,
-      JdbcTemplate jdbcTemplate) {
+      JdbcTemplate jdbcTemplate,
+      OutboxWriter outbox) {
+    this.outbox = outbox;
     this.eventRepository = eventRepository;
     this.eventLockService = eventLockService;
     this.inventoryService = inventoryService;
@@ -70,6 +74,7 @@ public class EventCancellationService {
     if (lockedStatus != EventStatus.CANCELLED) {
       event.cancel();
       eventRepository.saveAndFlush(event);
+      outbox.eventCancelled(eventId, event.getTitle());
     }
 
     List<UUID> ticketTypeIds =
@@ -140,6 +145,7 @@ public class EventCancellationService {
             "Reservation changed while its event was being cancelled");
       }
       reservation.expire();
+      outbox.reservationExpired(reservation.getId(), reservation.getUserId());
       activeReservations.add(reservation);
     }
     if (!activeReservations.isEmpty()) {
@@ -182,6 +188,7 @@ public class EventCancellationService {
             "Order changed while its event was being cancelled");
       }
       order.cancel();
+      outbox.orderCancelled(order.getId(), order.getUserId());
     }
     orderRepository.saveAll(pendingOrders);
   }

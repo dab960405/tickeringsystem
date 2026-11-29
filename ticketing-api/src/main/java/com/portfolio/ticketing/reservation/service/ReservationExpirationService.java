@@ -2,6 +2,7 @@ package com.portfolio.ticketing.reservation.service;
 
 import com.portfolio.ticketing.common.exception.BusinessRuleViolationException;
 import com.portfolio.ticketing.event.service.EventLockService;
+import com.portfolio.ticketing.messaging.OutboxWriter;
 import com.portfolio.ticketing.reservation.domain.Reservation;
 import com.portfolio.ticketing.reservation.domain.ReservationInventoryDisposition;
 import com.portfolio.ticketing.reservation.domain.ReservationStatus;
@@ -23,6 +24,7 @@ public class ReservationExpirationService {
 
   private static final int BATCH_SIZE = 100;
 
+  private final OutboxWriter outbox;
   private final ReservationRepository reservationRepository;
   private final TicketTypeInventoryService inventoryService;
   private final EventLockService eventLockService;
@@ -32,7 +34,9 @@ public class ReservationExpirationService {
       ReservationRepository reservationRepository,
       TicketTypeInventoryService inventoryService,
       EventLockService eventLockService,
-      ReservationRedisProjectionService redisProjectionService) {
+      ReservationRedisProjectionService redisProjectionService,
+      OutboxWriter outbox) {
+    this.outbox = outbox;
     this.reservationRepository = reservationRepository;
     this.inventoryService = inventoryService;
     this.eventLockService = eventLockService;
@@ -95,6 +99,7 @@ public class ReservationExpirationService {
       }
       if (reservationRepository.expireActive(reservation.getId(), evaluationTime) == 1) {
         inventoryService.release(candidateTicketTypeId, reservation.getQuantity());
+        outbox.reservationExpired(reservation.getId(), reservation.getUserId());
         redisProjectionService.deleteAfterCommit(reservation.getId());
       }
     }

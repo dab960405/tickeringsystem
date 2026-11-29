@@ -14,7 +14,8 @@ Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance e
 
 ## Phase 5 verification
 
-- **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. Kafka/Mongo delivery remains open.
+- **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. All three jobs passed for [2dec4ee in CI #408](https://github.com/dab960405/tickeringsystem/actions/runs/46270495966).
+- **Commercial outbox.** OrderPaymentFlowIT verifies rollback, duplicate capture, refund evidence and late recovery. EventGuardConcurrencyIT verifies distinct recipients including the organizer of an empty event. Local clean verify passed 429 unit tests and 205 integrations with V17, Spotless and JaCoCo. F5-T01–08 have writer coverage. Relay and consumer acceptance is open.
 
 ## Portfolio review
 

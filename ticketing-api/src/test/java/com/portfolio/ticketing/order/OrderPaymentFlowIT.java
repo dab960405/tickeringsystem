@@ -89,6 +89,39 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
   @Autowired private JdbcTemplate jdbcTemplate;
   @Autowired private StringRedisTemplate redisTemplate;
 
+  @Autowired private org.springframework.transaction.support.TransactionTemplate transaction;
+
+  @Test
+  void rollsBackConfirmationTicketsAndOutboxTogether() {
+    OrderFixture fixture = createOrder(1);
+    transaction.executeWithoutResult(tx -> {
+      orderPaymentService.process(webhook(fixture, PaymentStatus.SUCCEEDED, "capture-rollback"));
+      assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed");
+      tx.setRollbackOnly();
+    });
+    assertThat(facts(fixture.orderId())).isEmpty();
+    assertThat(paymentFlowResult(fixture))
+        .isEqualTo(new PaymentFlowResult("PENDING_PAYMENT", "PENDING", "ACTIVE", 0, 0));
+  }
+
+  @Test
+  void emitsOnlyTheCommittedOutcomeOfLateRecovery() {
+    OrderFixture fixture = createOrder(1);
+    jdbcTemplate.update(
+        "UPDATE reservations SET expires_at=now()-interval '1 second' WHERE id=?",
+        fixture.reservationId());
+    orderPaymentService.process(webhook(fixture, PaymentStatus.SUCCEEDED, "capture-recover"));
+    assertThat(facts(fixture.reservationId())).isEmpty();
+    assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed");
+  }
+
+  private List<String> facts(UUID aggregateId) {
+    return jdbcTemplate.queryForList(
+        "SELECT event_type FROM outbox_events WHERE aggregate_id=? ORDER BY aggregate_sequence",
+        String.class,
+        aggregateId);
+  }
+
   @Test
   void should_returnOriginalOrderAndPayment_when_idempotencyKeyIsRepeated() {
     OrderFixture fixture = createOrder(2);
@@ -121,6 +154,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
 
     assertThat(paymentFlowResult(fixture))
         .isEqualTo(new PaymentFlowResult("PAID", "SUCCEEDED", "CONFIRMED", 1, 1));
+    assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed");
   }
 
   @Test
@@ -133,6 +167,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
 
     assertThat(paymentFlowResult(fixture))
         .isEqualTo(new PaymentFlowResult("CANCELLED", "FAILED", "CANCELLED", 0, 1));
+    assertThat(facts(fixture.orderId())).containsExactly("OrderCancelled");
   }
 
   @Test
@@ -158,6 +193,8 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
         .isEqualTo("UNFULFILLABLE");
     assertThat(queryString("SELECT refund_status FROM orders WHERE id = ?", fixture.orderId()))
         .isEqualTo("REQUIRED");
+    assertThat(facts(fixture.orderId())).isEmpty();
+    assertThat(facts(fixture.reservationId())).containsExactly("ReservationExpired");
   }
 
   @Test
@@ -375,6 +412,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
 
     assertThat(paymentFlowResult(fixture))
         .isEqualTo(new PaymentFlowResult("CANCELLED", "PENDING", "CANCELLED", 0, 1));
+    assertThat(facts(fixture.orderId())).containsExactly("OrderCancelled");
   }
 
   @Test
@@ -401,6 +439,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
                     + " WHERE oi.order_id = ?",
                 fixture.orderId()))
         .isEqualTo("CANCELLED");
+    assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed", "OrderRefunded");
   }
 
   @Test
@@ -456,6 +495,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
         .isEqualTo(new PaymentFlowResult("PENDING_PAYMENT", "PENDING", "ACTIVE", 0, 0));
     assertThat(dispositionForEvent(earlyRefund.providerEventId())).isEqualTo("NO_OP");
     assertThat(dispositionPayloadForEvent(earlyRefund.providerEventId())).isEqualTo("NO_OP");
+    assertThat(facts(fixture.orderId())).isEmpty();
   }
 
   @Test
@@ -693,6 +733,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
             countRowsByString(
                 "semantic_applications", "idempotency_key", failedRefund.providerOperationId()))
         .isEqualTo(1);
+    assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed");
   }
 
   @Test
@@ -722,6 +763,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
             countRowsByString(
                 "semantic_applications", "idempotency_key", pendingRefund.providerOperationId()))
         .isEqualTo(1);
+    assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed");
   }
 
   @Test
@@ -771,6 +813,7 @@ class OrderPaymentFlowIT extends AbstractIntegrationTest {
             countRowsByString(
                 "semantic_applications", "idempotency_key", webhook.providerOperationId()))
         .isEqualTo(1);
+    assertThat(facts(fixture.orderId())).containsExactly("OrderConfirmed");
   }
 
   @Test

@@ -55,7 +55,12 @@ class OrderPaymentServiceTest {
   void setUp() {
     orderPaymentService =
         new OrderPaymentService(
-            orderRepository, paymentService, reservationService, ticketService, entityManager);
+            orderRepository,
+            paymentService,
+            reservationService,
+            ticketService,
+            entityManager,
+            org.mockito.Mockito.mock(com.portfolio.ticketing.messaging.OutboxWriter.class));
   }
 
   @Test

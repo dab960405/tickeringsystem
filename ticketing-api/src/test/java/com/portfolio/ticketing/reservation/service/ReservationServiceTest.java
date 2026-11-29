@@ -64,7 +64,8 @@ class ReservationServiceTest {
             inventoryService,
             eventLockService,
             properties,
-            redisProjectionService);
+            redisProjectionService,
+            org.mockito.Mockito.mock(com.portfolio.ticketing.messaging.OutboxWriter.class));
   }
 
   @Test

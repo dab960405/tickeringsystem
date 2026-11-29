@@ -5,6 +5,7 @@ import com.portfolio.ticketing.common.exception.InvalidStateTransitionException;
 import com.portfolio.ticketing.common.exception.ResourceNotFoundException;
 import com.portfolio.ticketing.event.domain.EventStatus;
 import com.portfolio.ticketing.event.service.EventLockService;
+import com.portfolio.ticketing.messaging.OutboxWriter;
 import com.portfolio.ticketing.reservation.api.ReservationRequest;
 import com.portfolio.ticketing.reservation.api.ReservationResponse;
 import com.portfolio.ticketing.reservation.config.ReservationProperties;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class ReservationService {
 
+  private final OutboxWriter outbox;
   private final ReservationRepository reservationRepository;
   private final TicketTypeInventoryService inventoryService;
   private final EventLockService eventLockService;
@@ -36,7 +38,9 @@ public class ReservationService {
       TicketTypeInventoryService inventoryService,
       EventLockService eventLockService,
       ReservationProperties properties,
-      ReservationRedisProjectionService redisProjectionService) {
+      ReservationRedisProjectionService redisProjectionService,
+      OutboxWriter outbox) {
+    this.outbox = outbox;
     this.reservationRepository = reservationRepository;
     this.inventoryService = inventoryService;
     this.eventLockService = eventLockService;
@@ -154,11 +158,17 @@ public class ReservationService {
       throw new InvalidStateTransitionException(
           "Reservation cannot be confirmed from " + reservation.status());
     }
+    ReservationConfirmationResult failure = null;
     if (!canRecover(reservation, evaluationTime)) {
-      return ReservationConfirmationResult.RECOVERY_NOT_ALLOWED;
+      failure = ReservationConfirmationResult.RECOVERY_NOT_ALLOWED;
+    } else if (!inventoryService.tryReserve(ticketTypeId, reservation.quantity())) {
+      failure = ReservationConfirmationResult.OUT_OF_STOCK;
     }
-    if (!inventoryService.tryReserve(ticketTypeId, reservation.quantity())) {
-      return ReservationConfirmationResult.OUT_OF_STOCK;
+    if (failure != null) {
+      if (reservation.status() == ReservationStatus.ACTIVE) {
+        outbox.reservationExpired(id, userId);
+      }
+      return failure;
     }
     if (reservationRepository.confirmRecovered(id, userId) == 0) {
       throw new InvalidStateTransitionException("Reservation is no longer available for payment");

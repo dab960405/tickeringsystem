@@ -3,6 +3,7 @@ package com.portfolio.ticketing.order.service;
 import com.portfolio.ticketing.common.exception.InvalidStateTransitionException;
 import com.portfolio.ticketing.common.exception.ResourceNotFoundException;
 import com.portfolio.ticketing.event.service.EventLockService;
+import com.portfolio.ticketing.messaging.OutboxWriter;
 import com.portfolio.ticketing.order.domain.Order;
 import com.portfolio.ticketing.order.domain.OrderStatus;
 import com.portfolio.ticketing.order.repository.OrderExpirationCandidate;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class OrderExpirationProcessor {
 
+  private final OutboxWriter outbox;
   private final EventLockService eventLockService;
   private final TicketTypeInventoryService inventoryService;
   private final ReservationRepository reservationRepository;
@@ -34,7 +36,9 @@ public class OrderExpirationProcessor {
       ReservationRepository reservationRepository,
       OrderRepository orderRepository,
       ReservationRedisProjectionService redisProjectionService,
-      EntityManager entityManager) {
+      EntityManager entityManager,
+      OutboxWriter outbox) {
+    this.outbox = outbox;
     this.eventLockService = eventLockService;
     this.inventoryService = inventoryService;
     this.reservationRepository = reservationRepository;
@@ -72,6 +76,7 @@ public class OrderExpirationProcessor {
         return;
       }
       inventoryService.release(candidate.getTicketTypeId(), reservation.getQuantity());
+      outbox.reservationExpired(reservation.getId(), reservation.getUserId());
       redisProjectionService.deleteAfterCommit(reservation.getId());
     } else if (reservation.getStatus() == ReservationStatus.CANCELLED
         && reservation.getInventoryDisposition() == ReservationInventoryDisposition.RELEASED) {

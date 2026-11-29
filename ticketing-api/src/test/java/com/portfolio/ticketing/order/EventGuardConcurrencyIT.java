@@ -177,6 +177,44 @@ class EventGuardConcurrencyIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void snapshotsDistinctCancellationRecipientsIncludingOrganizerWithoutOrders() {
+    ReservationFixture fixture = createReservation(3);
+    UUID other =
+        jdbcTemplate.queryForObject(
+            "INSERT INTO users(email,password_hash,full_name,role) VALUES (?,'hash','Other','USER') RETURNING id",
+            UUID.class,
+            UUID.randomUUID() + "@example.test");
+    asUser(
+        other,
+        () -> reservationService.create(other, new ReservationRequest(fixture.ticketTypeId(), 1)));
+    eventCancellationService.cancel(fixture.eventId());
+    eventCancellationService.cancel(fixture.eventId());
+    assertThat(cancellationRecipients(fixture.eventId()))
+        .containsExactlyInAnyOrder(fixture.userId(), other);
+    UUID emptyEvent =
+        jdbcTemplate.queryForObject(
+            """
+            INSERT INTO events(organizer_id,venue_id,title,category,starts_at,ends_at,status)
+            SELECT organizer_id,venue_id,title,category,starts_at,ends_at,'PUBLISHED' FROM events
+            WHERE id=? RETURNING id
+            """,
+            UUID.class,
+            fixture.eventId());
+    eventCancellationService.cancel(emptyEvent);
+    assertThat(cancellationRecipients(emptyEvent)).containsExactly(fixture.userId());
+  }
+
+  private java.util.List<UUID> cancellationRecipients(UUID id) {
+    return jdbcTemplate.queryForList(
+        """
+        SELECT (payload->'data'->>'recipientUserId')::uuid FROM outbox_events
+        WHERE aggregate_id=? AND event_type='EventCancelled'
+        """,
+        UUID.class,
+        id);
+  }
+
+  @Test
   void should_expireActiveReservationsAndCancelPendingOrders_when_eventIsCancelled() {
     OrderFixture fixture = createOrder(createReservation(2));
     String projectionKey =

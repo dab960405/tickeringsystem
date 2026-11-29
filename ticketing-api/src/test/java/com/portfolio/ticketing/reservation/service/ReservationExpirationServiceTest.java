@@ -44,7 +44,11 @@ class ReservationExpirationServiceTest {
   void setUp() {
     expirationService =
         new ReservationExpirationService(
-            reservationRepository, inventoryService, eventLockService, redisProjectionService);
+            reservationRepository,
+            inventoryService,
+            eventLockService,
+            redisProjectionService,
+            org.mockito.Mockito.mock(com.portfolio.ticketing.messaging.OutboxWriter.class));
   }
 
   @Test

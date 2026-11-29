@@ -2,7 +2,7 @@
 
 I use the Flyway migrations as the source of truth for the relational model. I split the ERD into three views to make the domain and operation tables easier to study.
 
-Source of truth: Flyway migrations `V1__create_users.sql` through `V16__commercial_units_and_generations.sql` under `ticketing-api/src/main/resources/db/migration/`. These three diagram views represent all 22 tables from V1–V16. Repeated audit fields are omitted for readability; Flyway DDL remains authoritative. No schema or migration is changed by this document.
+Source of truth: Flyway migrations `V1__create_users.sql` through `V17__outbox_aggregate_sequence.sql` under `ticketing-api/src/main/resources/db/migration/`. These three diagram views represent all 22 tables from V1–V17. Repeated audit fields are omitted for readability; Flyway DDL remains authoritative. No schema or migration is changed by this document.
 
 ```mermaid
 erDiagram
@@ -110,6 +110,7 @@ erDiagram
         TIMESTAMPTZ updated_at
     }
     OUTBOX_EVENTS {
+        BIGINT aggregate_sequence
         UUID id PK
         VARCHAR aggregate_type
         UUID aggregate_id
@@ -142,7 +143,7 @@ erDiagram
 - **Order creation:** `OrderService.create` checks for an existing order on the reservation before inserting; PostgreSQL enforces the same rule under concurrent requests through the unique index. Corresponding integrity conflicts map to HTTP `409 Conflict`.
 - **Order items and tickets:** each `order_item` snapshots the quantity, unit price and currency at purchase time. Each ticket belongs to an order item and has a unique code.
 - **Payments:** `UNIQUE(order_id)` limits each order to at most one payment. `provider_reference` is unique where present; PostgreSQL permits multiple SQL NULL values under a standard unique constraint.
-- **Outbox:** `aggregate_id` is deliberately polymorphic and has no FK to one concrete table. The partial index `ix_outbox_events_unpublished` covers rows where `published_at IS NULL`. The table is present; functional publishing and Kafka consumption belong to **blocked Phase 5**.
+- **Outbox:** `aggregate_id` is deliberately polymorphic and has no FK to one concrete table. The partial index `ix_outbox_events_unpublished` covers rows where `published_at IS NULL`. V17 adds a unique sequence per aggregate. The writer allocates it while the business transaction owns the aggregate lock.
 
 ## Flyway migrations
 
@@ -157,7 +158,7 @@ erDiagram
 | V7 | `order_items` | Quantity/price snapshots per order |
 | V8 | `tickets` | Issued tickets and unique code |
 | V9 | `payments` | One-to-one order payment and unique reference |
-| V10 | `outbox_events` | Durable placeholder for future asynchronous publication |
+| V10, V17 | `outbox_events` | Durable envelope and aggregate publication order |
 | V11 | `orders` | Non-partial `ux_orders_reservation_id`; at most one order per reservation, even if cancelled |
 
 ## Ticket generations and commercial units (V16)

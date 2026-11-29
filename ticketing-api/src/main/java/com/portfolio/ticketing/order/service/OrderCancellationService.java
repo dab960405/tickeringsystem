@@ -3,6 +3,7 @@ package com.portfolio.ticketing.order.service;
 import com.portfolio.ticketing.common.exception.BusinessRuleViolationException;
 import com.portfolio.ticketing.common.exception.InvalidStateTransitionException;
 import com.portfolio.ticketing.common.exception.ResourceNotFoundException;
+import com.portfolio.ticketing.messaging.OutboxWriter;
 import com.portfolio.ticketing.order.api.OrderResponse;
 import com.portfolio.ticketing.order.domain.Order;
 import com.portfolio.ticketing.order.repository.OrderRepository;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class OrderCancellationService {
 
+  private final OutboxWriter outbox;
   private final OrderRepository orderRepository;
   private final ReservationService reservationService;
   private final Clock clock;
@@ -30,7 +32,9 @@ public class OrderCancellationService {
       OrderRepository orderRepository,
       ReservationService reservationService,
       Clock clock,
-      EntityManager entityManager) {
+      EntityManager entityManager,
+      OutboxWriter outbox) {
+    this.outbox = outbox;
     this.orderRepository = orderRepository;
     this.reservationService = reservationService;
     this.clock = clock;
@@ -62,6 +66,7 @@ public class OrderCancellationService {
 
   private OrderResponse cancelPending(Order order) {
     order.cancel();
+    outbox.orderCancelled(order.getId(), order.getUserId());
     return OrderResponse.from(orderRepository.save(order));
   }
 
