@@ -2,17 +2,17 @@
 
 I maintain this decision register to distinguish accepted constraints, deferred functionality and the earlier proposals that led to those decisions.
 
-**Current status (2026-11-28):** Phase 3 and 4 are closed under ADR-027/029 without independent review. Phase 4 final baseline: `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027), [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). Phase 5 is not authorized. The dated observations and earlier pending decisions below are historical, not current gates.
+**Current status (2026-11-29):** I closed Phases 3 and 4 under ADR-027/029 without independent review and closed Phase 5 in [F5-03](../phase-5/F5-03-owner-closure-2026-11-29.md) on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). I authorized Phase 6. The dated observations and earlier pending decisions below are historical, not current gates.
 
 | Item | Current disposition |
 | --- | --- |
 | AUD-03 | Accepted identifier-only Location limitation for affected resources; no new GET endpoints. |
 | AUD-05 | Accepted narrowly bounded ADR-024/026/028 coordination and PE serialization lock; no blanket exemption. |
-| AUD-10 | Synchronous HTTP correlation/MDC implemented and CI verified; async propagation belongs to future scope. |
+| AUD-10 | Synchronous HTTP correlation/MDC implemented and CI verified; Phase 5 propagates stored correlation through the Kafka header and consumer MDC. Broader tracing is not claimed. |
 | AUD-12 / H78 | Initial-cycle activation and technical recovery accepted; later-cycle production activation deferred; original detailed criterion unavailable. Reopen if recovered requirements conflict. |
 | ADR-022 / H84-01 | Accepted minimum simulated refund evidence contract, distinct signed event for reevaluation. |
 | BACK-01 / BACK-04 | Reproduced and corrected by permanent regressions. |
-| F5 / ADR-023 | Proposed; design and start decisions remain pending. |
+| F5 / ADR-023 | Accepted, implemented and closed; see [F5-03](../phase-5/F5-03-owner-closure-2026-11-29.md). |
 
 ## Historical findings and decision chronology
 
@@ -69,7 +69,7 @@ These references support the mechanisms; **none grants an architectural or busin
 
 > After formal Phase 3 closure, review `main` at the final SHA, [F4-05 dossier](../phase-4/F4-05-closure-review.md), and ADR-022/H84-01. Verify Redis requirements and H75–H84, including the new durable same-job recovery regression. Accept or reject the proposed SIMULATED evidence contract and issue an explicit technical verdict. I would separately record formal Phase 4 closure.
 
-## Phase 5 hard stop
+## Historical Phase 5 hard stop (superseded by ADR-023 and F5-03)
 
 All Kafka producers/topics/consumers, functional outbox relay, notification persistence in MongoDB and real notification delivery are **blocked**. Existing scaffolding and proposed [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md) do not count as implemented functionality. Only a readiness report may be prepared pending formal Phase 3 and 4 closure and separate Phase 5 authorization.
 
@@ -124,3 +124,5 @@ ADR-018 claim-lock discrepancy is technically corrected: CLAIM uses `FOR UPDATE 
 ## Current closure record
 
 I accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.
+
+**Superseding current disposition (2026-11-29):** I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 implementation has not yet begun; I will verify each increment directly on `main`. All earlier Phase 5 authorization blocks are historical.

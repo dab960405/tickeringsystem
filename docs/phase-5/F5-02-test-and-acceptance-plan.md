@@ -1,5 +1,7 @@
 # F5-02 — Phase 5 test and acceptance plan
 
+**Current status — 2026-11-29:** I closed Phase 5 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). See [F5-03](F5-03-owner-closure-2026-11-29.md). The dated checkpoints below retain their original status and evidence; they do not override the current closure record.
+
 The owner authorized this matrix on 2026-11-29. F5-T15 maps to NotificationWireContractTest for the JSON round trip of all five facts and Phase5ContractTest for routing and constructor validation. Delivery, rollback, offsets, recovery and end-to-end acceptance require their own integration evidence.
 
 ## Acceptance evidence map

@@ -2,7 +2,9 @@
 
 **2026-11-29 — Implementation authorized.** The owner approved starting Phase 5 and recording its design in [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md). F3 and F4 closure records remain ADR-027 and ADR-029. The starting commit is `e30e32a480498a591fa2d83d81f44877ad775f1d`. All three jobs passed in [CI #407](https://github.com/dab960405/tickeringsystem/actions/runs/46265940598).
 
-**Technical GO, 2026-11-29.** [CI #410](https://github.com/dab960405/tickeringsystem/actions/runs/46274523010) passed on `main@30bc0058ac5c0132aa83c08142325f3add2b7b1e`. The [verification record](../PROGRESS.md#phase-5-verification) includes local outage and replay evidence and the [acceptance map](F5-02-test-and-acceptance-plan.md#acceptance-evidence-map) covers T01–T27. Formal phase closure remains with the owner.
+**Technical GO, 2026-11-29.** [CI #410](https://github.com/dab960405/tickeringsystem/actions/runs/46274523010) passed on `main@30bc0058ac5c0132aa83c08142325f3add2b7b1e`. The [verification record](../PROGRESS.md#phase-5-verification) includes local outage and replay evidence and the [acceptance map](F5-02-test-and-acceptance-plan.md#acceptance-evidence-map) covers T01–T27. At that checkpoint formal closure remained pending.
+
+**Formal closure, 2026-11-29.** I accepted Phase 5 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)) and authorized Phase 6. See [F5-03](F5-03-owner-closure-2026-11-29.md) and [F6-00](../phase-6/F6-00-entry.md). The dated checkpoints below retain their original status and evidence; they do not override the current closure record.
 
 ## Historical entry checkpoint (2026-11-28)
 
@@ -10,7 +12,7 @@ I use this readiness checklist to decide when to begin Phase 5. I distinguish co
 
 **Updated:** 2026-11-28 (America/Bogota). **Status:** BLOCKED — NOT AUTHORIZED TO IMPLEMENT. `main` is the sole permanent branch. Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; I must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
 
-## Current entry checklist
+## Historical entry checklist (2026-11-28)
 
 | Gate | Status |
 | --- | --- |

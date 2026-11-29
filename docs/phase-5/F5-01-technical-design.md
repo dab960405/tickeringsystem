@@ -1,5 +1,7 @@
 # F5-01 — Phase 5 technical design
 
+**Current status — 2026-11-29:** I closed Phase 5 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). See [F5-03](F5-03-owner-closure-2026-11-29.md). The dated checkpoints below retain their original status and evidence; they do not override the current closure record.
+
 The accepted delivery design is recorded in [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md). The v1 data fields for OrderConfirmed, OrderCancelled and OrderRefunded are orderId, recipientUserId, recipientEmail and correlationId. ReservationExpired substitutes reservationId for orderId. EventCancelled substitutes eventId and adds title. All identifiers except correlationId are UUIDs. Correlation uses the HTTP filter grammar. The Kafka key is the aggregate UUID. Event names and field names are case-sensitive. Keep routing metadata outside the JSON data object. Java records keep the common library framework-independent. [Java 21 records](https://docs.oracle.com/en/java/javase/21/language/records.html).
 
 ## Delivery guarantees

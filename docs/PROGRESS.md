@@ -2,11 +2,11 @@
 
 I maintain this record to track my implementation milestones, technical decisions, regression tests and remaining work. I separate current status from historical checkpoints.
 
-**Updated:** 2026-11-29 (America/Bogota). Phase 5 increments are committed directly to `main`. Former `dev` references are historical.
+**Updated:** 2026-11-29 (America/Bogota). Phase 5 and authorized Phase 6 increments are committed directly to `main`. Former `dev` references are historical.
 
 ## Current status and gates
 
-Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. Phase 5 passed technical verification; formal acceptance is pending with the owner. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful.
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 implementation has not yet begun; I will verify each increment directly on `main`. I closed Phases 3 and 4 under ADR-027 and ADR-029 without independent review. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [F6-00](phase-6/F6-00-entry.md).
 
 - [Phase 3 closure](phase-3/F3-03-delegated-owner-closure-2026-11-22.md) and [issue #5](https://github.com/dab960405/tickeringsystem/issues/5); [Phase 4 closure](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) and [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023).
 - ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 was accepted on 2026-11-29. H78 later-cycle production activation is deferred; original detailed criterion unavailable. No full paid-order browser E2E or exhaustive concurrency proof is claimed.
@@ -23,7 +23,9 @@ Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance e
 
 - **Delivery regression.** Full Java 21 Maven clean verify passed 431 Surefire cases (12 contracts, 417 API, 2 notification) and 213 Failsafe cases (209 API, 4 notification), zero failures, errors or skips. Spotless and JaCoCo passed. Angular passed 26 tests, production build, formatting and the real Chrome smoke. Python passed 11 gateway and 6 tooling cases. The [acceptance map](phase-5/F5-02-test-and-acceptance-plan.md#acceptance-evidence-map) identifies the executable oracle for each T01–T27 criterion.
 
-- **Technical GO, 2026-11-29.** [CI #410](https://github.com/dab960405/tickeringsystem/actions/runs/46274523010) passed all three jobs for `main@30bc0058ac5c0132aa83c08142325f3add2b7b1e`, including the packaged purchase-to-notification smoke. T01–T27 are covered by the acceptance map and the local fault evidence above. Formal acceptance remains with the owner. Phase 6 has not started.
+- **Technical GO, 2026-11-29.** [CI #410](https://github.com/dab960405/tickeringsystem/actions/runs/46274523010) passed all three jobs for `main@30bc0058ac5c0132aa83c08142325f3add2b7b1e`, including the packaged purchase-to-notification smoke. T01–T27 are covered by the acceptance map and the local fault evidence above. At that checkpoint formal acceptance remained pending.
+
+- **Formal closure, 2026-11-29.** I accepted F5 after verifying `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)) and the F5 acceptance evidence. CI #411 passed all three jobs, including the packaged smoke. The only changes since CI #410 were README, PROGRESS and F5-READINESS documentation; I preserve the original test counts and local evidence. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md).
 
 ## Portfolio review
 
@@ -293,6 +295,10 @@ ADR-018 claim-lock discrepancy is technically corrected: CLAIM uses `FOR UPDATE 
 **Historical review gate (before ADR-029):** H78/AUD-12 original subsequent-cycle activation requirement remains unavailable; no production activation beyond the initial cycle is claimed. ADR-022 and ADR-028 (bounded AUD-05 including PE lock) remain PROPOSED. Independent H75–H84 verdict in issue #6 and formal closure remained required at that checkpoint. F3's ADR-027 exception is not extended. F4 OPEN; F5 BLOCKED. The documentation-only successor of the verified code SHA needs its own CI before integration. No merge or phase closure implied.
 
 
-## Current closure record
+## Historical Phase 4 closure record (2026-11-28)
 
 I accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.
+
+## Current closure record — Phase 5
+
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 implementation has not yet begun; I will verify each increment directly on `main`. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md). No new runtime tests are claimed by the documentation reconciliation.

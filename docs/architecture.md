@@ -4,9 +4,9 @@ I organized Ticketing around a modular monolith, keeping the core purchase trans
 
 ## System and module overview
 
-Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. The first increment defines shared notification event contracts. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. See [Project governance](adr/ADR-030-single-maintainer-governance.md).
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 implementation has not yet begun; I will verify each increment directly on `main`. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [project governance](adr/ADR-030-single-maintainer-governance.md).
 
-Ticketing is a **modular monolith** implemented by `ticketing-api`: domain packages share one Java process and PostgreSQL transactions while owning separate business responsibilities. The remaining Maven modules isolate a shared event envelope and a **future, currently unimplemented** notification application.
+Ticketing is a **modular monolith** implemented by `ticketing-api`: domain packages share one Java process and PostgreSQL transactions while owning separate business responsibilities. The remaining Maven modules isolate a shared event envelope and an independent Kafka notification application with MongoDB persistence.
 
 ```mermaid
 flowchart TB
@@ -30,7 +30,7 @@ flowchart TB
       common -. shared infrastructure .-> catalog
       common -. shared infrastructure .-> operation
     end
-    postgres[("PostgreSQL 17 · Flyway V1–V16")]
+    postgres[("PostgreSQL 17 · Flyway V1–V17")]
     redis[("Redis 7 · sessions, rate limits, metadata cache, reservation projection")]
     client --> auth
     catalog --> postgres
@@ -42,7 +42,7 @@ flowchart TB
     catalog -. metadata cache-aside .-> redis
     reservation -. temporary projection .-> redis
 
-    subgraph future["Phase 5 · local messaging"]
+    subgraph messaging["Phase 5 · local messaging"]
       outbox[("outbox_events")]
       kafka{{"Kafka"}}
       envelope["common-events"]
@@ -132,7 +132,7 @@ sequenceDiagram
 
 ## Persistence and cache policy
 
-The [ERD](erd.md) derives from Flyway V1–V16 (22 tables). PostgreSQL is authoritative for events, ticket types, inventory, reservations, orders, tickets, payments and durable operation state.
+The [ERD](erd.md) derives from Flyway V1–V17 (22 tables). PostgreSQL is authoritative for events, ticket types, inventory, reservations, orders, tickets, payments and durable operation state.
 
 Redis stores hashed refresh-token identifiers, authentication/rate-limit counters, public event/ticket-type **metadata** and the temporary `ticketing:reservation:{id}` projection. `availableQuantity` is always read from PostgreSQL rather than cached. Cache and projection invalidations are coordinated after commit; venue changes trigger an `AFTER_COMMIT` application event for event-cache invalidation. Catalog and reservation-projection Redis failures allow fallback to PostgreSQL; refresh/session operations fail closed when the necessary Redis state cannot be checked.
 
@@ -142,7 +142,7 @@ Redis stores hashed refresh-token identifiers, authentication/rate-limit counter
 - ADR-022 (SIMULATED refund reference/semantic evidence) is accepted within the bounded contract recorded in ADR-029. ADR-028 defines the limited operation coordination exceptions and H78 scope. Later-cycle production activation is deferred.
 - Coordinated event cancellation is tested, but `EventCancellationService` directly references persistence owned by other modules. [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) records an accepted **narrow** E → T → R → O transaction exception.
 - AUD-05 identified **additional** cross-module queries/coordinators beyond ADR-024. ADR-026/028 record the accepted bounded paths in the [decision register](audit/PENDING-DECISIONS.md); do not assume a blanket exception.
-- AUD-10 synchronous HTTP correlation is implemented; async propagation is future scope. AUD-12 later-cycle production activation is deferred; AUD-03 identifier-only Location limitation is accepted. See the decision register for boundaries and reopening criteria.
+- AUD-10 synchronous HTTP correlation is implemented. Phase 5 preserves correlation in the stored envelope, Kafka header and consumer MDC; background work uses a technical correlation when no request correlation exists. AUD-12 later-cycle production activation is deferred; AUD-03 identifier-only Location limitation is accepted. See the decision register for boundaries and reopening criteria.
 - Integration tests requiring real PostgreSQL/Redis use Testcontainers and must run with Docker. A passing CI suite tests covered scenarios, not every possible interleaving.
 - The relay processes at most 50 rows per poll, one PostgreSQL transaction per Kafka ACK. The listener inserts a journaled document keyed by message UUID, acknowledges the offset and serves the internal paginated query. See [recovery procedures](LOCAL_RUN.md#phase-5-messaging-and-recovery).
 

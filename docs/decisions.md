@@ -6,7 +6,7 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 
 **Mandatory decision verification:** [official-source double-check policy](engineering-decision-verification.md), version-matched primary sources, real code inspection and SHA-specific tests. Sources validate mechanisms; I record architectural acceptance.
 
-**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 was accepted for Phase 5 on 2026-11-29. ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded.
+**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 was accepted for Phase 5 on 2026-11-29. I closed Phase 5 and authorized Phase 6 in [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md). ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded.
 
 ---
 
@@ -236,6 +236,10 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 - **Status:** ACCEPTED — 2026-11-28. I am responsible for design, implementation, verification and recorded decisions; no separate approval role is assumed. Historical F3/F4 risk dispositions and evidence remain intact. ADR-023 records the subsequent Phase 5 design and start decision.
 - [ADR-030](adr/ADR-030-single-maintainer-governance.md).
 
-## Current closure record
+## Historical Phase 4 closure record (2026-11-28)
 
 I accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.
+
+## Current closure record — Phase 5
+
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 implementation has not yet begun; I will verify each increment directly on `main`. I retain ADR-023 and its bounded local delivery guarantees. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [F6-00](phase-6/F6-00-entry.md).

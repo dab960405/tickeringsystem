@@ -1,5 +1,7 @@
 # F5-00 — Phase 5 plan and local validation
 
+**Current status — 2026-11-29:** I closed Phase 5 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). See [F5-03](F5-03-owner-closure-2026-11-29.md). The dated checkpoints below retain their original status and evidence; they do not override the current closure record.
+
 The owner authorized the Phase 5 plan on 2026-11-29. Use the incremental acceptance matrix and retain the local validation evidence for each published SHA.
 
 ## Historical proposal and acceptance criteria (2026-11-14)

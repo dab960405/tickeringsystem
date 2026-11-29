@@ -4,7 +4,7 @@
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-11-29):** Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 implementation was authorized on 2026-11-29. Local messaging uses the transactional outbox, Kafka relay and simulated notification store. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. English is the maintained documentation language (ADR-025); `main` is the only permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
+> **Project status (2026-11-29):** I closed Phases 0–5 and authorized Phase 6. Phases 3 and 4 were closed under ADR-027 and ADR-029 without independent review. Phase 5 closure is recorded in [F5-03](docs/phase-5/F5-03-owner-closure-2026-11-29.md) on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)); all three CI jobs passed, including the packaged purchase-to-notification smoke. Phase 6 implementation has not yet begun. English is the maintained documentation language (ADR-025); `main` is the permanent branch. See [project ownership and governance](docs/adr/ADR-030-single-maintainer-governance.md).
 
 ## Documentation and verification
 
@@ -17,14 +17,14 @@ Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 
 - [Angular client](frontend/README.md) and [frontend verification](frontend/VERIFICATION.md).
 - [Phase 3 dossier](docs/phase-3/F3-01-closure-review.md), [accepted ADR-024](docs/adr/ADR-024-event-cancellation-transactional-exception.md), and [closure record #5](https://github.com/dab960405/tickeringsystem/issues/5).
 - [Phase 4 dossier](docs/phase-4/F4-05-closure-review.md), [accepted ADR-022](docs/adr/ADR-022-simulated-refund-evidence-contract.md), and [closure record #6](https://github.com/dab960405/tickeringsystem/issues/6).
-- [Phase 5 implementation plan](docs/phase-5/F5-00-plan-and-local-validation.md). See the current entry decision and acceptance matrix.
+- [Phase 5 closure](docs/phase-5/F5-03-owner-closure-2026-11-29.md), [implementation plan](docs/phase-5/F5-00-plan-and-local-validation.md) and [Phase 6 entry](docs/phase-6/F6-00-entry.md).
 
 ## Architecture
 
 | Module | Responsibility | Status |
 | --- | --- | --- |
 | `ticketing-api` | Modular Spring Boot REST API: authentication, events, venues, inventory, reservations, orders, simulated payments, recoverable operations and tickets | Active |
-| `common-events` | Shared, typed `EventEnvelope` contract | Scaffold for future phases |
+| `common-events` | Shared, typed `EventEnvelope` contract | Active: five typed v1 notification facts |
 | `notification-service` | Independent Kafka consumer and MongoDB query service | Simulated delivery with manual offsets and a protected internal query |
 | `frontend` | Angular 22 standalone buyer SPA: catalog, registration/login, reservations, checkout, mock payments/refunds, orders and tickets | Local demo |
 | `docs/` | Architecture, ADRs, reviews, migration-driven ERD and phase dossiers | Maintained |
@@ -75,6 +75,8 @@ Maven `clean verify` runs Surefire unit tests, Failsafe integration tests with T
 
 ### Verified phase-closure baseline and historical checkpoints
 
+- `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)): all three CI jobs successful, including the packaged purchase-to-notification smoke. [F5 verification record](docs/PROGRESS.md#phase-5-verification) retains the reported suite counts and local fault evidence from the delivery candidate.
+
 - [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`: **410 API units, 199 integrations, 19 Angular and 14 Python tests**, Maven, Spotless, JaCoCo, Prettier and Chrome deep-link smoke green.
 
 - [CI #322](https://github.com/dab960405/tickeringsystem/actions/runs/44974013851) on `main@236b31f46534f65c1249ff1f4cbd25586dc4938b`: **407 unit tests and 179 integration tests**, Spotless, JaCoCo, build success.
@@ -103,12 +105,12 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 2 | Authentication, JWT, permissions and owned-resource isolation | **CLOSED** (approved 2026-11-13) |
 | 3 | Reservations, orders, payments and tickets | **CLOSED** (ADR-027; 2026-11-22) |
 | 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **CLOSED** (ADR-029; 2026-11-28; later-cycle production activation deferred) |
-| 5 | Kafka outbox, producer, consumer and Mongo notification persistence | [**Technically verified; owner acceptance pending**](docs/phase-5/F5-READINESS.md) |
-| 6 | Full Compose, observability and deployment-quality improvements | Not started |
+| 5 | Kafka outbox, producer, consumer and Mongo notification persistence | [**CLOSED** (2026-11-29)](docs/phase-5/F5-03-owner-closure-2026-11-29.md) |
+| 6 | Full Compose, observability and deployment-quality improvements | [Authorized; implementation not started](docs/phase-6/F6-00-entry.md) |
 | 7 | CI/CD evolution and cloud deployment options | Not started |
 | 8 | Polish, documentation and optional improvements | Not started |
 
-I record the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; ADR-023 records the Phase 5 start decision.
+I record the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; ADR-023 records the Phase 5 start decision and [F5-03](docs/phase-5/F5-03-owner-closure-2026-11-29.md) records my subsequent closure and Phase 6 authorization.
 
 ## Known boundaries and technical debt
 

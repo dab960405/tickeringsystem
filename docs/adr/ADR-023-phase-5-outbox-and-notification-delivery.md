@@ -1,6 +1,6 @@
 # ADR-023 — Transactional outbox and idempotent local notifications
 
-**Accepted for implementation on 2026-11-29.** The owner authorized Phase 5 on the integrated baseline `e30e32a480498a591fa2d83d81f44877ad775f1d`. Each increment goes directly to main with matching CI. Phase acceptance requires separate delivery evidence.
+**Accepted for implementation on 2026-11-29.** The owner authorized Phase 5 on the integrated baseline `e30e32a480498a591fa2d83d81f44877ad775f1d`. Each increment goes directly to main with matching CI. I subsequently accepted the delivery evidence and closed Phase 5 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). See [F5-03](../phase-5/F5-03-owner-closure-2026-11-29.md). The dated checkpoints below retain their original status and evidence; they do not override the current closure record.
 
 ## Decision
 

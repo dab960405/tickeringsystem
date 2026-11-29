@@ -14,7 +14,7 @@ SERVER_ADDRESS=127.0.0.1 bash scripts/local.sh run
 ```
 
 - `init` creates `.env` with random secrets and mode 600; it leaves an existing file untouched.
-- `infra` starts **only PostgreSQL and Redis**, which are sufficient for the currently implemented Phases 0–4 API.
+- `infra` starts **only PostgreSQL and Redis**, which are sufficient for the API when messaging is disabled.
 - `run` packages the application without running tests and starts the API in the foreground.
 - `bash scripts/local.sh test` runs the complete `./mvnw -B clean verify` suite with Testcontainers.
 
@@ -121,7 +121,7 @@ To start only the required services, prefer:
 bash scripts/local.sh infra
 ```
 
-Alternatively, the following starts **all four** Compose infrastructure services, including Kafka and MongoDB scaffolding that is not needed by Phases 0–4:
+Alternatively, the following starts **all four** Compose infrastructure services, including Kafka and MongoDB for Phase 5 messaging:
 
 ```bash
 docker compose --profile infra up -d
@@ -178,7 +178,7 @@ Different commands validate different scopes:
 
 - `test` does not run the Failsafe integration-test lifecycle.
 - `clean verify -DskipITs` excludes integration tests and cannot demonstrate Testcontainers correctness.
-- `clean verify` runs integration tests against disposable Testcontainers PostgreSQL and Redis and enforces Spotless plus JaCoCo line coverage in `service`/`domain` packages.
+- `clean verify` runs integration tests against disposable Testcontainers PostgreSQL and Redis, plus Kafka and MongoDB in the dedicated messaging suites, and enforces Spotless plus JaCoCo line coverage in `service`/`domain` packages.
 
 The GitHub Actions workflow also runs Angular and Python tests. A **green run against the exact source SHA** is required before a claim of whole-repository CI success.
 
