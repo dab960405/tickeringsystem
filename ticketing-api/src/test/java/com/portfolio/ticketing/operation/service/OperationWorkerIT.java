@@ -548,6 +548,13 @@ class OperationWorkerIT extends AbstractIntegrationTest {
     PendingOperation pending = pendingOperation(fixture, new BigDecimal("41.00"));
 
     for (int attempt = 0; attempt < 3; attempt++) {
+      // Make the next retry due without depending on wall-clock sleeps.
+      if (attempt > 0) {
+        jdbcTemplate.update(
+            "UPDATE operation_jobs SET next_attempt_at = clock_timestamp() - interval '1 second'"
+                + " WHERE id = ?",
+            pending.jobId());
+      }
       assertThatThrownBy(() -> paymentOperationService.processJob(pending.jobId(), "retry"))
           .isInstanceOf(BusinessRuleViolationException.class);
     }

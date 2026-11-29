@@ -73,6 +73,10 @@ public class OperationJobService {
           || job.status().equals("REPLACED")) {
         return Optional.empty();
       }
+      // Recheck eligibility under the job lock for every caller, including webhook retries.
+      if (job.status().equals("PENDING") && !isRetryDue(jobId)) {
+        return Optional.empty();
+      }
 
       jdbcTemplate.update(
           """
@@ -335,6 +339,19 @@ public class OperationJobService {
         .stream()
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("Operation execution not found"));
+  }
+
+  private boolean isRetryDue(UUID jobId) {
+    return Boolean.TRUE.equals(
+        jdbcTemplate.queryForObject(
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM operation_jobs
+                WHERE id = ? AND next_attempt_at <= clock_timestamp()
+            )
+            """,
+            Boolean.class,
+            jobId));
   }
 
   private boolean hasActiveClaim(UUID jobId) {
