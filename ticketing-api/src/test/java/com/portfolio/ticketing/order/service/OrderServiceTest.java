@@ -91,6 +91,24 @@ class OrderServiceTest {
   }
 
   @Test
+  void should_returnExistingOrder_when_sameKeyWinsWhileWaitingForReservationLock() {
+    Reservation reservation = org.mockito.Mockito.mock(Reservation.class);
+    when(reservation.getId()).thenReturn(RESERVATION_ID);
+    when(reservationService.lockActiveForOrder(RESERVATION_ID, USER_ID)).thenReturn(reservation);
+    when(orderRepository.existsByReservationId(RESERVATION_ID)).thenReturn(true);
+    when(orderRepository.findByUserIdAndIdempotencyKey(USER_ID, "checkout-123"))
+        .thenReturn(Optional.empty(), Optional.of(existingOrder()));
+
+    OrderCreationResult result =
+        orderService.create(USER_ID, "checkout-123", new OrderRequest(RESERVATION_ID));
+
+    assertThat(result.created()).isFalse();
+    assertThat(result.response().id()).isEqualTo(ORDER_ID);
+    verify(orderRepository, never()).save(any());
+    verifyNoInteractions(paymentService);
+  }
+
+  @Test
   void should_rejectKey_when_itWasUsedWithAnotherReservation() {
     when(orderRepository.findByUserIdAndIdempotencyKey(USER_ID, "checkout-123"))
         .thenReturn(Optional.of(existingOrder()));

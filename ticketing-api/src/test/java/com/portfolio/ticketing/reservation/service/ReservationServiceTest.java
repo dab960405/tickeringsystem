@@ -9,6 +9,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.portfolio.ticketing.common.exception.BusinessRuleViolationException;
@@ -204,9 +205,9 @@ class ReservationServiceTest {
   }
 
   @Test
-  void should_rejectCancellation_when_reservationIsTerminal() {
+  void should_rejectCancellation_when_reservationIsConfirmed() {
     Reservation reservation = activeReservation();
-    reservation.cancel();
+    reservation.confirm();
     when(reservationRepository.findTicketTypeIdByIdAndUserId(RESERVATION_ID, USER_ID))
         .thenReturn(Optional.of(TICKET_TYPE_ID));
     when(reservationRepository.findOwnedForUpdate(RESERVATION_ID, USER_ID))
@@ -215,6 +216,22 @@ class ReservationServiceTest {
     assertThatThrownBy(() -> reservationService.cancel(RESERVATION_ID, USER_ID))
         .isInstanceOf(InvalidStateTransitionException.class);
     verify(reservationRepository, never()).cancelActive(any(), any());
+  }
+
+  @Test
+  void should_acknowledgeAnAlreadyCancelledReservationWithoutReleasingAgain() {
+    Reservation reservation = activeReservation();
+    reservation.cancel();
+    when(reservationRepository.findTicketTypeIdByIdAndUserId(RESERVATION_ID, USER_ID))
+        .thenReturn(Optional.of(TICKET_TYPE_ID));
+    when(reservationRepository.findOwnedForUpdate(RESERVATION_ID, USER_ID))
+        .thenReturn(Optional.of(reservation));
+
+    reservationService.cancel(RESERVATION_ID, USER_ID);
+
+    verify(reservationRepository, never()).cancelActive(any(), any());
+    verify(inventoryService, never()).release(any(), any(Integer.class));
+    verifyNoInteractions(redisProjectionService);
   }
 
   @Test

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -105,7 +106,13 @@ export class Purchase {
 
   async pay(id: string, action: PaymentAction): Promise<Order | null> {
     return this.run(async (session) => {
-      await firstValueFrom(this.api.pay(id, action));
+      let uncertain = false;
+      try {
+        await firstValueFrom(this.api.pay(id, action));
+      } catch (error) {
+        if (!this.isUnconfirmedResponse(error)) throw error;
+        uncertain = true;
+      }
       if (!this.sameSession(session)) return null;
       const order = await firstValueFrom(this.api.order(id));
       if (!this.sameSession(session)) return null;
@@ -119,13 +126,25 @@ export class Purchase {
         await this.router.navigate(['/tickets']);
       } else if (action === 'refund' && order.refundStatus === 'CONFIRMED') {
         this.notice.show('Simulated refund confirmed. Your tickets are no longer valid.');
-      } else if (order.status === 'CANCELLED') {
-        this.notice.show('Simulated payment declined. The order was cancelled.');
+      } else if (action === 'failure' && order.status === 'CANCELLED') {
+        this.notice.show('The order is cancelled.');
+      } else if (uncertain) {
+        this.notice.show(
+          'Payment outcome is uncertain. Review the current order before retrying.',
+          true,
+        );
       } else {
         this.notice.show('Response received. Check your order status before continuing.');
       }
       return order;
     });
+  }
+
+  private isUnconfirmedResponse(error: unknown): boolean {
+    return (
+      (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) ||
+      (error instanceof Error && error.name === 'TimeoutError')
+    );
   }
 
   private update(order: Order) {

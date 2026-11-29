@@ -74,6 +74,16 @@ class ReservationLifecycleConcurrencyIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_acknowledgeConcurrentReleasesAndRestoreStockExactlyOnce() throws Exception {
+    Fixture fixture = fixture(Instant.now().plusSeconds(600));
+
+    List<Throwable> failures = runConcurrently(() -> cancel(fixture), () -> cancel(fixture));
+
+    assertThat(failures).allMatch(failure -> failure == null);
+    assertState(fixture.reservationId(), "CANCELLED", "RELEASED", 1);
+  }
+
+  @Test
   void should_preserveOneConsistentOutcome_when_confirmationAndCancellationRace() throws Exception {
     Fixture fixture = fixture(Instant.now().plusSeconds(600));
 

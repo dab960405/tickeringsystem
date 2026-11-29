@@ -61,12 +61,14 @@ public class ReservationController {
 
   @DeleteMapping("/{id}")
   @SecurityRequirement(name = "bearerAuth")
-  @Operation(summary = "Cancel an active reservation and return its stock")
-  @ApiResponse(responseCode = "204", description = "Reservation cancelled")
+  @Operation(summary = "Cancel a reservation and return its reserved stock once")
+  @ApiResponse(responseCode = "204", description = "Reservation cancelled or already cancelled")
   @ApiResponse(responseCode = "401", description = "Authentication required")
   @ApiResponse(responseCode = "403", description = "USER role required")
   @ApiResponse(responseCode = "404", description = "Reservation not found")
-  @ApiResponse(responseCode = "409", description = "Reservation is no longer active")
+  @ApiResponse(
+      responseCode = "409",
+      description = "Reservation is expired, confirmed or otherwise cannot be cancelled")
   public ResponseEntity<Void> cancel(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
     reservationService.cancel(id, UUID.fromString(jwt.getSubject()));
     return ResponseEntity.noContent().build();

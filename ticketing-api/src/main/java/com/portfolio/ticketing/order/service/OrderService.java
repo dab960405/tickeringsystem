@@ -39,21 +39,19 @@ public class OrderService {
   @Transactional
   public OrderCreationResult create(UUID userId, String idempotencyKey, OrderRequest request) {
     validateIdempotencyKey(idempotencyKey);
-    Optional<Order> existing =
-        orderRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
+    Optional<OrderCreationResult> existing =
+        replay(userId, idempotencyKey, request.reservationId());
     if (existing.isPresent()) {
-      Order order = existing.get();
-      if (!order.getReservationId().equals(request.reservationId())) {
-        throw new DuplicateResourceException(
-            "Idempotency key was already used with a different reservation");
-      }
-      return new OrderCreationResult(OrderResponse.from(order), false);
+      return existing.get();
     }
 
     Reservation reservation =
         reservationService.lockActiveForOrder(request.reservationId(), userId);
     if (orderRepository.existsByReservationId(reservation.getId())) {
-      throw new DuplicateResourceException("An order already exists for this reservation");
+      // A concurrent request may have committed while this request waited for the lock.
+      return replay(userId, idempotencyKey, reservation.getId())
+          .orElseThrow(
+              () -> new DuplicateResourceException("An order already exists for this reservation"));
     }
 
     Order order = new Order(userId, reservation.getId(), idempotencyKey);
@@ -64,6 +62,18 @@ public class OrderService {
     Order saved = orderRepository.save(order);
     paymentService.createPending(saved.getId(), saved.getTotalAmount());
     return new OrderCreationResult(OrderResponse.from(saved), true);
+  }
+
+  private Optional<OrderCreationResult> replay(UUID userId, String key, UUID reservationId) {
+    return orderRepository
+        .findByUserIdAndIdempotencyKey(userId, key)
+        .map(order -> {
+          if (!order.getReservationId().equals(reservationId)) {
+            throw new DuplicateResourceException(
+                "Idempotency key was already used with a different reservation");
+          }
+          return new OrderCreationResult(OrderResponse.from(order), false);
+        });
   }
 
   @PreAuthorize("hasRole('USER')")

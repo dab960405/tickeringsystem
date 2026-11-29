@@ -9,7 +9,7 @@ export class Auth {
   private readonly current = signal<Session | null>(null);
   private readonly epoch = signal(0);
   readonly sessionVersion = this.epoch.asReadonly();
-  private refreshing?: Observable<Tokens>;
+  private refreshing?: { sessionVersion: number; request: Observable<Tokens> };
   readonly email = computed(() => this.current()?.email ?? null);
   readonly signedIn = computed(() => this.current() !== null);
 
@@ -31,10 +31,12 @@ export class Auth {
   }
 
   refresh(): Observable<Tokens> {
-    if (this.refreshing) return this.refreshing;
     const original = this.current();
     if (!original) return throwError(() => new Error('Sign in to continue.'));
-    this.refreshing = this.http
+    const sessionVersion = this.sessionVersion();
+    if (this.refreshing?.sessionVersion === sessionVersion) return this.refreshing.request;
+
+    const request = this.http
       .post<Tokens>('/api/v1/auth/refresh', {
         refreshToken: original.refreshToken,
       })
@@ -53,11 +55,12 @@ export class Auth {
           return throwError(() => error);
         }),
         finalize(() => {
-          this.refreshing = undefined;
+          if (this.refreshing?.request === request) this.refreshing = undefined;
         }),
         shareReplay({ bufferSize: 1, refCount: false }),
       );
-    return this.refreshing;
+    this.refreshing = { sessionVersion, request };
+    return request;
   }
 
   logout(): Observable<unknown> {

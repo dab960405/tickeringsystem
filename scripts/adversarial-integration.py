@@ -71,18 +71,31 @@ def main():
             except subprocess.TimeoutExpired:
                 exit_code = 124
                 log.write("\nAdversarial runner: exceeded the 600-second limit.\n")
+            except OSError as error:
+                exit_code = 125
+                log.write(f"\nAdversarial runner: could not start Maven ({type(error).__name__}).\n")
         results = []
+        reported = set()
+        unreadable = []
         for file in sorted(work.glob("*/target/failsafe-reports/TEST-*.xml")):
-            suite = ET.parse(file).getroot()
+            shutil.copy2(file, output / file.name)
+            try:
+                suite = ET.parse(file).getroot()
+            except ET.ParseError:
+                unreadable.append(file.name)
+                continue
             for case in suite.findall("testcase"):
+                class_name = case.get("classname", "").rsplit(".", 1)[-1]
+                reported.update((class_name, class_name + "#" + case.get("name", "")))
                 failure, error = case.find("failure"), case.find("error")
                 status = "FAIL" if failure is not None else "INCONCLUSIVE" if error is not None or case.find("skipped") is not None else "PASS"
                 detail = (failure if failure is not None else error)
                 results.append({"class": case.get("classname"), "test": case.get("name"),
                                 "status": status, "seconds": case.get("time"),
                                 "detail": detail.get("message", "") if detail is not None else ""})
-            shutil.copy2(file, output / file.name)
-        report = {"command": command, "exitCode": exit_code, "results": results,
+        missing = [selector for selector in selected if selector not in reported]
+        report = {"command": command, "exitCode": exit_code, "results": results, "missingSelections": missing,
+                  "unreadableReports": unreadable,
                   "isolation": "Temporary source copy; disposable PostgreSQL and Redis; no dev DB writes"}
         if not results:
             report["error"] = "No test results; inspect integration.log. Do not interpret this as a pass."
@@ -90,6 +103,12 @@ def main():
         lines = ["# Isolated adversarial integration tests", "", f"Maven exit code: `{exit_code}`.", "",
                  "| Test | Result |", "| --- | --- |"]
         lines += [f"| `{item['test']}` | {item['status']} |" for item in results]
+        if unreadable:
+            lines += ["", "Inconclusive: these JUnit reports could not be parsed.", ""]
+            lines += [f"- `{name}`" for name in unreadable]
+        if missing:
+            lines += ["", "Inconclusive: no JUnit result for the following selections.", ""]
+            lines += [f"- `{selector}`" for selector in missing]
         for item in results:
             if item["detail"]:
                 lines += ["", "## " + item["test"], "", "```text", item["detail"], "```"]
@@ -97,7 +116,7 @@ def main():
         print(json.dumps({"exitCode": exit_code, "counts": {
             status: sum(item["status"] == status for item in results)
             for status in ("PASS", "FAIL", "INCONCLUSIVE")}}, indent=2), flush=True)
-        if not results or any(item["status"] == "INCONCLUSIVE" for item in results) or exit_code not in (0, 1):
+        if unreadable or missing or any(item["status"] == "INCONCLUSIVE" for item in results) or exit_code not in (0, 1):
             return 2
         return 1 if any(item["status"] == "FAIL" for item in results) else 2 if exit_code else 0
     finally:

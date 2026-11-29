@@ -69,6 +69,10 @@ public class ReservationService {
     inventoryService.lockRequired(ticketTypeId);
     Reservation reservation = findOwnedForUpdate(id, userId);
     requireSameTicketType(reservation, ticketTypeId);
+    if (reservation.getStatus() == ReservationStatus.CANCELLED
+        && reservation.getInventoryDisposition() == ReservationInventoryDisposition.RELEASED) {
+      return;
+    }
     if (reservation.getStatus() != ReservationStatus.ACTIVE
         || reservation.getInventoryDisposition() != ReservationInventoryDisposition.HELD) {
       throw new InvalidStateTransitionException(
