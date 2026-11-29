@@ -1,5 +1,7 @@
 # F4-03 — Cross-cutting PostgreSQL lock audit
 
+I inspected explicit and implicit lock acquisition across the operation and purchase flows. I retain this audit to explain why the global ordering and revalidation rules matter.
+
 - **Date:** 2026-11-14.
 - **Scope:** H75, H76 and H83, under ADR-016.
 - **Historically verified SHA:** `24be7cbe670e7076d8e6999a9d708ef4cad09fe1`, CI #292.

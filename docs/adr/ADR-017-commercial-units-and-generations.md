@@ -1,5 +1,7 @@
 # ADR-017 — Stable commercial units and ticket issuance generations
 
+I introduced stable commercial-unit identities and issuance generations to prevent duplicate tickets while preserving issuance history.
+
 - **Status:** ACCEPTED
 - **Date:** 2026-11-13
 - **Phase:** 4

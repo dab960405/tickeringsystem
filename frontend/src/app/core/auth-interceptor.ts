@@ -8,6 +8,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const local = request.url.startsWith('/api/v1/') || request.url === '/demo/payment';
   const authenticated = local && !request.url.startsWith('/api/v1/auth/');
   const token = authenticated ? auth.accessToken() : null;
+  const sessionVersion = auth.sessionVersion();
   const authorized = token
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : request;
@@ -18,7 +19,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         !(error instanceof HttpErrorResponse) ||
         error.status !== 401 ||
         !token ||
-        !auth.signedIn()
+        !auth.signedIn() ||
+        auth.sessionVersion() !== sessionVersion
       ) {
         return throwError(() => error);
       }
@@ -29,13 +31,16 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         ).pipe(timeout(25000));
       }
       return auth.refresh().pipe(
-        switchMap((tokens) =>
-          next(
+        switchMap((tokens) => {
+          if (auth.sessionVersion() !== sessionVersion) {
+            return throwError(() => error);
+          }
+          return next(
             request.clone({
               setHeaders: { Authorization: `Bearer ${tokens.accessToken}` },
             }),
-          ).pipe(timeout(25000)),
-        ),
+          ).pipe(timeout(25000));
+        }),
       );
     }),
   );

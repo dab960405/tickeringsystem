@@ -87,6 +87,30 @@ describe('Authentication HTTP boundary', () => {
     expect(auth.sessionVersion()).toBe(before);
   });
 
+  it('does not retry a previous session mutation after another user signs in', () => {
+    let failed = false;
+    http.post('/api/v1/reservations', { ticketTypeId: 'one', quantity: 1 }).subscribe({
+      error: () => {
+        failed = true;
+      },
+    });
+    const pending = backend.expectOne('/api/v1/reservations');
+    expect(pending.request.headers.get('Authorization')).toBe('Bearer old');
+
+    auth.logout().subscribe();
+    backend.expectOne('/api/v1/auth/logout').flush(null);
+    auth.login('other@example.com', 'example-password').subscribe();
+    backend
+      .expectOne('/api/v1/auth/login')
+      .flush({ accessToken: 'other', refreshToken: 'other-refresh', expiresIn: 60 });
+
+    pending.flush({}, { status: 401, statusText: 'Unauthorized' });
+    backend.expectNone('/api/v1/reservations');
+    backend.expectNone('/api/v1/auth/refresh');
+    expect(failed).toBe(true);
+    expect(auth.accessToken()).toBe('other');
+  });
+
   it('does not automatically retry a failed payment mutation', () => {
     http
       .post('/demo/payment', { orderId: 'one', action: 'capture' })

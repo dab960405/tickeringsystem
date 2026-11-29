@@ -1,5 +1,7 @@
 # F4-01 — Operational decisions and compatibility
 
+I set these operational limits to make recovery behavior predictable in the local demo, with bounded transactions, leases and retry settings.
+
 - **Date:** 2026-11-13.
 - **Historical baseline SHA:** `c6917e152c5440fbd346b1f21e1b98d065bca519`.
 - **F4-00 publication SHA:** `0a16001eebf934bfd466878aacf058d8cf6bc89b`.
@@ -77,7 +79,7 @@ At SQL level Flyway uses the migration/owner role. Runtime should only require S
 
 ## 5. Remaining decisions at the **time of F4-01**
 
-No further technical decision was considered blocking the next historical implementation increments F4-02–F4-05. **That statement does not approve later ADR-022/024 or settle newer findings on current main.** Formal Phase 4 closure still required owner authorization. AWS, deployment, Kafka, notifications and external providers were blocked/out of scope.
+No further technical decision was considered blocking the next historical implementation increments F4-02–F4-05. **That statement does not approve later ADR-022/024 or settle newer findings on current main.** At this historical checkpoint, formal Phase 4 closure still required a recorded decision; it was completed under ADR-029. AWS, deployment, Kafka, notifications and external providers were blocked/out of scope.
 
 ## 6. Original F4-01 verdict
 

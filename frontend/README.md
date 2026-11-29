@@ -1,5 +1,7 @@
 # Ticketing Angular frontend
 
+I built this Angular client to demonstrate the buyer's journey through the existing API. I use a localhost Python gateway for the simulated payment flow rather than exposing signing secrets to the browser.
+
 A buyer-facing application built with Angular 22.2.6, Angular CLI 22.2.7 and strict TypeScript. It preserves the existing Java API contracts for the event catalog, authentication, reservations, orders, simulated payments, refunds and tickets. The Python server is a **local-only development tool** that serves the compiled Angular bundle and signs simulated payment webhooks.
 
 ## Requirements and startup
@@ -37,7 +39,7 @@ src/app/
 
 - Standalone Angular components are organized by feature. Pages are lazy-loaded with Angular Router, without NgModules or a separate state-management library.
 - `signal` and `computed` handle small shared/local state. Components use `OnPush`, and `@for` uses stable keys. Checkout state persists across internal navigation.
-- Typed `HttpClient` DTOs centralize the existing API contract. A functional interceptor sends access tokens only to the local API/simulator routes, shares concurrent token refresh and retries an HTTP 401 once. Network failures do **not** automatically retry mutating operations.
+- Typed `HttpClient` DTOs centralize the existing API contract. A functional interceptor sends access tokens only to the local API/simulator routes, shares concurrent token refresh and retries an HTTP 401 once only within the original session generation. Network failures do **not** automatically retry mutating operations.
 - Typed reactive forms provide explicit validation, loading, empty/error states and duplicate-submission protection. The Java API remains authoritative for quantities and financial amounts.
 - Searches use `switchMap` and `takeUntilDestroyed`. Leaving the checkout view cancels its countdown. Asynchronous UI actions check `DestroyRef` before emitting after navigation. Checkout selections are protected while a reservation mutation is in progress to prevent mixing different events.
 - Access tokens remain in memory. Reloading requires sign-in; orders and tickets persist in the backend. Route guards assist navigation, but the API enforces authorization.

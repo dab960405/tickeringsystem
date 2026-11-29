@@ -91,8 +91,8 @@ public class OrderController {
 
   @PostMapping("/{id}/cancel")
   @SecurityRequirement(name = "bearerAuth")
-  @Operation(summary = "Cancel a pending order or refund a paid order before the event")
-  @ApiResponse(responseCode = "200", description = "Order cancelled or refunded")
+  @Operation(summary = "Cancel a pending order or request a refund before the event")
+  @ApiResponse(responseCode = "200", description = "Order cancelled or refund requested")
   @ApiResponse(responseCode = "401", description = "Authentication required")
   @ApiResponse(responseCode = "403", description = "USER role required")
   @ApiResponse(responseCode = "404", description = "Order not found")

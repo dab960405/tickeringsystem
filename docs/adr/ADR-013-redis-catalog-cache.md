@@ -1,5 +1,7 @@
 # ADR-013 — Redis cache for catalog metadata
 
+I implemented catalog metadata caching in Redis to study cache-aside, TTL and invalidation while keeping PostgreSQL authoritative.
+
 - **Date:** 2026-11-07
 - **Status:** ACCEPTED
 - **Phase:** 4

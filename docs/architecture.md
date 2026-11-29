@@ -1,6 +1,10 @@
 # Architecture
 
+I organized Ticketing around a modular monolith, keeping the core purchase transaction in PostgreSQL and using Redis for auxiliary behavior. The diagrams describe the current implementation and distinguish planned components.
+
 ## System and module overview
+
+Phases 0–2 are closed. I closed Phases 3 and 4 under the recorded governance exceptions ADR-027 and ADR-029; no independent review was performed. Phase 5 remains proposed, not implemented and not authorized. The latest verified phase-closure baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`, [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027): 410 API unit tests, 199 integrations, 19 Angular tests and 14 Python tests; all three jobs successful. See [Project governance](adr/ADR-030-single-maintainer-governance.md).
 
 Ticketing is a **modular monolith** implemented by `ticketing-api`: domain packages share one Java process and PostgreSQL transactions while owning separate business responsibilities. The remaining Maven modules isolate a shared event envelope and a **future, currently unimplemented** notification application.
 
@@ -121,7 +125,7 @@ sequenceDiagram
 2. **Reservation TTL:** the hold stores `expires_at`; the expiration worker discovers bounded batches using database time and then acquires and revalidates under E → T → R locks. `FOR UPDATE SKIP LOCKED` avoids waiting on already-claimed reservation rows; the conditional state transition releases stock at most once.
 3. **Orders:** the order captures an immutable unit-price snapshot in `order_items`. PostgreSQL enforces uniqueness of `(user_id, idempotency_key)` and the V11 non-partial index `ux_orders_reservation_id`. Cancelled orders still occupy the original reservation identity. Conflicts map to HTTP 409 under the documented API contract.
 4. **Payment identity:** webhook requests are authenticated by HMAC-SHA256 over the exact received payload. Separate persistent identities for `provider_events`, `provider_operations` and `semantic_applications` distinguish an event, a provider operation and a commercial effect. Evidence is append-only.
-5. **Durable recovery:** RX persists evidence, CLAIM uses a lease and fencing token, APPLY records the committed disposition together with the commercial effects, and PROJECT updates the technical projection. **A recovered job whose APPLY already committed must reuse its prior result and must not invoke the commercial callback again.** A *new, independently signed provider event* may be evaluated under the SIMULATED evidence contract; the latter remains proposed in ADR-022.
+5. **Durable recovery:** RX persists evidence, CLAIM uses a lease and fencing token, APPLY records the committed disposition together with the commercial effects, and PROJECT updates the technical projection. **An already-evaluated provider event is detected through its durable APPLIED/NO_OP disposition across job generations and cycles; a technical replay records NO_OP without invoking the commercial callback again.** CLAIM skips contended J rows and tokens increase per participation; APPLY serializes the event under E → PE → J → XA. A distinct valid signed event may be evaluated under accepted ADR-022.
 6. **Late capture and refunds:** if a valid capture cannot fulfill a purchase, preserve financial evidence `SUCCEEDED` with `UNFULFILLABLE` and `REQUIRED` refund obligation, but issue no tickets. Only valid signed refund evidence can confirm `REFUNDED`. The provider is simulated: there is no actual monetary movement.
 7. **Global locks:** all participating workflows must respect accepted [ADR-016](adr/ADR-016-global-lock-order.md), including implicit foreign-key locks and Hibernate flush behavior. Revalidate state after locking; do not infer safety from pre-lock entity snapshots.
 8. **Outbox and notifications:** `outbox_events` is a schema placeholder only. No production business flow writes/publishes outbox messages; Kafka, the notification consumer and Mongo persistence belong to **blocked Phase 5**.
@@ -135,10 +139,10 @@ Redis stores hashed refresh-token identifiers, authentication/rate-limit counter
 ## Known architectural decisions and open questions
 
 - All monetary operations and refunds are simulated; there is no real external gateway.
-- ADR-022 (SIMULATED refund reference/semantic evidence) is **PROPOSED** and needs an explicit Tech Lead decision.
-- Coordinated event cancellation is tested, but `EventCancellationService` directly references persistence owned by other modules. [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) proposes a **narrow** E → T → R → O transaction exception; it is **not approved** by publication.
-- AUD-05 identified **additional** cross-module queries/coordinators beyond the proposed ADR-024 exception. Their disposition is separately tracked in [pending decisions](audit/PENDING-DECISIONS.md); do not assume a blanket exception.
-- HTTP correlation ownership (AUD-10), optional additional operation cycles (AUD-12) and selected HTTP 201 Location contracts (AUD-03) remain subject to explicit design review.
+- ADR-022 (SIMULATED refund reference/semantic evidence) is accepted within the bounded contract recorded in ADR-029. ADR-028 defines the limited operation coordination exceptions and H78 scope. Later-cycle production activation is deferred.
+- Coordinated event cancellation is tested, but `EventCancellationService` directly references persistence owned by other modules. [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) records an accepted **narrow** E → T → R → O transaction exception.
+- AUD-05 identified **additional** cross-module queries/coordinators beyond ADR-024. ADR-026/028 record the accepted bounded paths in the [decision register](audit/PENDING-DECISIONS.md); do not assume a blanket exception.
+- AUD-10 synchronous HTTP correlation is implemented; async propagation is future scope. AUD-12 later-cycle production activation is deferred; AUD-03 identifier-only Location limitation is accepted. See the decision register for boundaries and reopening criteria.
 - Integration tests requiring real PostgreSQL/Redis use Testcontainers and must run with Docker. A passing CI suite tests covered scenarios, not every possible interleaving.
 - Phase 5 Kafka, outbox publishing, MongoDB notification persistence and consumers are not implemented or authorized. The existing scaffold is not evidence of delivery.
 

@@ -1,10 +1,12 @@
 # Technical decision verification policy — Ticketing
 
+I follow a source-based verification process for material engineering decisions. I compare the intended mechanism with the implementation and its tests before recording acceptance.
+
 - **Status:** Required engineering review procedure for new decisions and retrospective assessments.
 - **Introduced:** 2026-11-14.
 - **Scope:** Backend, PostgreSQL, concurrency, security, caching, messaging, Docker, Terraform, AWS and local development infrastructure.
 - **Purpose:** Demonstrate practical software-engineering competence in a portfolio project without reinventing standard technology mechanisms or introducing enterprise-scale infrastructure outside the specification.
-- **Governance:** A developer recommendation does not imply Tech Lead acceptance. Proposed ADRs require an explicit technical verdict; task-implementation authorization is not architectural approval.
+- **Governance:** Ticketing is my individual portfolio project. I own design, implementation, verification and decisions. Record acceptance explicitly; CI is evidence, not automatic approval. No independent review is claimed. See [ADR-030](adr/ADR-030-single-maintainer-governance.md).
 
 ## Two-source verification protocol
 
@@ -14,9 +16,11 @@
 4. **Inspect real source and configuration.** Check exact files/functions against the referenced SHA, not comments or diagrams alone. Record conditions such as Spring proxy invocation, implicit foreign-key locks and dependency versions.
 5. **Compare alternatives.** Consider retaining the existing mechanism, reusing supported framework/database features or writing something new. Compare complexity, security, operations, reversibility, lock ordering, API/database compatibility and zero-cost requirements.
 6. **Execute proof.** Before claiming success, require pertinent regression tests and `./mvnw -B clean verify` with a successful CI tied to the exact tested SHA; use real PostgreSQL/Redis via Testcontainers for concurrency and transactions. Clearly distinguish local tests from CI, and never claim tests that were not executed.
-7. **Record and request a verdict.** Document sources, observed evidence, unresolved risks and the **proposed** ADR disposition. Do not change an ADR to accepted before the independent Tech Lead verdict or close a phase without the project owner's formal authorization.
+7. **Record the decision.** Document alternatives, sources, observed evidence, unresolved risks and the ADR disposition. I explicitly accept or reject the decision and record phase closure after exact-SHA CI. A new phase requires its own authorization; do not infer it from prior closure.
 
 **Stop condition:** If a relevant official source is absent, source and code disagree, or the affected requirement lacks a test, pause the architectural/behavioral change and request the missing technical decision. Do not create workers, migrations, libraries or infrastructure merely to address an unreproduced hypothesis.
+
+The dated cross-checks below preserve historical decisions and evidence, not current approval requirements. Phase 3 and 4 are closed under ADR-027/029; see issue #5 and #6.
 
 ## Historical Phase 3 cross-check — ADR-024
 
@@ -27,10 +31,10 @@
 | One physical PostgreSQL transaction | [Spring 6.2 PROPAGATION_REQUIRED](https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/tx-propagation.html); [declarative transactions and rollback](https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/rolling-back.html) | `EventCancellationService` has `@Service`/`@Transactional` on externally invoked public `cancel(UUID)`; `EventGuardConcurrencyIT` forces PostgreSQL error and checks rollback | Conforms in tested scenarios; self-invocation and checked exceptions need explicit treatment |
 | Lock order and deadlock avoidance | [PostgreSQL 17 explicit locking](https://www.postgresql.org/docs/17/explicit-locking.html), plus Spring transaction rules | `EventLockService.lockExclusive`, `TicketTypeInventoryService.lockAll`, `FOR UPDATE OF r`, `FOR UPDATE OF o`; ADR-016 covers implicit FK locks | E → T → R → O sequence documented; reaudit if FKs/flows change |
 | Redis projection after commit | [Spring 6.2 TransactionSynchronization.afterCommit](https://docs.spring.io/spring-framework/docs/6.2.6/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html) | `ReservationRedisProjectionService.deleteAfterCommit` uses transaction synchronization; failed DB TX must not delete cache | Conforms within an active transaction; the helper executes immediately if no synchronization is active |
-| Module boundaries | [Spring Modulith module verification](https://docs.spring.io/spring-modulith/reference/verification.html) | `EventCancellationService` references repositories and SQL across packages | A real architectural exception, not an automatically recommended Spring practice; needs Tech Lead acceptance |
+| Module boundaries | [Spring Modulith module verification](https://docs.spring.io/spring-modulith/reference/verification.html) | `EventCancellationService` references repositories and SQL across packages | A real architectural exception, not an automatically recommended Spring practice; required recorded acceptance at that historical checkpoint |
 | Automated evidence | [Historical CI #318](https://github.com/dab960405/tickeringsystem/actions/runs/43665308382); [F3-01](phase-3/F3-01-closure-review.md) | 390 API unit tests, 171 integration tests, EventGuardConcurrencyIT 10/10 and Spotless/JaCoCo | Proves exercised scenarios, not every possible concurrency interleaving |
 
-**Developer recommendation at that time:** permit only a narrowly documented exception for `EventCancellationService.cancel` while preserving its transaction, locks and tests; **ADR-024 remains PROPOSED**. Prefer module-owned application interfaces if the Tech Lead rejects it, without replacing the workflow with an unnecessary distributed saga.
+**Historical recommendation:** permit only a narrowly documented exception for `EventCancellationService.cancel` while preserving its transaction, locks and tests; **ADR-024 was PROPOSED at that checkpoint**. Prefer module-owned application interfaces if future evidence invalidates the bounded exception, without replacing the workflow with an unnecessary distributed saga.
 
 **Subsequent finding:** AUD-05 covers additional cross-module coordinators beyond `EventCancellationService`; see [pending decisions](audit/PENDING-DECISIONS.md). Do not treat a narrow ADR-024 exception as global approval.
 
@@ -44,7 +48,7 @@
 | Stable provider refund reference | Database UNIQUE does not specify refund business rules | `PaymentEvidenceDigest.semantic` includes `providerReference` but excludes status; `ProviderEventInboxService` rejects incompatible evidence for reused `providerOperationId` | Project-specific minimum SIMULATED contract, not a PostgreSQL mandate |
 | Early refund and reevaluation | Spring declarative transactions and persisted PostgreSQL identity | `OrderPaymentService.confirmRefund` returns `NO_OP` before a successful capture; a **new signed providerEventId** with same operation identity/digest may legitimately yield `APPLIED` after capture | Historical `OrderPaymentFlowIT` regression verified in CI #309/#318; no automatic financial reconciliation |
 
-**Developer recommendation:** retain the simple simulated provider's immutable digest and explicit newly signed event rule, without silent `null → non-null` enrichment or automatic reconciliation. **ADR-022 remains PROPOSED**.
+**My recommendation:** retain the simple simulated provider's immutable digest and explicit newly signed event rule, without silent `null → non-null` enrichment or automatic reconciliation. **ADR-022 was PROPOSED at that checkpoint**.
 
 **Critical later correction:** the distinction between a *new provider event* and *recovery of the very same already-applied job* was violated by REV-DEV-01 and corrected with a durable APPLY/PROJECT regression (CI #324); see [main remediation](audit/MAIN-REMEDIATION-2026-11-21.md). That later test must be included in any new ADR-022 verdict.
 
@@ -54,9 +58,10 @@
 - The older audit inspected selected services, validators, status mapping, ERD, ADRs and tests at the recorded SHA. It was not an exhaustive formal interleaving proof or a new Docker Compose test.
 - Historical claims about tests planned for Phase 5 are superseded by later local smoke evidence; always label source SHA and execution date.
 - No real payment gateway, automatic refund reconciler, real email service, Kafka event publisher, Kafka consumer or Mongo notification workflow has been authorized or implemented.
-- [Phase 3 issue #5](https://github.com/dab960405/tickeringsystem/issues/5) and [Phase 4 issue #6](https://github.com/dab960405/tickeringsystem/issues/6) require explicit independent decisions before formal closure.
+- [Phase 3 issue #5](https://github.com/dab960405/tickeringsystem/issues/5) and [Phase 4 issue #6](https://github.com/dab960405/tickeringsystem/issues/6) require explicit recorded decisions before formal closure (subsequently completed under ADR-027/029).
 - **Only `main` is currently maintained; historical `dev` references are not instructions to restore a branch. Phase 5 implementation is BLOCKED.**
 
-## Superseding owner-delegated Phase 4 disposition — 2026-11-28
 
-The owner explicitly authorized option B ("te autorizo") after being offered the specific one-time owner-delegated closure procedure. [ADR-029](adr/ADR-029-phase4-delegated-owner-closure.md) and [F4-07](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) record this new decision, not an extension of ADR-027. ADR-022 and ADR-028 are accepted under delegated owner authority only, including narrowly bounded AUD-05 and an explicit initial-cycle production activation scope for H78/AUD-12. The missing detailed original 03-E H78 requirement is not claimed recovered or fulfilled; later-cycle production activation is deferred, with reopening if recovered evidence conflicts. No independent Tech Lead verdict was obtained. Historical pending-review statements above are superseded for Phase 4 only. Formal closure is conditional on successful same-SHA CI for this documentation, authorized integration of PR #7 and successful CI for the resulting main SHA, recorded in issue #6. Until then F4 remains OPEN (owner-approved closure candidate); Phase 5 is not authorized by this decision.
+## Current closure record
+
+I accepted the bounded Phase 4 decisions under ADR-029. [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) verified the integrated `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`; [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023) records formal closure. No independent review was performed. H78 production later-cycle activation remains deferred; the original detailed criterion is unavailable. Phase 5 remains unauthorized under ADR-023 and ADR-030.

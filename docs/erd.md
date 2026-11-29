@@ -1,5 +1,7 @@
 # Data model (ERD)
 
+I use the Flyway migrations as the source of truth for the relational model. I split the ERD into three views to make the domain and operation tables easier to study.
+
 Source of truth: Flyway migrations `V1__create_users.sql` through `V16__commercial_units_and_generations.sql` under `ticketing-api/src/main/resources/db/migration/`. These three diagram views represent all 22 tables from V1–V16. Repeated audit fields are omitted for readability; Flyway DDL remains authoritative. No schema or migration is changed by this document.
 
 ```mermaid
@@ -134,7 +136,7 @@ erDiagram
 ## Integrity and domain constraints
 
 - **Identity:** `users.email` is unique and must be stored in lowercase. Allowed roles are `USER`, `ORGANIZER`, and `ADMIN`.
-- **Catalog:** each event belongs to an organizer and venue; each ticket type belongs to an event. The database uniqueness constraint on `(event_id, name)` is **case-sensitive**; the service's case-insensitive duplicate check has a separately documented concurrent race risk (BACK-01), pending reproduction and a technical decision. `available_quantity` must remain between zero and `total_quantity`.
+- **Catalog:** each event belongs to an organizer and venue; each ticket type belongs to an event. The database uniqueness constraint on `(event_id, name)` is **case-sensitive**; the service serializes create/update using the existing exclusive event lock before its case-insensitive duplicate check (BACK-01, reproduced in CI #342 and corrected in [CI #344](https://github.com/dab960405/tickeringsystem/actions/runs/44986504339)). Direct SQL writes bypassing the service do not acquire this application-level protection; the original database constraint remains unchanged. `available_quantity` must remain between zero and `total_quantity`.
 - **Reservations:** each reservation belongs to one buyer and ticket type, with `quantity > 0`. Persisted states are `ACTIVE`, `CONFIRMED`, `EXPIRED`, and `CANCELLED`. The partial index `ix_reservations_active_expires_at` supports discovery of overdue active holds.
 - **Orders:** each order belongs to a buyer and references one reservation. `UNIQUE(user_id, idempotency_key)` limits idempotency by buyer. V11 creates a non-partial unique index `ux_orders_reservation_id` on `orders(reservation_id)`: a reservation can have at most one order, **including cancelled orders**. A cancelled order's reservation cannot be reused for a new purchase.
 - **Order creation:** `OrderService.create` checks for an existing order on the reservation before inserting; PostgreSQL enforces the same rule under concurrent requests through the unique index. Corresponding integrity conflicts map to HTTP `409 Conflict`.

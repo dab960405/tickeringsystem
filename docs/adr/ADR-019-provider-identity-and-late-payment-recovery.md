@@ -1,5 +1,7 @@
 # ADR-019 — Provider identity, semantic idempotency and late-payment recovery
 
+I separated provider-event identity from operation identity and semantic application to handle duplicate callbacks and late payments without inventing financial evidence.
+
 - **Status:** ACCEPTED
 - **Date:** 2026-11-13
 - **Phase:** 4
@@ -36,11 +38,11 @@ A single refund operation with the same provider reference, amount and currency 
 
 The governing acquisition subsequence is E → J → XA → O → P → EN → IS → K from ADR-016. No schema/unique identity relaxation is implied.
 
-**Additional verified distinction:** recovering the **same technical job** after an APPLY commit is not a new event, even if a worker obtains a new claim. It must reuse the prior durable business outcome instead of applying the old signed event against a later state. REV-DEV-01 exposed a violation of this requirement; [CI #324](https://github.com/dab960405/tickeringsystem/actions/runs/44981366848) contains the correction and targeted regression.
+**Additional verified distinction:** recovering the **same provider event**, including a replaced job or another participation, after an APPLY commit is not a new event, even if a worker obtains a new claim. It must reuse the prior durable business outcome instead of applying the old signed event against a later state. REV-DEV-01 exposed a violation of this requirement; [CI #324](https://github.com/dab960405/tickeringsystem/actions/runs/44981366848) contains the initial same-job correction. CI #359/#361 extended the durable check across generations and cycles; CI #376 verifies the integrated implementation. See ADR-028/029.
 
 ### Residual contract proposal: ADR-022
 
-The stable digest includes `providerReference`. If a refund operation initially reports PENDING without a reference, then later REFUNDED with a newly present reference, the digest changes and correctly conflicts. The simulated-provider policy for stable references and early REFUNDED before capture is proposed in [ADR-022](ADR-022-simulated-refund-evidence-contract.md), **not formally approved**. This H84-01 limitation must be decided before the Phase 4 formal close.
+The stable digest includes `providerReference`. If a refund operation initially reports PENDING without a reference, then later REFUNDED with a newly present reference, the digest changes and correctly conflicts. The simulated-provider policy for stable references and early REFUNDED before capture is accepted in [ADR-022](ADR-022-simulated-refund-evidence-contract.md) within the simulated scope under ADR-029. This H84-01 limitation must be decided before the Phase 4 formal close.
 
 Event, operation, semantic application and disposition evidence remain append-only via triggers rejecting UPDATE/DELETE. Mutable technical state belongs in jobs/executions/projections and business entities.
 

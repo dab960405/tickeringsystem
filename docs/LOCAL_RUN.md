@@ -1,5 +1,7 @@
 # Running Ticketing locally
 
+I use the following workflow to run and verify Ticketing locally. I keep the demo isolated from real payment systems and preserve local data unless a disposable environment is explicitly required.
+
 ## Guided API smoke test
 
 On Linux/macOS with Bash and Python 3, from the repository root:
@@ -8,7 +10,7 @@ On Linux/macOS with Bash and Python 3, from the repository root:
 bash scripts/local.sh init
 bash scripts/local.sh doctor
 bash scripts/local.sh infra
-bash scripts/local.sh run
+SERVER_ADDRESS=127.0.0.1 bash scripts/local.sh run
 ```
 
 - `init` creates `.env` with random secrets and mode 600; it leaves an existing file untouched.
@@ -26,7 +28,13 @@ The smoke script creates a synthetic future event and two buyer accounts. It che
 
 To select your own local fixtures, export `SMOKE_ORGANIZER_EMAIL`, `SMOKE_ORGANIZER_PASSWORD` and `SMOKE_VENUE_ID`. `TICKETING_BASE_URL` can select a **localhost-only** HTTP port. The smoke client rejects redirects so it cannot forward a bearer token to another origin.
 
-Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Redis **without deleting persistent data**. Full `infra` Compose includes Kafka/MongoDB definitions for later phases, but these are **not required** for current API validation.
+Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Redis **without deleting persistent data**. The Compose `infra` profile contains PostgreSQL, Redis, Kafka and MongoDB; the helper explicitly selects only PostgreSQL and Redis. To run Compose directly for the current API, use `docker compose --profile infra up -d --wait postgres redis` (not the entire profile). Kafka/MongoDB are not required.
+
+## Local demo safety and fixture lifetime
+
+The Python gateway and Compose-published infrastructure ports bind to loopback. The Spring API now defaults to `server.address=127.0.0.1`; `SERVER_ADDRESS` can override it, including through `.env`. Keep the local demo on loopback. Verify on Linux with `ss -ltnp | grep ':8080'` (or `lsof -nP -iTCP:8080 -sTCP:LISTEN`). Do not expose the public development seed credentials or simulated gateway beyond the local machine.
+
+The repeatable development seed uses fixed IDs, relative event dates at insertion and `ON CONFLICT DO NOTHING`. Existing PostgreSQL volumes retain those dates; a months-old demo may contain no currently saleable event. Create a new future event and ticket type through the organizer API/Swagger, then publish it. Use a separate disposable database if a clean seed is needed. Do not delete an existing volume merely to refresh demo fixtures.
 
 ## Buyer interface
 
@@ -155,7 +163,7 @@ With environment variables exported and PostgreSQL/Redis available:
 java -jar ticketing-api/target/ticketing-api-0.1.0-SNAPSHOT.jar
 ```
 
-The Maven command packages shared module dependencies but deliberately skips tests. Java listens on `TICKETING_API_PORT` (default 8080). Keep the terminal open to view diagnostics.
+The Maven command packages shared module dependencies but deliberately skips tests. Java binds to `SERVER_ADDRESS` (default `127.0.0.1`) and `TICKETING_API_PORT` (default 8080). Keep the terminal open to view diagnostics.
 
 Check health from a separate terminal:
 

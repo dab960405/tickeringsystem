@@ -1,13 +1,15 @@
 # F5-02 — Proposed Phase 5 test and acceptance plan
 
+I defined these proposed tests to verify message delivery, recovery and duplicate handling before accepting Phase 5. The matrix is not execution evidence.
+
 - **Status:** **PROPOSED TEST SPECIFICATION — NOT EXECUTED. Phase 5 BLOCKED.**
 - **Historical design baseline:** former `dev` @ `73eb12d307af696533ba182574d7f9f54ab2ec42`; CI #310 was green for that **historical** code/documentation. `main` is now the sole permanent branch.
 - **Depends on:** proposed [F5-01](F5-01-technical-design.md) and [ADR-023](../adr/ADR-023-phase-5-outbox-and-notification-delivery.md).
-- **Entry block:** Phases 3 and 4 lack formal closure, and no independent Phase 5 implementation authorization has been issued.
+- **Entry block:** Phases 3 and 4 are closed under ADR-027 and ADR-029. Phase 5 remains PROPOSED and NOT AUTHORIZED; I must record acceptance of ADR-023 and the implementation start decision. The verified entry baseline is `main@7933874e1ded881ef3e9e1b5962a72689eab54d5` ([CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027)).
 
 ## Prerequisite 0 — local manual validation before writing messaging code
 
-After independent Phase 5 authorization, use [LOCAL_RUN](../LOCAL_RUN.md) and [flow.http](../flow.http). The original proposed steps start all four infrastructure services with `docker compose --profile infra up -d`, check health and exercise a **simulated** payment. The development General ticket is USD 45.00; older `flow.http` text contained a misleading USD 80.00 example, **corrected in later docs**. Always use the **actual order total** and sign **exact outgoing bytes**. Record SHA, commands, redacted results and actual failures; never label a local smoke test green without executing it.
+After recorded Phase 5 authorization, use [LOCAL_RUN](../LOCAL_RUN.md) and [flow.http](../flow.http). The original proposed steps start all four infrastructure services with `docker compose --profile infra up -d`, check health and exercise a **simulated** payment. The development General ticket is USD 45.00; older `flow.http` text contained a misleading USD 80.00 example, **corrected in later docs**. Always use the **actual order total** and sign **exact outgoing bytes**. Record SHA, commands, redacted results and actual failures; never label a local smoke test green without executing it.
 
 ```bash
 docker compose --profile infra up -d
@@ -62,7 +64,7 @@ Avoid `Thread.sleep` for asynchronous coordination; use Awaitility/CountDownLatc
 
 **Required report after future implementation:** immutable code SHA, commands, totals by suite, GitHub Actions run, failures, actual warnings, redacted local smoke evidence, Kafka/Mongo integration evidence, and formal reviewer disposition.
 
-**Formal acceptance only after authorization:** T01–T27 passing or explicitly approved exceptions; documented complete local run; simulated notifications only; zero AWS/real gateway/real email; Tech Lead approval required. **This proposed test matrix alone does not close Phase 5.**
+**Formal acceptance only after authorization:** T01–T27 passing or explicitly approved exceptions; documented complete local run; simulated notifications only; zero AWS/real gateway/real email; my recorded acceptance is required. **This proposed test matrix alone does not close Phase 5.**
 
 ## Open design decisions — resolve before Phase 5 implementation
 

@@ -518,11 +518,43 @@ class OperationWorkerIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_respectRetryBackoffWhenClaimedDirectly() {
+    PendingOperation pending = pendingOperation(createOrder(), new BigDecimal("41.00"));
+    assertThatThrownBy(() -> paymentOperationService.processJob(pending.jobId(), "first"))
+        .isInstanceOf(BusinessRuleViolationException.class);
+
+    jdbcTemplate.update(
+        "UPDATE operation_jobs SET next_attempt_at = clock_timestamp() + interval '1 hour'"
+            + " WHERE id = ?",
+        pending.jobId());
+
+    assertThat(jobService.claim(pending.jobId(), "early-retry")).isEmpty();
+    assertThat(executionCount(pending.jobId())).isEqualTo(1);
+    assertThat(jobStatus(pending.jobId())).isEqualTo("PENDING");
+
+    jdbcTemplate.update(
+        "UPDATE operation_jobs SET next_attempt_at = clock_timestamp() - interval '1 second'"
+            + " WHERE id = ?",
+        pending.jobId());
+
+    OperationClaim retry = jobService.claim(pending.jobId(), "due-retry").orElseThrow();
+    assertThat(retry.attemptCount()).isEqualTo(2);
+    assertThat(executionCount(pending.jobId())).isEqualTo(2);
+  }
+
+  @Test
   void should_retryAndFailWithoutSemanticApplicationWhenEvidenceIsInvalid() {
     OrderFixture fixture = createOrder();
     PendingOperation pending = pendingOperation(fixture, new BigDecimal("41.00"));
 
     for (int attempt = 0; attempt < 3; attempt++) {
+      // Make the next retry due without depending on wall-clock sleeps.
+      if (attempt > 0) {
+        jdbcTemplate.update(
+            "UPDATE operation_jobs SET next_attempt_at = clock_timestamp() - interval '1 second'"
+                + " WHERE id = ?",
+            pending.jobId());
+      }
       assertThatThrownBy(() -> paymentOperationService.processJob(pending.jobId(), "retry"))
           .isInstanceOf(BusinessRuleViolationException.class);
     }

@@ -1,8 +1,12 @@
-# F3-02 — Owner decision register and Phase 3 independent-conformity handoff
+# F3-02 — Phase 3 decision register (historical)
+
+I recorded the architectural and contract decisions I needed to complete Phase 3, including the limits of the cross-module persistence exceptions.
+
+> Phase 3 closed on 2026-11-22 under ADR-027; [issue #5](https://github.com/dab960405/tickeringsystem/issues/5), CI #354 at `1004796aac99e2f974ff37bf9b9e3c5bb46ece3c`. No independent review was performed. Phase 4 subsequently closed under ADR-029; Phase 5 remains unauthorized. Earlier pending gates below are preserved as history.
 
 **Date:** 2026-11-22. **Repository:** `dab960405/tickeringsystem`, permanent branch `main`.  
-**Authorization:** The project owner explicitly authorized code/architecture/contract decisions needed for Phase 3 and approved those decisions in this conversation. This document records that authorization for traceability; it **does not claim a personally signed GitHub approval or an independent Tech Lead verdict**.  
-**Formal Phase 3 status:** **OPEN — independent technical verdict required**. Owner disposition of the identified risks is recorded below. No Kafka/Mongo/notification Phase 5 functionality is authorized.
+**Authorization:** I recorded the Phase 3 code, architecture and contract decisions below. This historical record does not claim an independent review or a signed GitHub approval.
+**Status at this historical checkpoint:** OPEN; later closed under ADR-027. Owner disposition of the identified risks is recorded below. No Kafka/Mongo/notification Phase 5 functionality is authorized.
 
 ## A. Identification
 
@@ -21,7 +25,7 @@
 
 | Decision | Scope | Owner disposition |
 | --- | --- | --- |
-| **ADR-024** | `EventCancellationService.cancel(UUID)` single physical PostgreSQL TX E → T → R → O; full rollback, no invented payment evidence, Redis post-commit | **APPROVED, bounded**; independent Tech Lead review pending |
+| **ADR-024** | `EventCancellationService.cancel(UUID)` single physical PostgreSQL TX E → T → R → O; full rollback, no invented payment evidence, Redis post-commit | **APPROVED, bounded**; independent review pending |
 | **ADR-026 / AUD-05** | `OrderExpirationProcessor.expire` cross-module coordination, and `OrderRepository`/`ReservationRepository` read-only unlocked candidate joins, always followed by locked revalidation | **APPROVED, bounded**; all other foreign persistence must be reviewed separately |
 | **AUD-03** | Preserve existing `201 Location` and body, avoid undocumented GET of private resources | **ACCEPTED AS NONBLOCKING** for Phase 3; explicit client limitation |
 | **AUD-10** | New `CorrelationIdFilter`, strict client-header allowlist, generated UUID fallback, MDC `try/finally` restoration, response header, allowed/exposed CORS header, log pattern and tests | **IMPLEMENTATION AUTHORISED**, subject to exact-SHA CI verification |
@@ -42,13 +46,13 @@ Verification command on a Docker-capable development machine:
 ./mvnw -B clean verify
 ```
 
-The test suite was executed on GitHub Actions for CI #352; no separate local Docker/Testcontainers execution is claimed in the developer's environment. Existing concurrency tests establish sampled scenarios, not an exhaustive proof of all possible schedules.
+The test suite was executed on GitHub Actions for CI #352; no separate local Docker/Testcontainers execution is claimed in a separate local environment. Existing concurrency tests establish sampled scenarios, not an exhaustive proof of all possible schedules.
 
 ## E. Disposition and release gate
 
-1. **Owner architecture and Phase 3 risk dispositions recorded:** approved, as detailed in ADR-024/ADR-026 and the [AUD register](../audit/PENDING-DECISIONS.md). This is an owner approval, not independent technical audit.
-2. **Blocking independent verdict:** [Issue #5](https://github.com/dab960405/tickeringsystem/issues/5) must receive a substantive Tech Lead acceptance (or concrete required corrections) on the exact final SHA and full green CI, including architecture scope and HTTP regression evidence.
-3. **Formal Phase 3 close:** record the Tech Lead verdict and resulting owner closure decision in F3-01. Until then keep Phase 3 **OPEN**. Do not imply Phase 4 closure or Phase 5 start from Phase 3 code being green.
+1. **Architecture and Phase 3 risk dispositions recorded:** approved, as detailed in ADR-024/ADR-026 and the [AUD register](../audit/PENDING-DECISIONS.md). This is my recorded decision, not independent assurance.
+2. **Blocking independent verdict:** [Issue #5](https://github.com/dab960405/tickeringsystem/issues/5) must receive a substantive review (or concrete required corrections) on the exact final SHA and full green CI, including architecture scope and HTTP regression evidence.
+3. **Formal Phase 3 close:** record the review and resulting owner closure decision in F3-01. At that checkpoint Phase 3 was OPEN. ADR-027 subsequently recorded its closure. Do not imply Phase 4 closure or Phase 5 start from Phase 3 code being green.
 
 ## Primary sources read after repository inspection
 
@@ -60,4 +64,4 @@ The test suite was executed on GitHub Actions for CI #352; no separate local Doc
 
 ## Superseding owner delegation and formal closure procedure
 
-Later on 2026-11-22, the project owner explicitly delegated all powers needed to close Phase 3. This is exercised through [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and recorded in [F3-03](F3-03-delegated-owner-closure-2026-11-22.md). It is an **explicit owner-delegated governance exception**, not a Tech Lead verdict. Previous statements that F3 is OPEN represent the pre-delegation state. F4 and F5 gates are unchanged.
+Later on 2026-11-22, I explicitly accepted the closure risk in [ADR-027](../adr/ADR-027-phase3-delegated-owner-closure.md) and recorded in [F3-03](F3-03-delegated-owner-closure-2026-11-22.md). It is an **explicit owner-delegated governance exception**, not a review. Previous statements that F3 is OPEN represent the pre-delegation state. F4 and F5 gates are unchanged.

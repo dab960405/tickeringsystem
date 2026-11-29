@@ -1,5 +1,7 @@
 # ADR-011 — Order creation and payment webhook idempotency
 
+I chose persistent idempotency keys and provider-event identities to protect orders and payment callbacks against repeated requests.
+
 - **Status:** ACCEPTED
 - **Date:** 2026-11-06
 - **Phase:** 3

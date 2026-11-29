@@ -1,5 +1,7 @@
 # F4-02 — Recoverable operation processing
 
+I documented how I separated event receipt, claim, business application and projection, including the invariants that each step must preserve.
+
 - **Date:** 2026-11-13.
 - **Scope:** H78, H80 and H82; ADR-016, ADR-018 and ADR-019.
 - **Historical status:** Implemented and tested with real PostgreSQL/Testcontainers. **Phase 4 still formally open.**

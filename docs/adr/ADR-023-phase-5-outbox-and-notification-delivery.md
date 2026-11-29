@@ -1,10 +1,12 @@
 # ADR-023 — Proposed transactional outbox and local idempotent consumption for Phase 5
 
+I prepared this proposal to study reliable asynchronous delivery using the transactional outbox pattern, Kafka and MongoDB. I have not yet accepted the design or implemented Phase 5.
+
 - **Status:** PROPOSED — NOT ACCEPTED and NOT IMPLEMENTED.
 - **Date:** 2026-11-14
 - **Phase:** 5 **DESIGN ONLY**, execution BLOCKED.
 - **Historical baseline:** `dev@73eb12d307af696533ba182574d7f9f54ab2ec42`.
-- **Preconditions:** Formal Phase 3 and 4 closures, independent Phase 5 design acceptance and separate owner authorization.
+- **Preconditions:** Phase 3 and 4 closures are recorded (ADR-027/029). Phase 5 design acceptance and start authorization remain pending in my decision record; this proposal grants neither.
 
 ## Context
 

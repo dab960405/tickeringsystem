@@ -12,7 +12,7 @@
 
     <artifactId>notification-service</artifactId>
     <name>notification-service</name>
-    <description>Consumes ticketing events and stores simulated notifications</description>
+    <description>Health-only notification service scaffold; event consumption and persistence are planned</description>
 
     <dependencies>
         <dependency>

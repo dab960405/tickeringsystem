@@ -1,16 +1,20 @@
 # Historical local adversarial testing — 2026-11-15
 
+I used these adversarial scenarios to investigate failures in the purchase flow and authorization boundaries. I distinguish the original observations from the corrections and later CI evidence.
+
 Controlled adversarial probes were executed against the local API and frontend, with additional fault injection using disposable PostgreSQL/Redis instances. This **historical run reproduced four consistency or functionality defects**. These were **not four unauthorized accesses**: unauthorized resource access, forged signatures and attempted privilege escalation were rejected.
 
 **Historical backend baseline:** former `dev` branch, commit `76a0fbb2380d009e13df75e1ab7e9a80f14b69e7`. The Angular frontend and local test tools were still uncommitted work at the time. This report records discovery and tests; **the original review did not correct production code, public contracts or migrations**. The project subsequently integrated fixes for these defects into `main`. Do not interpret older FAIL observations as present failures after the remediation commits; verify the latest matching CI and regressions.
 
 ## Historical results and evidence
 
+The six original generated report files are not tracked in Git (`reports/adversarial/` is excluded by `.gitignore`) and were not found in the historical source tree. The table retains the recorded outcomes and artifact names, but they are not downloadable evidence. Do not recreate or claim to have inspected the missing artifacts. Subsequent regression and exact-SHA CI evidence is linked in PROGRESS.
+
 | Group | Passed | Failed | Inconclusive | Historical local evidence |
 | --- | ---: | ---: | ---: | --- |
-| HTTP: 16 scenarios, 219 requests | 15 | 1 | 0 | [Markdown](../reports/adversarial/run-20261115-02/http.md), [JSON traces](../reports/adversarial/run-20261115-02/http.json) |
-| Isolated integration: 14 tests | 12 | 2 | 0 | [Markdown](../reports/adversarial/run-20261115-01/integration.md), [JSON](../reports/adversarial/run-20261115-01/integration.json), [Maven log](../reports/adversarial/run-20261115-01/integration.log) |
-| Real browser: 2 checks | 1 | 1 | 0 | [Browser and asset observations](../reports/adversarial/run-20261115-02/browser.json) |
+| HTTP: 16 scenarios, 219 requests | 15 | 1 | 0 | Markdown: `reports/adversarial/run-20261115-02/http.md` (local artifact unavailable), JSON traces: `reports/adversarial/run-20261115-02/http.json` (local artifact unavailable) |
+| Isolated integration: 14 tests | 12 | 2 | 0 | Markdown: `reports/adversarial/run-20261115-01/integration.md` (local artifact unavailable), JSON: `reports/adversarial/run-20261115-01/integration.json` (local artifact unavailable), Maven log: `reports/adversarial/run-20261115-01/integration.log` (local artifact unavailable) |
+| Real browser: 2 checks | 1 | 1 | 0 | Browser and asset observations: `reports/adversarial/run-20261115-02/browser.json` (local artifact unavailable) |
 | Harness self-tests | 2 | 0 | 0 | `python3 -m unittest discover -s scripts -p test_adversarial.py -v` |
 
 Files generated under `reports/adversarial/` are ignored by Git and created afresh for each execution. The historical paths above refer to **local evidence**, which may not be present in a fresh checkout. This document preserves the findings within versioned project documentation. Browser observations were captured using a computer-use session, not by the Python harness; the historical `browser.json` identifies that provenance.
@@ -21,7 +25,7 @@ The very first HTTP run at `run-20261115-01/http.json` incorrectly required HTTP
 
 ### REV-DEV-01 — Recovering PROJECT reevaluated an older refund
 
-**Severity: HIGH proposed**, retaining the original audit's proposed classification pending the independent Tech Lead verdict.
+**Severity: HIGH proposed**, retaining the original audit's proposed classification as a historical proposed classification, not a recovered original severity.
 
 Reproduction was performed in `OperationWorkerIT` using [this additional historical test fixture](../scripts/adversarial-fixtures/recovery-projection.java.txt):
 
@@ -140,4 +144,4 @@ These are bounded scenarios, not a comprehensive security certification, product
 
 After the old probes, the API returned HTTP 200 at `/actuator/health` and the frontend HTTP 200 at `/`. The frontend server process stopped after some browser checks and was restarted; no evidence attributes that process exit to a vulnerability. The blank nested-route page was observed while the server itself was responding, with independent incorrect-asset URL evidence.
 
-For the original 2026-11-15 state, REV-DEV-01 was the highest-integrity priority and ADV-04 the most visible demo blocker, followed by REV-DEV-02 and quantity input validation. Each was subsequently treated in main without introducing Phase 5 infrastructure. Formal Tech Lead phase approvals remain distinct from these technical fixes.
+For the original 2026-11-15 state, REV-DEV-01 was the highest-integrity priority and ADV-04 the most visible demo blocker, followed by REV-DEV-02 and quantity input validation. Each was subsequently treated in main without introducing Phase 5 infrastructure. My recorded phase decisions remain distinct from these technical fixes.

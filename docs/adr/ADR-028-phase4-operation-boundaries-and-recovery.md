@@ -1,7 +1,9 @@
 # ADR-028 — Phase 4 operation boundaries and recovery scope
 
+I investigated recovery across job generations and cycles, then accepted the narrow coordination and scope decisions documented below. The evidence distinguishes corrections from deferred functionality.
+
 - Date: 2026-11-28.
-- Status: ACCEPTED under delegated project-owner authority (ADR-029), with explicit scope variance; independent Tech Lead verdict NOT OBTAINED. Not formal closure until integration and CI gates pass.
+- Status: ACCEPTED within the scope recorded in ADR-029, 2026-11-28; no independent review performed.
 - Related: ADR-016/018/019/022/024/026, [F4-06](../phase-4/F4-06-remaining-decisions-review.md), [issue #6](https://github.com/dab960405/tickeringsystem/issues/6).
 - Source baseline: [1004796](https://github.com/dab960405/tickeringsystem/commit/1004796aac99e2f974ff37bf9b9e3c5bb46ece3c); regression candidate: [5c38a57](https://github.com/dab960405/tickeringsystem/commit/5c38a57b8dfdf4c377654289730f3ec50dc6252d).
 
@@ -9,30 +11,31 @@
 
 H78's detailed 03-E source is not available in the repository history according to [F4-00](../phase-4/F4-00-baseline.md). The original specification sections 10, 11 and 22 require simulated payments, safe reservation and Redis operations, not a public cycle-management workflow. Accepted ADR-018 additionally supports multiple persistent cycles, generations, recovery and semantic identities. It does not define a new-cycle business trigger. Do not silently replace it or claim the original H78 criterion was recovered.
 
-Options for H78: retain initial-cycle-only activation and support technical job recovery/replacement; implement a separately authorized internal subsequent-cycle trigger with explicit eligibility/authority/locking; or expose new public/admin endpoints. Select the first as the developer's owner-authorized **scope proposal** for the simulated portfolio unless the original H78 criterion or independent reviewer requires more. Preserve existing schema and cross-cycle idempotency test; do not add speculative endpoints, schedulers or SQL mutations. Any mandatory subsequent-cycle activation remains a blocker until its requirements and tests are agreed.
+Options for H78: initial-cycle activation and technical recovery/replacement; a separately authorized internal later-cycle trigger; public/admin endpoints. I accepted the first for this release under ADR-029. Production later-cycle activation is deferred, not implemented. The original detailed requirement remains unavailable; reopen if recovered evidence conflicts.
 
-For H84-01, retain ADR-022's stable provider operation reference/digest, HTTP 409 on incompatible evidence, early refund NO_OP and subsequent independently signed event for legitimate reevaluation. Reject silent null-reference enrichment and automatic reconciliation for this scope. This preserves immutable evidence, not real financial settlement. ADR-022 remains PROPOSED pending independent review.
+For H84-01, retain ADR-022's stable provider operation reference/digest, HTTP 409 on incompatible evidence, early refund NO_OP and subsequent independently signed event for legitimate reevaluation. Reject silent null-reference enrichment and automatic reconciliation for this scope. This preserves immutable evidence, not real financial settlement. ADR-022 is accepted under ADR-029.
 
-For AUD-05, prefer four precise coordination/read boundaries below over a broad exemption or a cross-module refactor that alters the physical transaction. Module-owned interfaces remain a viable alternative if required by review; interfaces must share the existing transaction and preserve the same locks.
+For AUD-05, accept four precise coordination/read boundaries below and the event-specific PE lock over a broad exemption or a cross-module refactor that alters the physical transaction. Module-owned interfaces remain a viable alternative if required by future evidence; interfaces must share the existing transaction and preserve the same locks.
 
 ## Boundaries and invariants
 
-| Path | Proposed exception | Invariant and revisit trigger |
+| Path | Accepted bounded exception | Invariant and revisit trigger |
 | --- | --- | --- |
 | ProviderEventInboxService.requireOrder | Order existence read in RX only | No business mutation; provider identity/operation/event append-only; review if FK or order lifecycle changes |
 | PaymentOperationService.findEventIdForOrder | Identifier-only discovery across orders/reservations/ticket types | Acquire E before J/XA and preserve under-lock commercial validation; review if mutable relationship assumptions change |
 | PaymentOperationService.loadCommercialEvidence | Read-only order/payment status snapshot for PROJECT | No commercial callback or financial invention; K updated under current fencing; review if projection semantics change |
-| OperationJobService.lockJob | Join immutable provider evidence in claim/replacement with explicit FOR UPDATE OF j | J before XA; retain effective-job and lease checks; implicit FK and table locks still require review |
+| OperationJobService.lockJob | Join immutable provider evidence; CLAIM uses FOR UPDATE OF j SKIP LOCKED; REPLACE uses FOR UPDATE OF j | J before XA; retain effective-job and lease checks; implicit FK and table locks must remain compatible |
+| PaymentOperationService.apply | Event-specific PE FOR NO KEY UPDATE and committed outcome lookup across participations/jobs | E → PE → J → XA; no provider payload mutation; preserve KEY SHARE compatibility and revalidate current execution |
 
 No blanket permission for direct foreign writes. Existing ADR-024/026 exceptions remain untouched. All accepted ADR-016 lock order and rollback requirements remain in force.
 
-## Verified recovery corrections (candidate implementation)
+## Verified recovery corrections
 
 1. **Stale event replay across job replacement:** the historical check used job_id, allowing an already-evaluated early refund to be reprocessed after capture. CI #359 reproduced REFUNDED instead of PAID. The correction locks the immutable provider-event row with FOR NO KEY UPDATE before J/XA (E → PE → J → XA), then queries durable APPLIED/NO_OP dispositions across all participations/jobs for that event. A new distinct signed provider event remains eligible; no new financial evidence is fabricated. CI #361 passed.
 2. **Fencing reset across generations:** CI #363 reproduced a replacement token of 1 after token 2. The correction computes Math.incrementExact(MAX(fencing_token)) across the participation's retained job history under the effective-job lock. It also handles pre-existing reset counters, unlike seeding only new replacements. CI #365 passed. Requires preserved job history, READ COMMITTED visibility and the single-effective-job constraint; any retention or lock protocol change requires review.
 3. **Concurrent same-event cycles:** test uses two SQL-created participations of one event, one semantic identity and ticket, APPLIED/NO_OP and two completed projections. CI #363/#365 passed. This proves the tested invariant, not a production subsequent-cycle activation mechanism.
 
-The APPLY provider-event lock is an additional specific cross-module coordination boundary for AUD-05: no payload mutation, no arbitrary provider write, no new schema. FOR NO KEY UPDATE conflicts with another APPLY lock while allowing KEY SHARE FK checks. Review the full transaction including implicit FK locks; do not claim exhaustive interleaving proof. [PostgreSQL 17 READ COMMITTED](https://www.postgresql.org/docs/17/transaction-iso.html) supports the visibility assumptions. The accepted ADR-016/018 requirements remain in force; this proposed supplement records observed implementation and does not retroactively approve a new business scope.
+The APPLY provider-event lock is an additional specific cross-module coordination boundary for AUD-05: no payload mutation, no arbitrary provider write, no new schema. FOR NO KEY UPDATE conflicts with another APPLY lock while allowing KEY SHARE FK checks. Review the full transaction including implicit FK locks; do not claim exhaustive interleaving proof. [PostgreSQL 17 READ COMMITTED](https://www.postgresql.org/docs/17/transaction-iso.html) supports the visibility assumptions. The accepted ADR-016/018 requirements remain in force; this bounded supplement records observed implementation and does not retroactively approve a new business scope.
 
 ## External verification (primary and independent sources consulted 2026-11-28)
 
@@ -45,7 +48,7 @@ The APPLY provider-event lock is an additional specific cross-module coordinatio
 
 ## Acceptance and consequences
 
-CI #365 passed on the exact code SHA; the consolidated documentation SHA requires its own CI. Retain all existing tests. For a demonstrated defect, use RED -> GREEN and full Maven verify with PostgreSQL/Redis Testcontainers; do not skip checks or change applied migrations. Final independent review must resolve H78 scope, ADR-022 and these narrow AUD-05 exceptions and review the verified corrections and residual limitations. Owner authorization to work is not an independent Tech Lead verdict. F4 remains OPEN and F5 BLOCKED; no merge or Kafka implementation in this ADR.
+CI #365 passed on the exact code SHA; the consolidated documentation SHA requires its own CI. Retain all existing tests. For a demonstrated defect, use RED -> GREEN and full Maven verify with PostgreSQL/Redis Testcontainers; do not skip checks or change applied migrations. I accepted H78 scope, ADR-022 and the bounded AUD-05 exceptions under ADR-029. Preserve the risks, tests and reopening triggers.
 
 ## Phase 4 closure candidate — 2026-11-28 (superseding current-state update)
 
@@ -53,7 +56,7 @@ CI #365 passed on the exact code SHA; the consolidated documentation SHA require
 
 **Verified RED/GREEN:** [#359 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46195600873) reproduced PAID -> REFUNDED on stale event/job replacement (195/196 integrations); [98bd151 / #361 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46195871178) serialized APPLY per provider event and checked durable dispositions across generations/cycles (196/196). [#363 RED](https://github.com/dab960405/tickeringsystem/actions/runs/46196219387) reproduced fencing reset (1 rather than >2; 197/198 integrations); concurrent same-event cycles test passed. [7168d38 / #365 GREEN](https://github.com/dab960405/tickeringsystem/actions/runs/46196577183) allocates the next token from MAX over participation job generations under the existing effective-job lock, with overflow failure via Math.incrementExact. Three new permanent integration tests. No migrations, external APIs or dependencies changed.
 
-**Governance:** F3 was formally closed by the explicitly bounded owner-delegated exception ADR-027, not by independent approval. F4 remains OPEN; issue #6 and PR #7 require an independent verdict on H75–H84, ADR-022 and ADR-028 (including AUD-05 and H78/AUD-12). F5 remains BLOCKED. No merge is authorized by this developer evidence.
+**Historical checkpoint:** the prior closure candidate required a separate acceptance decision. The final decision and CI are recorded below.
 
 ## Final technical candidate update — 2026-11-28
 
@@ -61,8 +64,8 @@ CI #365 passed on the exact code SHA; the consolidated documentation SHA require
 
 ADR-018 claim-lock discrepancy is technically corrected: CLAIM uses `FOR UPDATE OF j SKIP LOCKED`, returns empty without creating an execution when the row is contended, and can claim successfully after release. An absent job also returns empty in CLAIM; REPLACE retains its previous blocking lock and absent-job error. RENEW, failure recording, APPLY/PROJECT, fencing and timeouts are unchanged. [PostgreSQL 17 SELECT locking clause](https://www.postgresql.org/docs/17/sql-select.html#SQL-FOR-UPDATE-SHARE), [explicit locking](https://www.postgresql.org/docs/17/explicit-locking.html), [Spring Framework 6.2 propagation](https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/tx-propagation.html). SKIP LOCKED concerns row contention only, not table locks or fairness. No public API, dependency or migration change. This evidence supersedes prior pending claim-lock correction text; the independent conformance review still applies.
 
-**Review gate:** H78/AUD-12 original subsequent-cycle activation requirement remains unavailable; no production activation beyond the initial cycle is claimed. ADR-022 and ADR-028 (bounded AUD-05 including PE lock) remain PROPOSED. Independent H75–H84 verdict in issue #6 and formal owner closure remain required. F3's ADR-027 exception is not extended. F4 OPEN; F5 BLOCKED. The documentation-only successor of the verified code SHA needs its own CI before integration. No merge or phase closure implied.
+**Final disposition:** Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. I accepted the bounded scope and residual risks. H78 later-cycle production activation remains deferred; Phase 5 is not authorized.
 
-## Superseding owner-delegated Phase 4 disposition — 2026-11-28
+## Current closure evidence
 
-The owner explicitly authorized option B ("te autorizo") after being offered the specific one-time owner-delegated closure procedure. [ADR-029](ADR-029-phase4-delegated-owner-closure.md) and [F4-07](../phase-4/F4-07-delegated-owner-closure-2026-11-28.md) record this new decision, not an extension of ADR-027. ADR-022 and ADR-028 are accepted under delegated owner authority only, including narrowly bounded AUD-05 and an explicit initial-cycle production activation scope for H78/AUD-12. The missing detailed original 03-E H78 requirement is not claimed recovered or fulfilled; later-cycle production activation is deferred, with reopening if recovered evidence conflicts. No independent Tech Lead verdict was obtained. Historical pending-review statements above are superseded for Phase 4 only. Formal closure is conditional on successful same-SHA CI for this documentation, authorized integration of PR #7 and successful CI for the resulting main SHA, recorded in issue #6. Until then F4 remains OPEN (owner-approved closure candidate); Phase 5 is not authorized by this decision.
+Phase 4 was closed on 2026-11-28 under ADR-029, following [CI #376](https://github.com/dab960405/tickeringsystem/actions/runs/46202313027) on `main@7933874e1ded881ef3e9e1b5962a72689eab54d5`. See [closure record](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023). No independent review was performed. I accepted the bounded scope and residual risks.
