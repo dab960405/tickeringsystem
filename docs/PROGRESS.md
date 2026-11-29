@@ -12,6 +12,10 @@ Phases 0–2 are closed. Phases 3 and 4 are closed by Diego Bravo under the reco
 - ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 remains PROPOSED. H78 later-cycle production activation is deferred; original detailed criterion unavailable. No full paid-order browser E2E or exhaustive concurrency proof is claimed.
 - [Single-maintainer governance](adr/ADR-030-single-maintainer-governance.md); [architecture](architecture.md), [ERD](erd.md), [decisions](decisions.md), [verification policy](engineering-decision-verification.md).
 
+## Portfolio review
+
+[Portfolio engineering review](audit/PORTFOLIO-REVIEW-2026-11-28.md) records the learning-oriented scope, source-confirmed retry/backoff discrepancies and reproducibility risks. Diego Bravo owns all decisions; no runtime correction or Phase 5 start is implied by the review.
+
 ## Historical implementation and verification record
 
 The following dated checkpoints preserve original evidence and earlier gate states; they are not current pending approvals. Current status above takes precedence.

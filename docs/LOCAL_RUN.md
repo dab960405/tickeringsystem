@@ -10,7 +10,7 @@ On Linux/macOS with Bash and Python 3, from the repository root:
 bash scripts/local.sh init
 bash scripts/local.sh doctor
 bash scripts/local.sh infra
-bash scripts/local.sh run
+SERVER_ADDRESS=127.0.0.1 bash scripts/local.sh run
 ```
 
 - `init` creates `.env` with random secrets and mode 600; it leaves an existing file untouched.
@@ -29,6 +29,12 @@ The smoke script creates a synthetic future event and two buyer accounts. It che
 To select your own local fixtures, export `SMOKE_ORGANIZER_EMAIL`, `SMOKE_ORGANIZER_PASSWORD` and `SMOKE_VENUE_ID`. `TICKETING_BASE_URL` can select a **localhost-only** HTTP port. The smoke client rejects redirects so it cannot forward a bearer token to another origin.
 
 Stop the API with `Ctrl+C`. `bash scripts/local.sh stop` stops PostgreSQL and Redis **without deleting persistent data**. The Compose `infra` profile contains PostgreSQL, Redis, Kafka and MongoDB; the helper explicitly selects only PostgreSQL and Redis. To run Compose directly for the current API, use `docker compose --profile infra up -d --wait postgres redis` (not the entire profile). Kafka/MongoDB are not required.
+
+## Local demo safety and fixture lifetime
+
+The Python gateway and Compose-published infrastructure ports bind to loopback; the Spring application does not specify `server.address` in its base configuration. The local command above sets `SERVER_ADDRESS` for the API; ensure `.env` does not override it. Verify on Linux with `ss -ltnp | grep ':8080'` (or `lsof -nP -iTCP:8080 -sTCP:LISTEN`). Do not expose the public development seed credentials or simulated gateway beyond the local machine.
+
+The repeatable development seed uses fixed IDs, relative event dates at insertion and `ON CONFLICT DO NOTHING`. Existing PostgreSQL volumes retain those dates; a months-old demo may contain no currently saleable event. Create a new future event and ticket type through the organizer API/Swagger, then publish it. Use a separate disposable database if a clean seed is needed. Do not delete an existing volume merely to refresh demo fixtures.
 
 ## Buyer interface
 

@@ -187,7 +187,7 @@
 ## ADR-023: Outbox and idempotent notification delivery — PROPOSED
 
 - **Date:** 2026-11-14; **Phase:** 5 **design only**.
-- **Status:** PROPOSED for Diego Bravo decision; **NOT accepted or implemented**.
+- **Status:** PROPOSED for Diego Bravo's decision; **NOT accepted or implemented**.
 - **Alternatives:** Direct publication (rejected), bounded `SKIP LOCKED` relay over V10 (proposed), a claim/lease with additive migration (conditional on evidence), CDC/2PC (outside scope).
 - **Detail:** [ADR-023](adr/ADR-023-phase-5-outbox-and-notification-delivery.md); [F5-01](phase-5/F5-01-technical-design.md) and [F5-02](phase-5/F5-02-test-and-acceptance-plan.md).
 

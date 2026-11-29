@@ -10,6 +10,7 @@ Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 
 
 ## Documentation and verification
 
+- [Portfolio engineering review and prioritized findings](docs/audit/PORTFOLIO-REVIEW-2026-11-28.md).
 - [Documentation consistency audit](docs/audit/DOCUMENTATION-AUDIT-2026-11-28.md).
 - [Historical engineering remediation report](docs/audit/MAIN-REMEDIATION-2026-11-21.md).
 - [Project progress, verification history and open findings](docs/PROGRESS.md).
@@ -49,7 +50,7 @@ bash scripts/local.sh infra
 bash scripts/local.sh run
 ```
 
-The API listens on localhost port 8080 by default. In a separate terminal:
+The API is accessed at localhost port 8080 by default. For a strictly local demo, launch it with `SERVER_ADDRESS=127.0.0.1 bash scripts/local.sh run`; check the listening address. Do not expose the development seed accounts or mock gateway publicly. In a separate terminal:
 
 ```bash
 cd frontend
