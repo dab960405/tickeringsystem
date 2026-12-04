@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+
+scrape_configs:
+  - job_name: ticketing-api
+    metrics_path: /actuator/prometheus
+    follow_redirects: false
+    http_headers:
+      X-Api-Key:
+        files: [/run/scrape/api]
+    static_configs:
+      - targets: [ticketing-api:8080]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: jvm_memory_used_bytes|ticketing_outbox_(published|poll_errors)_total
+        action: keep
+
+  - job_name: notification-service
+    metrics_path: /actuator/prometheus
+    follow_redirects: false
+    http_headers:
+      X-Api-Key:
+        files: [/run/scrape/notifications]
+    static_configs:
+      - targets: [notification-service:8081]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: jvm_memory_used_bytes|ticketing_notification_(attempts|delivery_errors|dlt_errors)_total
+        action: keep

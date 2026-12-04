@@ -50,6 +50,7 @@ else:
         'MONGO_ROOT_PASSWORD': secrets.token_hex(24),
         'JWT_SECRET': base64.b64encode(secrets.token_bytes(32)).decode(),
         'PAYMENT_WEBHOOK_SECRET': secrets.token_hex(32),
+        'NOTIFICATION_METRICS_KEY': secrets.token_hex(32),
         'API_METRICS_KEY': secrets.token_hex(32),
         'NOTIFICATION_API_KEY': secrets.token_hex(32),
         'GRAFANA_ADMIN_PASSWORD': secrets.token_hex(24),

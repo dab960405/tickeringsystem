@@ -156,6 +156,7 @@ services:
       SERVER_ADDRESS: 0.0.0.0
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       TICKETING_MESSAGING_ENABLED: "true"
+      NOTIFICATION_METRICS_KEY: ${NOTIFICATION_METRICS_KEY:-}
       NOTIFICATION_API_KEY: ${NOTIFICATION_API_KEY:-}
       MONGODB_URI: ${COMPOSE_MONGODB_URI:-mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongodb:27017/notifications?authSource=admin}
     depends_on:
@@ -171,6 +172,28 @@ services:
       retries: 10
       start_period: 60s
 
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    profiles: [full]
+    entrypoint: [/bin/sh, /etc/prometheus/start.sh]
+    environment:
+      API_METRICS_KEY: ${API_METRICS_KEY:-}
+      NOTIFICATION_METRICS_KEY: ${NOTIFICATION_METRICS_KEY:-}
+    tmpfs:
+      - /run/scrape:uid=65534,gid=65534,mode=0700
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/start.sh:/etc/prometheus/start.sh:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    networks: [ticketing-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
 networks:
   ticketing-net:
     driver: bridge
@@ -179,3 +202,4 @@ volumes:
   postgres-data:
   kafka-data:
   mongo-data:
+  prometheus-data:

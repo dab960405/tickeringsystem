@@ -46,6 +46,7 @@ jobs:
           set +a
           export COMPOSE_PROJECT_NAME=ticketing-f6-test-ci COMPOSE_PROFILES=full
           docker compose build ticketing-api notification-service
+          docker compose pull prometheus
           docker compose up -d --wait --wait-timeout 240 --pull never
           for service in ticketing-api notification-service; do
             test "$(docker compose exec -T "$service" id -u)" = 10001
@@ -56,6 +57,8 @@ jobs:
           printf 'X-Api-Key: %s\n' "$API_METRICS_KEY" |
             curl --fail --silent --show-error --header @- "$scrape_url" |
             grep '^ticketing_outbox_published_total ' >/dev/null
+          docker compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+          python3 scripts/verify-prometheus.py
           bash scripts/verify-compose-probes.sh "$COMPOSE_PROJECT_NAME"
       - name: Upload test reports
         if: always()

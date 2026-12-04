@@ -14,11 +14,16 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class NotificationAccessFilter extends OncePerRequestFilter {
   private final byte[] expected;
 
+  private final byte[] metricsKey;
+
   NotificationAccessFilter(
       @Value("${ticketing.messaging.enabled:false}") boolean enabled,
-      @Value("${ticketing.notification.api-key:}") String key) {
+      @Value("${ticketing.notification.api-key:}") String key,
+      @Value("${ticketing.notification.metrics-key:}") String metricsKey) {
     if (enabled && key.isBlank())
       throw new IllegalStateException("NOTIFICATION_API_KEY is required");
+    this.metricsKey =
+        metricsKey.isBlank() ? new byte[0] : metricsKey.getBytes(StandardCharsets.UTF_8);
     expected = key.getBytes(StandardCharsets.UTF_8);
   }
 
@@ -33,9 +38,12 @@ class NotificationAccessFilter extends OncePerRequestFilter {
       return;
     }
     String supplied = req.getHeader("X-Api-Key");
-    if (supplied == null
-        || expected.length == 0
-        || !MessageDigest.isEqual(expected, supplied.getBytes(StandardCharsets.UTF_8))) {
+    byte[] actual = supplied == null ? new byte[0] : supplied.getBytes(StandardCharsets.UTF_8);
+    boolean metricsRequest = path.equals("/actuator/prometheus") && req.getMethod().equals("GET");
+    if (!(expected.length > 0 && MessageDigest.isEqual(expected, actual))
+        && !(metricsRequest
+            && metricsKey.length > 0
+            && MessageDigest.isEqual(metricsKey, actual))) {
       res.setStatus(401);
       return;
     }

@@ -272,6 +272,12 @@ Send an unauthenticated GET to `/actuator/health/liveness` or `/actuator/health/
 
 Liveness stays independent of all four dependencies. With notification messaging disabled, readiness checks application availability alone. Check the failed datastore's service status and logs, restore it, then poll readiness again. Some database checks take a connection timeout to respond. Compose may mark a service unhealthy before its HTTP probe returns 503. The [health decision](adr/ADR-031-application-health-groups.md) explains the behavior during degradation.
 
+### Inspect Prometheus
+
+The full profile also starts Prometheus on `http://127.0.0.1:9090`. Override `PROMETHEUS_PORT` for another project. New environments receive both scrape keys from `local.sh init`. For an older environment, set `API_METRICS_KEY` and `NOTIFICATION_METRICS_KEY` in its owner-only `.env` to **different** fresh random values (32 bytes each). Recreate the affected services with `docker compose --profile full up -d --wait`. Keep the notification query key separate.
+
+Open **Status → Target health** or query `up` in Prometheus. Expect both jobs to report 1. After the purchase smoke, run `python3 scripts/verify-prometheus.py` with the same exported port override. If a target reports 401, verify its scrape key was configured on both collector and application, then recreate both. Scrape data persists in the project's `prometheus-data` volume across container recreation.
+
 ### Scrape the API locally
 
 New environments receive a dedicated random `API_METRICS_KEY` from `bash scripts/local.sh init`. For an existing environment with a missing or empty key, set it in the owner-only `.env` file to a fresh 32-byte random hex value, then recreate the API container or restart its host process. A blank value keeps metrics inaccessible. Send the key only from the server-side collector. To check the scrape from a local Bash shell:

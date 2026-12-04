@@ -4,17 +4,39 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureObservability
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = "ticketing.notification.metrics-key=test-scrape-only")
 class NotificationServiceApplicationTest {
 
   @Autowired private TestRestTemplate restTemplate;
+
+  @Test
+  void scrapeKeyOnlyAuthorizesMetrics() {
+    var headers = new HttpHeaders();
+    headers.set("X-Api-Key", "test-scrape-only");
+    var request = new HttpEntity<>(headers);
+    var get = HttpMethod.GET;
+    var scrape = restTemplate.exchange("/actuator/prometheus", get, request, String.class);
+    assertThat(scrape.getStatusCode()).isEqualTo(HttpStatus.OK);
+    assertThat(scrape.getBody()).contains("jvm_memory_used_bytes");
+    assertThat(restTemplate.exchange("/notifications", get, request, String.class).getStatusCode())
+        .isEqualTo(HttpStatus.UNAUTHORIZED);
+    assertThat(restTemplate.getForEntity("/actuator/prometheus", String.class).getStatusCode())
+        .isEqualTo(HttpStatus.UNAUTHORIZED);
+  }
 
   @Test
   void notificationListenerUsesTheConfiguredBindAddress() {

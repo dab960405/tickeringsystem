@@ -19,6 +19,11 @@ class ComposeBackendTest(unittest.TestCase):
     def test_infra_profile_remains_infrastructure_only(self):
         self.assertEqual(set(services("infra")), {"postgres", "redis", "kafka", "mongodb"})
 
+    def test_collector_receives_only_scrape_credentials(self):
+        service = services("full")["prometheus"]
+        self.assertEqual(set(service["environment"]), {"API_METRICS_KEY", "NOTIFICATION_METRICS_KEY"})
+        self.assertEqual(service["ports"][0]["host_ip"], "127.0.0.1")
+
     def test_container_ports_and_dependency_addresses(self):
         full = services("full")
         for name, port in (("ticketing-api", 8080), ("notification-service", 8081)):
