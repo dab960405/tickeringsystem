@@ -32,7 +32,7 @@ The following map reflects `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI 
 | A10 | Provision Grafana, verify data source, panels and persistence | [Provisioned dashboard and recreation checks](F6-06-grafana.md) |
 | A11 | Stop and restore Kafka, observe backlog and verify delivery without duplication | [Order-scoped outage and recovery check](F6-07-kafka-recovery.md) |
 | A12 | Exercise Redis fallback, session rejection, Mongo delivery recovery and safe PostgreSQL failure | [Full-profile store outages](F6-08-store-outages.md) |
-| A13 | Restart services and confirm retained data and relay recovery | Pending |
+| A13 | Restart services and confirm retained data and relay recovery | [Full-stack recreation with pending delivery](F6-09-stack-recreation.md) |
 | A14 | Run Maven, Angular, Python and full-stack smoke on the release candidate | Pending |
 | A15 | Verify runbook and record evidence against the release candidate SHA | Pending |
 

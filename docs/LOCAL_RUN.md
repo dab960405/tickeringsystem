@@ -247,6 +247,8 @@ The older report documents defects discovered on an earlier SHA; subsequent fixe
 
 ### Run the six-service backend with Compose
 
+**Upgrading an existing Kafka project:** preserve its broker history before the first container recreation. Follow the [Kafka volume upgrade procedure](phase-6/F6-09-kafka-volume-upgrade.md). Fresh projects use the named volume directly.
+
 Run from the repository root with Java 21 and Docker Compose. Keep the host JARs stopped when using the same published ports. The initial package step creates both application JARs from the current checkout.
 
 ```bash
@@ -317,3 +319,16 @@ Run one notification-enabled purchase smoke in an otherwise idle, disposable `ti
 The Redis case reads the same populated ticket catalog before and during failure and exercises login, refresh and logout. After recovery it opens and refreshes a new session. The PostgreSQL case rejects a registration during failure and checks the user count before and after retrying it. The MongoDB case sends a single synthetic order event, allows the configured retry budget to expire and reads its dead-letter record on the original partition. It verifies the consumer group's committed offset and tests fresh delivery after recovery. A dead-lettered event remains available for operator investigation. The exercise performs no DLT replay.
 
 The MongoDB case can take several minutes with normal driver timeouts. Run it without concurrent orders or other fault exercises in that project so that counter and offset deltas belong to the test. [Acceptance evidence](phase-6/F6-08-store-outages.md).
+
+### Recreate a stack with pending delivery
+
+Start an isolated, otherwise idle `ticketing-f6-test-*` project with all eight services and both scrape targets UP. Keep the same exported Compose settings, ports and credentials throughout. Save a healthy notification-enabled purchase smoke from that project, then run the recreation exercise:
+
+```bash
+baseline=$(mktemp)
+TICKETING_BASE_URL="http://127.0.0.1:${TICKETING_API_PORT:-8080}" \
+  SMOKE_NOTIFICATIONS=true python3 scripts/local-smoke.py > "$baseline"
+python3 scripts/verify-kafka-recovery.py "$COMPOSE_PROJECT_NAME" --recreate-with-baseline "$baseline"
+```
+
+The verifier creates a second order while Kafka is stopped. It stops both applications, checks their exit status, removes the project's containers and network, and starts its four infrastructure services with the same named volumes. It checks the pending rows before starting the applications. The recovered stack remains running for inspection. Do not remove volumes. A new Redis process starts with an empty ephemeral store; open a fresh session as needed. See [the evidence and verification boundaries](phase-6/F6-09-stack-recreation.md).

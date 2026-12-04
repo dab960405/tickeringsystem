@@ -30,6 +30,11 @@ class ComposeBackendTest(unittest.TestCase):
         self.assertEqual(service["ports"][0]["target"], 3000)
         self.assertEqual(set(service["environment"]), {"GF_SECURITY_ADMIN_PASSWORD"})
 
+    def test_kafka_logs_use_the_named_volume(self):
+        kafka = services("infra")["kafka"]
+        data, = [mount for mount in kafka["volumes"] if mount["source"] == "kafka-data"]
+        self.assertEqual(kafka["environment"].get("KAFKA_LOG_DIRS"), data["target"])
+
     def test_container_ports_and_dependency_addresses(self):
         full = services("full")
         for name, port in (("ticketing-api", 8080), ("notification-service", 8081)):

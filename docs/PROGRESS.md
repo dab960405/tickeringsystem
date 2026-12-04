@@ -30,6 +30,8 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 
 [CI #420](https://github.com/dab960405/tickeringsystem/actions/runs/47432604297) verified Kafka recovery on `a5ee272`. [F6-08](phase-6/F6-08-store-outages.md) exercises Redis, PostgreSQL and MongoDB failure policies in the full profile.
 
+[CI #422](https://github.com/dab960405/tickeringsystem/actions/runs/47436632981) verified store outage behavior on `aa2ddf2`. [F6-09](phase-6/F6-09-stack-recreation.md) exercises durable state and relay recovery across full-stack recreation.
+
 ## Phase 5 verification
 
 - **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. All three jobs passed for [2dec4ee in CI #408](https://github.com/dab960405/tickeringsystem/actions/runs/46270495966).
