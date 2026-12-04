@@ -309,3 +309,11 @@ python3 scripts/verify-kafka-recovery.py "$COMPOSE_PROJECT_NAME"
 ```
 
 The verifier discovers the project's loopback ports, reads the baseline Prometheus relay-error counter, stops Kafka and makes a second purchase and refund. While the broker is stopped, it checks publication markers in PostgreSQL and queries notifications for the new buyer. The Grafana **Outbox polling errors** panel shows the same cumulative relay-error series. After observing an increase the verifier restarts Kafka, waits for the same rows to be marked published and checks the returned notification IDs and types. If publication stalls, inspect broker health, the API's outbox polling logs and notification consumer logs for this project. Retain the outbox and offsets for diagnosis. See [A11 evidence](phase-6/F6-07-kafka-recovery.md).
+
+### Verify store outages
+
+Run one notification-enabled purchase smoke in an otherwise idle, disposable `ticketing-f6-test-*` full project. Export its `.env` as for the purchase smoke. Run `python3 scripts/verify-store-outages.py "$COMPOSE_PROJECT_NAME"` from the repository root. The command discovers the project's published loopback ports.
+
+The Redis case reads the same populated ticket catalog before and during failure and exercises login, refresh and logout. After recovery it opens and refreshes a new session. The PostgreSQL case rejects a registration during failure and checks the user count before and after retrying it. The MongoDB case sends a single synthetic order event, allows the configured retry budget to expire and reads its dead-letter record on the original partition. It verifies the consumer group's committed offset and tests fresh delivery after recovery. A dead-lettered event remains available for operator investigation. The exercise performs no DLT replay.
+
+The MongoDB case can take several minutes with normal driver timeouts. Run it without concurrent orders or other fault exercises in that project so that counter and offset deltas belong to the test. [Acceptance evidence](phase-6/F6-08-store-outages.md).
