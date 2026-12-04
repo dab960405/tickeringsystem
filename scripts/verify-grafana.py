@@ -39,7 +39,7 @@ def panel_samples(panel):
                 yield field.get("labels", {}), values
 
 
-def verify(notifications_down):
+def verify(notifications_down, after_kafka_outage):
     path = "/api/dashboards/uid/ticketing-backend"
     if request(path, authenticated=False)[0] != 401:
         raise ValueError("Anonymous dashboard request did not return HTTP 401")
@@ -54,10 +54,12 @@ def verify(notifications_down):
         panels = {p["title"]: p for p in json.loads(body)["dashboard"]["panels"]}
         jobs = {labels["job"]: values[-1] for labels, values in panel_samples(panels["Scrape availability"])}
         if jobs == {"ticketing-api": 1, "notification-service": int(not notifications_down)}:
-            if notifications_down or all(any(value is not None and value >= 2
-                                            for _, values in panel_samples(panels[title])
-                                            for value in values)
-                                         for title in ("Outbox publications", "Notification attempts")):
+            thresholds = {} if notifications_down else {"Outbox publications": 2, "Notification attempts": 2}
+            if after_kafka_outage:
+                thresholds["Outbox polling errors"] = 1
+            if all(any(value is not None and value >= minimum
+                       for _, values in panel_samples(panels[title]) for value in values)
+                   for title, minimum in thresholds.items()):
                 print(f"Grafana dashboard verified. Scrape availability: {jobs}")
                 return
         time.sleep(2)
@@ -67,4 +69,6 @@ def verify(notifications_down):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--notifications-down", action="store_true")
-    verify(parser.parse_args().notifications_down)
+    parser.add_argument("--after-kafka-outage", action="store_true")
+    args = parser.parse_args()
+    verify(args.notifications_down, args.after_kafka_outage)

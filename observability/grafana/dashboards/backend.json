@@ -109,6 +109,39 @@
           "range": true
         }
       ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Outbox polling errors",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticketing-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ticketing-prometheus"
+          },
+          "expr": "sum(ticketing_outbox_poll_errors_total{job=\"ticketing-api\"}) or vector(0)",
+          "legendFormat": "Polling errors",
+          "range": true
+        }
+      ]
     }
   ]
 }

@@ -26,6 +26,8 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 
 [CI #418](https://github.com/dab960405/tickeringsystem/actions/runs/47428987733) verified the collector on `605c543`. [F6-06](phase-6/F6-06-grafana.md) adds Grafana and checks panel data during a purchase, notification service outage and recovery.
 
+[CI #419](https://github.com/dab960405/tickeringsystem/actions/runs/47430784542) verified Grafana on `ef7829d`. [F6-07](phase-6/F6-07-kafka-recovery.md) exercises payment capture and refund across a broker outage.
+
 ## Phase 5 verification
 
 - **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. All three jobs passed for [2dec4ee in CI #408](https://github.com/dab960405/tickeringsystem/actions/runs/46270495966).

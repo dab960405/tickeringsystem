@@ -299,3 +299,13 @@ Start the full profile, open `http://127.0.0.1:3000/d/ticketing-backend`, and si
 Run the purchase smoke and allow two scrape intervals. **Scrape availability** shows one series per service, with 1 for a successful scrape and 0 for a failed scrape. **Outbox publications** and **Notification attempts** show cumulative counts for the running applications. To diagnose an empty panel, check the same expression in Prometheus and inspect its target health. Grafana connects to `http://prometheus:9090` inside the Compose network.
 
 To reproduce the data check on a disposable project, export the Grafana port and local admin password and run `python3 scripts/verify-grafana.py` after the purchase smoke. The verifier uses Grafana's served dashboard definition and datasource query API.
+
+### Verify purchase recovery during a Kafka outage
+
+Use an isolated full-profile project named `ticketing-f6-test-*`. Export the credentials from its owner-only `.env` as for the purchase smoke. Start all eight services and run the normal notification-enabled smoke to establish working delivery. Then run:
+
+```bash
+python3 scripts/verify-kafka-recovery.py "$COMPOSE_PROJECT_NAME"
+```
+
+The verifier discovers the project's loopback ports, reads the baseline Prometheus relay-error counter, stops Kafka and makes a second purchase and refund. While the broker is stopped, it checks publication markers in PostgreSQL and queries notifications for the new buyer. The Grafana **Outbox polling errors** panel shows the same cumulative relay-error series. After observing an increase the verifier restarts Kafka, waits for the same rows to be marked published and checks the returned notification IDs and types. If publication stalls, inspect broker health, the API's outbox polling logs and notification consumer logs for this project. Retain the outbox and offsets for diagnosis. See [A11 evidence](phase-6/F6-07-kafka-recovery.md).
