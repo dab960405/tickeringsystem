@@ -100,8 +100,15 @@ def redis(stack):
         for action, body in (("login", login), ("refresh", refresh), ("logout", refresh)):
             reply = stack.http("/api/v1/auth/" + action, body=body, expected=(503,))
             require(not ({"accessToken", "refreshToken"} & reply.keys()), "Session issued during outage")
-    recovered = stack.http("/api/v1/auth/login", body=login)
-    stack.http("/api/v1/auth/refresh", body={"refreshToken": recovered["refreshToken"]})
+    def fresh_session():
+        # Redis can pass PING before Lettuce reconnects. Only 503 is transient here.
+        recovered = stack.http("/api/v1/auth/login", body=login, expected=(200, 503))
+        if "refreshToken" not in recovered:
+            return False
+        stack.http("/api/v1/auth/refresh", body={"refreshToken": recovered["refreshToken"]})
+        return True
+
+    eventually(fresh_session, "Session service did not recover after Redis restart", timeout=30)
     print("Redis: catalog preserved, login/refresh/logout rejected, fresh session recovered.", flush=True)
 
 
