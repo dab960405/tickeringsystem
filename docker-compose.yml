@@ -2,7 +2,7 @@ name: ticketing
 
 # Profiles:
 #   infra -> infrastructure dependencies; explicitly select postgres redis for Phases 0–4.
-#   full  -> infrastructure, ticketing API and notification service.
+#   full  -> infrastructure, both Spring applications, Prometheus and Grafana.
 
 services:
   postgres:

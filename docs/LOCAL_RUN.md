@@ -130,7 +130,7 @@ docker compose ps
 
 Compose creates a bridge per project. Use the same project name for subsequent runs to retain its volumes. To run a second project concurrently, choose distinct host ports for its published services. Host ports bind to `127.0.0.1`. Kafka retains its internal listener `kafka:29092`. Previously created containers must be recreated to apply host bind changes, while preserving named volumes. Do not run destructive volume removal.
 
-When starting all four infrastructure dependencies in the `infra` profile, check that they report `healthy` before using them. The six-service `full` profile is described in [its own procedure](#run-the-six-service-backend-with-compose):
+When starting all four infrastructure dependencies in the `infra` profile, check that they report `healthy` before using them. The eight-service `full` profile is described in [its own procedure](#run-the-full-stack-with-compose):
 
 ```bash
 docker compose ps
@@ -245,7 +245,9 @@ Adding `--with-integration` uses disposable Testcontainers to exercise the recov
 
 The older report documents defects discovered on an earlier SHA; subsequent fixes must be checked against their own regression tests and CI, not assumed from historical log files.
 
-### Run the six-service backend with Compose
+<a id="run-the-six-service-backend-with-compose"></a>
+
+### Run the full stack with Compose
 
 **Upgrading an existing Kafka project:** preserve its broker history before the first container recreation. Follow the [Kafka volume upgrade procedure](phase-6/F6-09-kafka-volume-upgrade.md). Fresh projects use the named volume directly.
 
@@ -332,3 +334,34 @@ python3 scripts/verify-kafka-recovery.py "$COMPOSE_PROJECT_NAME" --recreate-with
 ```
 
 The verifier creates a second order while Kafka is stopped. It stops both applications, checks their exit status, removes the project's containers and network, and starts its four infrastructure services with the same named volumes. It checks the pending rows before starting the applications. The recovered stack remains running for inspection. Do not remove volumes. A new Redis process starts with an empty ephemeral store; open a fresh session as needed. See [the evidence and verification boundaries](phase-6/F6-09-stack-recreation.md).
+
+### Verify the release candidate on loopback
+
+Use a fresh Compose project, free published ports, Java 21, Node 24, Python 3.11+ and installed Chrome or Chromium. From the repository root, prepare the following environment and keep it for all steps. Use the same eight port overrides in the shell if running a second stack.
+
+```bash
+bash scripts/local.sh init
+set -a
+source .env
+set +a
+export COMPOSE_PROJECT_NAME="ticketing-f6-test-rc-$(date +%s)" COMPOSE_PROFILES=full
+./mvnw -B clean verify
+(cd frontend && npm ci && npm test && npm run build && npm run format:check)
+python3 -m unittest discover -s frontend -p 'test_*.py' -v
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+COMPOSE_PROFILES=infra docker compose config --quiet
+docker compose config --quiet
+COMPOSE_PROFILES=infra docker compose up -d --wait postgres redis
+docker compose ps --services --status running
+docker compose build ticketing-api notification-service
+docker compose up -d --wait --wait-timeout 240
+python3 scripts/verify-release-images.py
+baseline=$(mktemp)
+TICKETING_BASE_URL="http://127.0.0.1:${TICKETING_API_PORT:-8080}" \
+  SMOKE_NOTIFICATIONS=true python3 scripts/local-smoke.py > "$baseline"
+python3 frontend/browser_smoke.py --purchase-baseline "$baseline"
+```
+
+Expect only PostgreSQL and Redis at the selective startup step. Chrome opens a temporary host gateway on loopback, checks the event deep link twice, registers a fresh buyer, reserves one ticket, simulates payment and reads the issued ticket. The verifier also checks the API's configured and unlisted CORS origins. Playwright Core drives the installed browser and is a development dependency.
+
+Run the Prometheus, Grafana, store outage and recreation checks above sequentially, then use `docker compose down` to release the ports and retain the volumes. The [CI workflow](../.github/workflows/ci.yml) includes the separate host-JAR smoke before running the full profile.

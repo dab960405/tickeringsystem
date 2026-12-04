@@ -12,20 +12,20 @@ Keep the notification listener on loopback by default. Select a container-wide b
 | Notification configuration resolves an explicit bind address | NotificationServiceApplicationTest |
 | Existing API and notification flow works with this configuration | CI purchase-to-notification smoke |
 
-The [second increment](F6-02-backend-containers.md) adds the six-service backend to the full profile. See [health probes](F6-03-health-probes.md) for degraded operation. The collector now scrapes protected metrics. The dashboard is provisioned. Business recovery exercises remain open. See [Compose networks](https://docs.docker.com/reference/compose-file/networks/#name) and [Spring Boot external configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html).
+The [second increment](F6-02-backend-containers.md) adds the six-service backend to the full profile. See [health probes](F6-03-health-probes.md) for degraded operation. The collector now scrapes protected metrics. The dashboard is provisioned. See A11–A13 below for business recovery. See [Compose networks](https://docs.docker.com/reference/compose-file/networks/#name) and [Spring Boot external configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html).
 
 ## Phase acceptance map
 
-The following map reflects `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)). A verified scenario is not final phase acceptance; I will repeat applicable checks on the release candidate.
+The original six-service checkpoint is recorded in [CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086). [CI #424](https://github.com/dab960405/tickeringsystem/actions/runs/47441551439) verified the subsequent observability and recovery increments. The [candidate procedure](../LOCAL_RUN.md#verify-the-release-candidate-on-loopback) adds the remaining runtime checks.
 
 | ID | Verification | Current evidence / remaining work |
 | --- | --- | --- |
 | A01 | Owner closure and exact baseline CI | Verified: closure and CI #412 |
-| A02 | Validate infra/full configuration and selective PostgreSQL/Redis startup | Partial: project isolation and infra/full rendering verified; six-service startup passed. Repeat selective PostgreSQL/Redis runtime startup at release candidate |
-| A03 | Build application images, verify runtime user and secret exclusion | Partial: both backend images built, JAR-only contexts and UID 10001 verified. Gateway runs on host; explicit image secret inspection and final scope disposition pending |
-| A04 | Start full stack, resolve service names and check published addresses | Partial: six-service backend startup, service DNS and application loopback bindings verified; observability pending |
-| A05 | Run host JARs and verify SPA deep links, CSP and CORS | Partial: host smoke and Chrome deep-link/reload passed; validate browser/gateway against container backend and CSP/CORS |
-| A06 | Trace purchase through outbox, Kafka and protected notification query | Verified: host and containerized backend smoke in CI #415 (34 HTTP checks each); repeat at final candidate |
+| A02 | Validate infra/full configuration and selective PostgreSQL/Redis startup | Candidate CI renders both profiles and verifies that only PostgreSQL and Redis start before adding the other six services |
+| A03 | Build application images, verify runtime user and secret exclusion | Candidate image gate checks UID/GID, JAR digests, image metadata/history and application-owned resources against the nine runtime credentials |
+| A04 | Start full stack, resolve service names and check published addresses | Eight live services, loopback bindings on every published listener, internal DNS exercised by health, delivery and scrape traffic |
+| A05 | Run host JARs and verify SPA deep links, CSP and CORS | Host-JAR smoke plus live Chrome registration, purchase and ticket on the host gateway against Compose, including direct navigation, reload, CSP and API preflight |
+| A06 | Trace purchase through outbox, Kafka and protected notification query | Verified: host and containerized backend smoke in CI #415 (34 HTTP checks each); repeated by the candidate workflow |
 | A07 | Verify liveness and readiness through dependency failure and recovery | Verified for the six-service backend: [HTTP and Compose outage checks](F6-03-health-probes.md), CI #415 |
 | A08 | Verify scrape authorization, endpoint exposure and browser credential boundaries | [Dedicated API scrape authorization](F6-04-protected-api-metrics.md) and the existing notification access filter. [Collector-only credentials](F6-05-prometheus.md) for both jobs |
 | A09 | Inspect Prometheus targets and series under traffic for bounded labels and sensitive values | [Two UP targets and delivery counter label checks](F6-05-prometheus.md) |
