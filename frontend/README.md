@@ -60,7 +60,7 @@ Before an order exists, the buyer can release their reservation. After creating 
 
 ## Verification
 
-The historical local browser walkthrough and its limitations appear in [VERIFICATION.md](VERIFICATION.md). The current GitHub Actions pipeline also runs Java, Angular and Python checks; verify the **matching SHA and successful run** instead of assuming historical local results apply to later changes.
+The historical local browser walkthrough and its limitations appear in [VERIFICATION.md](VERIFICATION.md). The [live purchase check](../docs/LOCAL_RUN.md#verify-the-release-candidate-on-loopback) drives Chrome through registration, reservation, simulated capture and issued-ticket display against the full Compose API.
 
 From `frontend`:
 

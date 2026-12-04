@@ -6,13 +6,15 @@ I maintain this record to track my implementation milestones, technical decision
 
 ## Current status and gates
 
-I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 started from the green closure commit `833d455` ([CI #412](https://github.com/dab960405/tickeringsystem/actions/runs/46278339792)). [CI #424](https://github.com/dab960405/tickeringsystem/actions/runs/47441551439) verified the eight-service stack, observability, dependency outage exercises and recreation on `a57bae9`. The [release-candidate procedure](LOCAL_RUN.md#verify-the-release-candidate-on-loopback) extends the gate to image inspection and a paid browser purchase. I closed Phases 3 and 4 under ADR-027 and ADR-029 without independent review. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [F6-00](phase-6/F6-00-entry.md).
+I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 started from the green closure commit `833d455` ([CI #412](https://github.com/dab960405/tickeringsystem/actions/runs/46278339792)). The [Phase 6 closure candidate](phase-6/F6-10-technical-readiness.md) has a technical GO on `38b3f6b06d3068619821e56b9759039239b08da9` ([CI #425](https://github.com/dab960405/tickeringsystem/actions/runs/47446513985)). Formal owner acceptance is pending. I closed Phases 3 and 4 under ADR-027 and ADR-029 without independent review. See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [F6-00](phase-6/F6-00-entry.md).
 
 - [Phase 3 closure](phase-3/F3-03-delegated-owner-closure-2026-11-22.md) and [issue #5](https://github.com/dab960405/tickeringsystem/issues/5); [Phase 4 closure](phase-4/F4-07-delegated-owner-closure-2026-11-28.md) and [issue #6](https://github.com/dab960405/tickeringsystem/issues/6#issuecomment-7247643023).
 - ADR-022/024/026/028/029 accepted within their recorded bounds; ADR-023 was accepted on 2026-11-29. H78 later-cycle production activation is deferred; original detailed criterion unavailable. Exhaustive concurrency verification remains outside the recorded evidence.
 - [Project governance](adr/ADR-030-single-maintainer-governance.md); [architecture](architecture.md), [ERD](erd.md), [decisions](decisions.md), [verification policy](engineering-decision-verification.md).
 
 ## Phase 6 verification
+
+[CI #425](https://github.com/dab960405/tickeringsystem/actions/runs/47446513985) verified the candidate after [CI #424](https://github.com/dab960405/tickeringsystem/actions/runs/47441551439) established stack recreation on `a57bae9`. The [dossier](phase-6/F6-10-technical-readiness.md) records per-module coverage, browser payment and the recovery results.
 
 [CI #413](https://github.com/dab960405/tickeringsystem/actions/runs/46280294702) passed for the first increment on `d14af4a`. The [backend container increment](phase-6/F6-02-backend-containers.md) adds both Spring services to the full profile and runs the purchase smoke in both execution modes.
 

@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29 (America/Bogota). **Entry status:** AUTHORIZED; runtime implementation had not started at this checkpoint.
 
-**Current status:** IN PROGRESS. I verified the backend deployment and health probes on `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)). See [the current acceptance map](F6-01-compose-network.md). The entry observations below are historical.
+The [Phase 6 acceptance map](F6-01-compose-network.md#phase-acceptance-map) and [technical closure candidate](F6-10-technical-readiness.md) track subsequent work. The entry observations below describe the original baseline.
 
 I closed Phase 5 in [F5-03](../phase-5/F5-03-owner-closure-2026-11-29.md) using `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). I authorize the next phase and will confirm a green CI on the integrated documentation commit before runtime changes.
 
