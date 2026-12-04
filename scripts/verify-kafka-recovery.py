@@ -121,6 +121,21 @@ def verify(project, restart_baseline=None):
         return set(run("ps", "--all", "--quiet").splitlines())
 
     if restart_baseline:
+        # The preceding probe exercise can finish while the API is reconnecting to Redis.
+        # Readiness deliberately excludes Redis, but the purchase smoke needs full health.
+        def all_dependencies_up():
+            connection = HTTPConnection("127.0.0.1", ports["ticketing-api"], timeout=45)
+            try:
+                connection.request("GET", "/actuator/health")
+                response = connection.getresponse()
+                if response.status == 503:
+                    return False
+                check(response.status == 200, f"Unexpected aggregate health response: {response.status}")
+                return json.load(response)["status"] == "UP"
+            finally:
+                connection.close()
+
+        wait_for(all_dependencies_up, "API dependencies did not recover before the restart exercise")
         original = historical_snapshot()
         timestamp = time.time()
         infrastructure = infrastructure_snapshot(timestamp)
