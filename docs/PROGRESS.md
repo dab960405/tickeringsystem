@@ -24,6 +24,8 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 
 [CI #417](https://github.com/dab960405/tickeringsystem/actions/runs/47423343799) verified the protected API export on `7eb3ea9`. [F6-05](phase-6/F6-05-prometheus.md) integrates the collector and verifies delivery counters after the purchase smoke.
 
+[CI #418](https://github.com/dab960405/tickeringsystem/actions/runs/47428987733) verified the collector on `605c543`. [F6-06](phase-6/F6-06-grafana.md) adds Grafana and checks panel data during a purchase, notification service outage and recovery.
+
 ## Phase 5 verification
 
 - **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. All three jobs passed for [2dec4ee in CI #408](https://github.com/dab960405/tickeringsystem/actions/runs/46270495966).

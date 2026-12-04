@@ -1,0 +1,114 @@
+{
+  "uid": "ticketing-backend",
+  "title": "Ticketing backend",
+  "schemaVersion": 39,
+  "editable": false,
+  "refresh": "5s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Scrape availability",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticketing-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ticketing-prometheus"
+          },
+          "expr": "up{job=~\"ticketing-api|notification-service\"}",
+          "legendFormat": "{{job}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Outbox publications",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticketing-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ticketing-prometheus"
+          },
+          "expr": "ticketing_outbox_published_total{job=\"ticketing-api\"}",
+          "legendFormat": "Published",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Notification attempts",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticketing-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ticketing-prometheus"
+          },
+          "expr": "sum(ticketing_notification_attempts_total{job=\"notification-service\"})",
+          "legendFormat": "Attempts",
+          "range": true
+        }
+      ]
+    }
+  ]
+}

@@ -291,3 +291,11 @@ printf 'X-Api-Key: %s\n' "$API_METRICS_KEY" |
     "http://127.0.0.1:${TICKETING_API_PORT:-8080}/actuator/prometheus" |
   awk '/^jvm_memory_used_bytes/ && !seen++ {print}'
 ```
+
+### View the Grafana dashboard
+
+Start the full profile, open `http://127.0.0.1:3000/d/ticketing-backend`, and sign in as `admin` with the bootstrap password from `GRAFANA_ADMIN_PASSWORD` in your private `.env`. Set `GRAFANA_PORT` to use another loopback port. Grafana keeps its database in the project's `grafana-data` volume. Changing the bootstrap environment variable after initial setup does not rotate an existing account password.
+
+Run the purchase smoke and allow two scrape intervals. **Scrape availability** shows one series per service, with 1 for a successful scrape and 0 for a failed scrape. **Outbox publications** and **Notification attempts** show cumulative counts for the running applications. To diagnose an empty panel, check the same expression in Prometheus and inspect its target health. Grafana connects to `http://prometheus:9090` inside the Compose network.
+
+To reproduce the data check on a disposable project, export the Grafana port and local admin password and run `python3 scripts/verify-grafana.py` after the purchase smoke. The verifier uses Grafana's served dashboard definition and datasource query API.

@@ -24,6 +24,12 @@ class ComposeBackendTest(unittest.TestCase):
         self.assertEqual(set(service["environment"]), {"API_METRICS_KEY", "NOTIFICATION_METRICS_KEY"})
         self.assertEqual(service["ports"][0]["host_ip"], "127.0.0.1")
 
+    def test_grafana_is_local_and_receives_no_application_credentials(self):
+        service = services("full")["grafana"]
+        self.assertEqual(service["ports"][0]["host_ip"], "127.0.0.1")
+        self.assertEqual(service["ports"][0]["target"], 3000)
+        self.assertEqual(set(service["environment"]), {"GF_SECURITY_ADMIN_PASSWORD"})
+
     def test_container_ports_and_dependency_addresses(self):
         full = services("full")
         for name, port in (("ticketing-api", 8080), ("notification-service", 8081)):

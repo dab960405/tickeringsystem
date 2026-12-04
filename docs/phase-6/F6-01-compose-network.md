@@ -12,7 +12,7 @@ Keep the notification listener on loopback by default. Select a container-wide b
 | Notification configuration resolves an explicit bind address | NotificationServiceApplicationTest |
 | Existing API and notification flow works with this configuration | CI purchase-to-notification smoke |
 
-The [second increment](F6-02-backend-containers.md) adds the six-service backend to the full profile. See [health probes](F6-03-health-probes.md) for degraded operation. The collector now scrapes protected metrics. Dashboards and business recovery exercises remain open. See [Compose networks](https://docs.docker.com/reference/compose-file/networks/#name) and [Spring Boot external configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html).
+The [second increment](F6-02-backend-containers.md) adds the six-service backend to the full profile. See [health probes](F6-03-health-probes.md) for degraded operation. The collector now scrapes protected metrics. The dashboard is provisioned. Business recovery exercises remain open. See [Compose networks](https://docs.docker.com/reference/compose-file/networks/#name) and [Spring Boot external configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html).
 
 ## Phase acceptance map
 
@@ -29,7 +29,7 @@ The following map reflects `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI 
 | A07 | Verify liveness and readiness through dependency failure and recovery | Verified for the six-service backend: [HTTP and Compose outage checks](F6-03-health-probes.md), CI #415 |
 | A08 | Verify scrape authorization, endpoint exposure and browser credential boundaries | [Dedicated API scrape authorization](F6-04-protected-api-metrics.md) and the existing notification access filter. [Collector-only credentials](F6-05-prometheus.md) for both jobs |
 | A09 | Inspect Prometheus targets and series under traffic for bounded labels and sensitive values | [Two UP targets and delivery counter label checks](F6-05-prometheus.md) |
-| A10 | Provision Grafana, verify data source, panels and persistence | Pending |
+| A10 | Provision Grafana, verify data source, panels and persistence | [Provisioned dashboard and recreation checks](F6-06-grafana.md) |
 | A11 | Stop and restore Kafka, observe backlog and verify delivery without duplication | Pending on full stack |
 | A12 | Exercise Redis fallback, session rejection, Mongo delivery recovery and safe PostgreSQL failure | Pending on full stack |
 | A13 | Restart services and confirm retained data and relay recovery | Pending |

@@ -46,7 +46,7 @@ jobs:
           set +a
           export COMPOSE_PROJECT_NAME=ticketing-f6-test-ci COMPOSE_PROFILES=full
           docker compose build ticketing-api notification-service
-          docker compose pull prometheus
+          docker compose pull prometheus grafana
           docker compose up -d --wait --wait-timeout 240 --pull never
           for service in ticketing-api notification-service; do
             test "$(docker compose exec -T "$service" id -u)" = 10001
@@ -59,6 +59,15 @@ jobs:
             grep '^ticketing_outbox_published_total ' >/dev/null
           docker compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
           python3 scripts/verify-prometheus.py
+          python3 scripts/verify-grafana.py
+          docker compose stop notification-service
+          python3 scripts/verify-grafana.py --notifications-down
+          docker compose start notification-service
+          python3 scripts/verify-grafana.py
+          database_id=$(docker compose exec -T grafana stat -c '%d:%i' /var/lib/grafana/grafana.db)
+          docker compose up -d --no-deps --force-recreate --wait --wait-timeout 120 grafana
+          test "$(docker compose exec -T grafana stat -c '%d:%i' /var/lib/grafana/grafana.db)" = "$database_id"
+          python3 scripts/verify-grafana.py
           bash scripts/verify-compose-probes.sh "$COMPOSE_PROJECT_NAME"
       - name: Upload test reports
         if: always()
