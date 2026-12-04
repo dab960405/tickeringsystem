@@ -51,6 +51,11 @@ jobs:
             test "$(docker compose exec -T "$service" id -u)" = 10001
           done
           SMOKE_NOTIFICATIONS=true python3 scripts/local-smoke.py
+          scrape_url="http://127.0.0.1:$TICKETING_API_PORT/actuator/prometheus"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$scrape_url")" = 401
+          printf 'X-Api-Key: %s\n' "$API_METRICS_KEY" |
+            curl --fail --silent --show-error --header @- "$scrape_url" |
+            grep '^ticketing_outbox_published_total ' >/dev/null
           bash scripts/verify-compose-probes.sh "$COMPOSE_PROJECT_NAME"
       - name: Upload test reports
         if: always()

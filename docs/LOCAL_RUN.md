@@ -271,3 +271,17 @@ Send an unauthenticated GET to `/actuator/health/liveness` or `/actuator/health/
 | MongoDB | 200 | 503 |
 
 Liveness stays independent of all four dependencies. With notification messaging disabled, readiness checks application availability alone. Check the failed datastore's service status and logs, restore it, then poll readiness again. Some database checks take a connection timeout to respond. Compose may mark a service unhealthy before its HTTP probe returns 503. The [health decision](adr/ADR-031-application-health-groups.md) explains the behavior during degradation.
+
+### Scrape the API locally
+
+New environments receive a dedicated random `API_METRICS_KEY` from `bash scripts/local.sh init`. For an existing environment with a missing or empty key, set it in the owner-only `.env` file to a fresh 32-byte random hex value, then recreate the API container or restart its host process. A blank value keeps metrics inaccessible. Send the key only from the server-side collector. To check the scrape from a local Bash shell:
+
+```bash
+set -a
+source .env
+set +a
+printf 'X-Api-Key: %s\n' "$API_METRICS_KEY" |
+  curl --fail --silent --show-error --header @- \
+    "http://127.0.0.1:${TICKETING_API_PORT:-8080}/actuator/prometheus" |
+  awk '/^jvm_memory_used_bytes/ && !seen++ {print}'
+```

@@ -20,6 +20,8 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 
 **2026-11-29 checkpoint:** `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)) passed all three jobs. The job logs show 433 Surefire (12 common-events, 417 API, 4 notification) and 214 Failsafe (210 API, 4 notification) cases, with zero failures/errors/skips; Angular 26, Python 11 gateway + 9 tooling; coverage, formatting, production build and Chrome route smoke passed. Both host and containerized purchase smokes reported 34 HTTP checks. Six containers became healthy, the two application UID checks passed, and the outage script observed API readiness 503 only during PostgreSQL outage and notification readiness 503 only during MongoDB outage among the tested cases; both recovered. See [checkpoint](audit/PHASE-6-CHECKPOINT-2026-11-29.md). The probe exercise is not proof of commercial recovery during outages.
 
+[F6-04](phase-6/F6-04-protected-api-metrics.md) adds protected API Prometheus export and a container scrape check after delivery.
+
 ## Phase 5 verification
 
 - **Shared v1 contracts, 2026-11-29.** The initial common-events test failed to compile before the five records existed. All constructor and routing checks passed after implementation. F5-T15 passed five typed Jackson round trips. Full Maven clean verify passed, including 202 PostgreSQL/Redis integration tests, Spotless and JaCoCo. Angular passed 26 tests, production build, formatting and the Chrome deep-link smoke. Python passed 11 gateway and 6 tooling tests. Baseline: `e30e32a`. All three jobs passed for [2dec4ee in CI #408](https://github.com/dab960405/tickeringsystem/actions/runs/46270495966).

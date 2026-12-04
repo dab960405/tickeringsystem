@@ -27,7 +27,7 @@ The following map reflects `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI 
 | A05 | Run host JARs and verify SPA deep links, CSP and CORS | Partial: host smoke and Chrome deep-link/reload passed; validate browser/gateway against container backend and CSP/CORS |
 | A06 | Trace purchase through outbox, Kafka and protected notification query | Verified: host and containerized backend smoke in CI #415 (34 HTTP checks each); repeat at final candidate |
 | A07 | Verify liveness and readiness through dependency failure and recovery | Verified for the six-service backend: [HTTP and Compose outage checks](F6-03-health-probes.md), CI #415 |
-| A08 | Verify scrape authorization, endpoint exposure and browser credential boundaries | Partial: protected notification scrape inherited from F5; API registry/exposure and authorization remain pending |
+| A08 | Verify scrape authorization, endpoint exposure and browser credential boundaries | [Dedicated API scrape authorization](F6-04-protected-api-metrics.md) and the existing notification access filter. Collector credential provisioning pending |
 | A09 | Inspect Prometheus targets and series under traffic for bounded labels and sensitive values | Pending |
 | A10 | Provision Grafana, verify data source, panels and persistence | Pending |
 | A11 | Stop and restore Kafka, observe backlog and verify delivery without duplication | Pending on full stack |

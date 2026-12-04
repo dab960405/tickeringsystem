@@ -2,16 +2,21 @@ package com.portfolio.ticketing.auth.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.portfolio.ticketing.common.ratelimit.RateLimitProperties;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
+import org.springframework.boot.actuate.metrics.export.prometheus.PrometheusScrapeEndpoint;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -47,8 +52,10 @@ public class SecurityConfig {
       @Qualifier("accessJwtDecoder") JwtDecoder accessJwtDecoder,
       JwtAuthenticationConverter jwtAuthenticationConverter,
       SecurityErrorHandler errorHandler,
+      @Value("${ticketing.metrics.scrape-key:}") String scrapeKey,
       CorsConfigurationSource corsConfigurationSource)
       throws Exception {
+    byte[] expectedKey = scrapeKey.getBytes(StandardCharsets.UTF_8);
     http.csrf(csrf -> csrf.disable())
         .cors(cors -> cors.configurationSource(corsConfigurationSource))
         .sessionManagement(
@@ -59,7 +66,18 @@ public class SecurityConfig {
             requests
                 .requestMatchers("/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                 .permitAll()
-                .requestMatchers("/actuator/health", "/actuator/prometheus")
+                .requestMatchers(EndpointRequest.to(PrometheusScrapeEndpoint.class))
+                .access((authentication, context) -> {
+                  var request = context.getRequest();
+                  String supplied = request.getHeader("X-Api-Key");
+                  return new AuthorizationDecision(
+                      HttpMethod.GET.matches(request.getMethod())
+                          && !scrapeKey.isBlank()
+                          && supplied != null
+                          && MessageDigest.isEqual(
+                              expectedKey, supplied.getBytes(StandardCharsets.UTF_8)));
+                })
+                .requestMatchers("/actuator/health")
                 .permitAll()
                 .requestMatchers(
                     HttpMethod.GET, "/actuator/health/liveness", "/actuator/health/readiness")

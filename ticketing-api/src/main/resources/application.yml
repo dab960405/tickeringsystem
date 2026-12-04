@@ -74,7 +74,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       group:
@@ -93,6 +93,8 @@ info:
     name: ${spring.application.name}
 
 ticketing:
+  metrics:
+    scrape-key: ${API_METRICS_KEY:}
   messaging:
     enabled: ${TICKETING_MESSAGING_ENABLED:false}
   cache:
