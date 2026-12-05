@@ -4,7 +4,9 @@
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-12-04).** Phases 0–6 are closed. The [Phase 6 technical closure candidate](docs/phase-6/F6-10-technical-readiness.md) covers the eight-service Compose profile, the host Angular/Python purchase flow, observability and recovery. I recorded [formal owner acceptance](docs/phase-6/F6-11-owner-closure-2026-12-04.md). Existing Kafka installations with history must follow the [volume upgrade procedure](docs/phase-6/F6-09-kafka-volume-upgrade.md) before recreating the broker. English is the maintained documentation language. The permanent branch is `main`. See [project governance](docs/adr/ADR-030-single-maintainer-governance.md).
+> **Project status (2026-12-05).** Phases 0–6 are closed. The [Phase 6 technical closure candidate](docs/phase-6/F6-10-technical-readiness.md) covers the eight-service Compose profile, the host Angular/Python purchase flow, observability and recovery. I recorded [formal owner acceptance](docs/phase-6/F6-11-owner-closure-2026-12-04.md). Existing Kafka installations with history must follow the [volume upgrade procedure](docs/phase-6/F6-09-kafka-volume-upgrade.md) before recreating the broker. English is the maintained documentation language. The permanent branch is `main`. See [project governance](docs/adr/ADR-030-single-maintainer-governance.md).
+
+> **Phase 7 direction:** I selected a single temporary AWS EC2 instance to host the existing full Ticketing stack, using Terraform and manually authorized GitHub Actions delivery. See [ADR-032](docs/adr/ADR-032-phase-7-ec2-rehosting.md) and [Phase 7 entry](docs/phase-7/F7-00-entry.md). Detailed design, implementation, cloud validation and cleanup are pending. No cloud resources have been provisioned by this decision.
 
 ## Documentation and verification
 
@@ -110,7 +112,7 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **CLOSED** (ADR-029; 2026-11-28; later-cycle production activation deferred) |
 | 5 | Kafka outbox, producer, consumer and Mongo notification persistence | [**CLOSED** (2026-11-29)](docs/phase-5/F5-03-owner-closure-2026-11-29.md) |
 | 6 | Full Compose, observability and deployment-quality improvements | [Closed by owner acceptance](docs/phase-6/F6-11-owner-closure-2026-12-04.md) |
-| 7 | CI/CD evolution and cloud deployment options | Not started |
+| 7 | CI/CD and temporary single-instance AWS EC2 rehosting | Direction accepted; design pending |
 | 8 | Polish, documentation and optional improvements | Not started |
 
 I record the scope, technical decision, exact source SHA, matching CI evidence and residual risks for each phase. A passing build alone does not accept a proposed ADR or authorize a new phase. F3/F4 closure records are historical evidence; ADR-023 records the Phase 5 start decision and [F5-03](docs/phase-5/F5-03-owner-closure-2026-11-29.md) records my subsequent closure and Phase 6 authorization.

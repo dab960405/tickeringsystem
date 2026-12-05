@@ -6,7 +6,7 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 
 **Mandatory decision verification:** [official-source double-check policy](engineering-decision-verification.md), version-matched primary sources, real code inspection and SHA-specific tests. Sources validate mechanisms; I record architectural acceptance.
 
-**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 was accepted for Phase 5 on 2026-11-29. I closed Phase 5 and authorized Phase 6 in [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md). ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded.
+**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 was accepted for Phase 5 on 2026-11-29. I closed Phase 5 and authorized Phase 6 in [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md). ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded. I closed Phase 6 in [F6-11](phase-6/F6-11-owner-closure-2026-12-04.md) and accepted [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md) for the Phase 7 cloud direction on 2026-12-05.
 
 ---
 
@@ -247,3 +247,10 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 ## Phase 6 application availability
 
 [ADR-031](adr/ADR-031-application-health-groups.md) records the dependency and HTTP access decisions for backend liveness and readiness. I verified the implementation on `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)); see [F6-03](phase-6/F6-03-health-probes.md) and the [current acceptance map](phase-6/F6-01-compose-network.md). Observability and commercial outage recovery are not accepted as complete.
+
+## ADR-032 — Phase 7 single-instance EC2 rehosting
+
+- **Status:** Accepted architectural direction, 2026-12-05 (America/Bogota); detailed design, implementation and paid execution remain separate gates.
+- **Context:** The full local stack is verified. The original AWS proposal would replace messaging, caching and notification persistence, requiring contract-sensitive changes that are unnecessary for the first cloud infrastructure learning objective.
+- **Decision:** Rehost the entire existing stack on one temporary EC2 Linux instance with Docker Compose, Terraform and manually authorized GitHub Actions delivery. Retain PostgreSQL, Redis, Kafka, MongoDB, Prometheus, Grafana, both backend applications and the Angular/server-side simulator flow. Do not introduce managed replacements as Phase 7 requirements.
+- **Consequences:** Single-host failure domain, self-managed services and explicit resource sizing, secure access, secret handling, cost and teardown design. Retain the original acceptance obligations for CI/CD, evidence and cleanup. See [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md) and [F7-00](phase-7/F7-00-entry.md).

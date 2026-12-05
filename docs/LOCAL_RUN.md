@@ -2,6 +2,8 @@
 
 I use the following workflow to run and verify Ticketing locally. I keep the demo isolated from real payment systems and preserve local data unless a disposable environment is explicitly required.
 
+This guide remains the supported local workflow. The [Phase 7 EC2 direction](adr/ADR-032-phase-7-ec2-rehosting.md) retains these services but requires a separate cloud deployment and security runbook. Do not expose the localhost-only payment simulator, development listeners, databases or observability endpoints publicly by following this local guide on a remote host.
+
 ## Guided API smoke test
 
 On Linux/macOS with Bash and Python 3, from the repository root:

@@ -2,6 +2,34 @@
 
 I organized Ticketing around a modular monolith, keeping the core purchase transaction in PostgreSQL and using Redis for auxiliary behavior. The diagrams describe the current implementation and distinguish planned components.
 
+## Deployment direction (Phase 7, planned)
+
+I selected a single temporary Linux EC2 instance as the cloud host for the existing Ticketing stack under [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md). The domain, event contracts, database engines and local deployment remain unchanged. Docker Compose continues to run both Spring services, PostgreSQL, Redis, Kafka, MongoDB, Prometheus and Grafana. The Angular bundle and server-side simulated payment gateway must also run on that instance; their packaging and secure access are design work, not existing cloud functionality.
+
+```mermaid
+flowchart TD
+  Owner[Owner browser and administration] --> Access[Controlled access - design pending]
+  subgraph AWS[AWS - proposed session resources]
+    subgraph EC2[Single EC2 Linux host]
+      Access --> UI[Angular and server-side demo gateway]
+      UI --> API[Ticketing API]
+      API --> PG[PostgreSQL / Outbox]
+      API --> Redis[Redis]
+      API --> Kafka[Kafka]
+      Kafka --> Notification[Notification Service]
+      Notification --> Mongo[MongoDB]
+      Prom[Prometheus] --> API
+      Prom --> Notification
+      Grafana[Grafana] --> Prom
+    end
+    EC2 --- EBS[Encrypted EBS / session data]
+  end
+  GitHub[GitHub Actions - manual delivery] --> Registry[ECR - planned]
+  Registry --> EC2
+```
+
+This diagram is conceptual, not an approved network or security configuration. The existing localhost-only gateway is not authorized for public exposure. The design must retain server-side payment signing, protected metrics, authentication behavior and loopback/internal service access; a private operator tunnel is a candidate. A single host and broker are not highly available. Region, capacity, costs, access, state storage and cleanup details require review before execution. See the [Phase 7 entry](phase-7/F7-00-entry.md).
+
 ## System and module overview
 
 I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee5ac1b899d2562cb9ba6c186` ([CI #411](https://github.com/dab960405/tickeringsystem/actions/runs/46274975303)). Phase 6 runs both Spring services and their four dependencies on a [project-scoped Compose bridge](phase-6/F6-02-backend-containers.md). See [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md) and [project governance](adr/ADR-030-single-maintainer-governance.md).

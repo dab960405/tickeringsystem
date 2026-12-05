@@ -2,7 +2,11 @@
 
 I maintain this record to track my implementation milestones, technical decisions, regression tests and remaining work. I separate current status from historical checkpoints.
 
-**Updated:** 2026-12-04 (America/Bogota). Phase 5 and authorized Phase 6 increments are committed directly to `main`. Former `dev` references are historical.
+**Updated:** 2026-12-05 (America/Bogota). Phase 5 and authorized Phase 6 increments were committed directly to `main`. Former `dev` references are historical. Phase 7 architectural direction is accepted; detailed design and implementation remain pending.
+
+## Phase 7 direction and gate
+
+I selected single-instance AWS EC2 rehosting on 2026-12-05, retaining all existing application and data services. [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md) records the decision and supersedes the original cloud-native substitution plan for Phase 7 only. [F7-00](phase-7/F7-00-entry.md) records the scope, design gates and closure criteria. Terraform, manual GitHub Actions delivery, cost tracking, a verified cloud purchase, and verified session teardown remain required. No cloud implementation, resource provisioning, spending or Phase 7 closure is claimed. Phase 8 is unchanged.
 
 ## Current status and gates
 
