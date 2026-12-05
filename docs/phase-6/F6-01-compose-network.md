@@ -16,7 +16,7 @@ The [second increment](F6-02-backend-containers.md) adds the six-service backend
 
 ## Phase acceptance map
 
-The original six-service checkpoint is recorded in [CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086). [CI #424](https://github.com/dab960405/tickeringsystem/actions/runs/47441551439) verified the subsequent observability and recovery increments. The [technical closure candidate](F6-10-technical-readiness.md) records the final verification of A02–A14 on `38b3f6b` in [CI #425](https://github.com/dab960405/tickeringsystem/actions/runs/47446513985). A01 retains its original governance evidence. The owner decision is pending.
+The original six-service checkpoint is recorded in [CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086). [CI #424](https://github.com/dab960405/tickeringsystem/actions/runs/47441551439) verified the subsequent observability and recovery increments. The [technical closure candidate](F6-10-technical-readiness.md) records the final verification of A02–A14 on `38b3f6b` in [CI #425](https://github.com/dab960405/tickeringsystem/actions/runs/47446513985). A01 retains its original governance evidence. I recorded [formal acceptance on the dossier revision](F6-11-owner-closure-2026-12-04.md) after CI #426 passed.
 
 | ID | Verification | Current evidence / remaining work |
 | --- | --- | --- |

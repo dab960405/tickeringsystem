@@ -1,6 +1,6 @@
 # Phase 6 technical closure candidate
 
-**Technical verdict on 2026-12-04: GO for the local Phase 6 scope.** The candidate is `38b3f6b06d3068619821e56b9759039239b08da9`. Its [successful CI #425](https://github.com/dab960405/tickeringsystem/actions/runs/47446513985) and the module reports below identify the tested tree. Formal Phase 6 acceptance belongs to the owner. The [acceptance map](F6-01-compose-network.md#phase-acceptance-map) links each criterion to its procedure or evidence.
+**Technical verdict on 2026-12-04: GO for the local Phase 6 scope.** The candidate is `38b3f6b06d3068619821e56b9759039239b08da9`. Its [successful CI #425](https://github.com/dab960405/tickeringsystem/actions/runs/47446513985) and the module reports below identify the tested tree. I subsequently recorded my [formal acceptance](F6-11-owner-closure-2026-12-04.md) on the dossier revision. The [acceptance map](F6-01-compose-network.md#phase-acceptance-map) links each criterion to its procedure or evidence.
 
 ## Delivery and recovery
 

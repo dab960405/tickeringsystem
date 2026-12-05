@@ -4,7 +4,7 @@
 
 Ticketing is a portfolio event-ticketing platform built on Java 21, Spring Boot 3.5, PostgreSQL 17 and Redis 7. It demonstrates modular domain design, role-based authentication, atomic inventory, time-limited reservations, idempotent orders, signed **simulated** payment callbacks, ticket issuance, durable operation recovery and controlled infrastructure degradation. An Angular 22 buyer interface and a Python localhost-only mock gateway provide a local demonstration.
 
-> **Project status (2026-12-04).** Phases 0–5 are closed. The [Phase 6 technical closure candidate](docs/phase-6/F6-10-technical-readiness.md) covers the eight-service Compose profile, the host Angular/Python purchase flow, observability and recovery. Formal Phase 6 acceptance is pending. Existing Kafka installations with history must follow the [volume upgrade procedure](docs/phase-6/F6-09-kafka-volume-upgrade.md) before recreating the broker. English is the maintained documentation language. The permanent branch is `main`. See [project governance](docs/adr/ADR-030-single-maintainer-governance.md).
+> **Project status (2026-12-04).** Phases 0–6 are closed. The [Phase 6 technical closure candidate](docs/phase-6/F6-10-technical-readiness.md) covers the eight-service Compose profile, the host Angular/Python purchase flow, observability and recovery. I recorded [formal owner acceptance](docs/phase-6/F6-11-owner-closure-2026-12-04.md). Existing Kafka installations with history must follow the [volume upgrade procedure](docs/phase-6/F6-09-kafka-volume-upgrade.md) before recreating the broker. English is the maintained documentation language. The permanent branch is `main`. See [project governance](docs/adr/ADR-030-single-maintainer-governance.md).
 
 ## Documentation and verification
 
@@ -109,7 +109,7 @@ Finite integration tests verify their named scenarios, not every possible interl
 | 3 | Reservations, orders, payments and tickets | **CLOSED** (ADR-027; 2026-11-22) |
 | 4 | Redis, cache/rate limiting and audited H75–H84 recovery work | **CLOSED** (ADR-029; 2026-11-28; later-cycle production activation deferred) |
 | 5 | Kafka outbox, producer, consumer and Mongo notification persistence | [**CLOSED** (2026-11-29)](docs/phase-5/F5-03-owner-closure-2026-11-29.md) |
-| 6 | Full Compose, observability and deployment-quality improvements | [Technical closure candidate, owner acceptance pending](docs/phase-6/F6-10-technical-readiness.md) |
+| 6 | Full Compose, observability and deployment-quality improvements | [Closed by owner acceptance](docs/phase-6/F6-11-owner-closure-2026-12-04.md) |
 | 7 | CI/CD evolution and cloud deployment options | Not started |
 | 8 | Polish, documentation and optional improvements | Not started |
 
