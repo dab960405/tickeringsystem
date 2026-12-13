@@ -2,11 +2,11 @@
 
 I maintain this record to track my implementation milestones, technical decisions, regression tests and remaining work. I separate current status from historical checkpoints.
 
-**Updated:** 2026-12-05 (America/Bogota). Phase 5 and authorized Phase 6 increments were committed directly to `main`. Former `dev` references are historical. Phase 7 architectural direction is accepted; detailed design and implementation remain pending.
+**Updated:** 2026-12-13 (America/Bogota). Phases 0–6 are closed; Phase 7 is open. Former `dev` references are historical. `main` remains the permanent branch.
 
 ## Phase 7 direction and gate
 
-I selected single-instance AWS EC2 rehosting on 2026-12-05, retaining all existing application and data services. [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md) records the decision and supersedes the original cloud-native substitution plan for Phase 7 only. [F7-00](phase-7/F7-00-entry.md) records the scope, design gates and closure criteria. Terraform, manual GitHub Actions delivery, cost tracking, a verified cloud purchase, and verified session teardown remain required. No cloud implementation, resource provisioning, spending or Phase 7 closure is claimed. Phase 8 is unchanged.
+The active cloud direction is [ADR-033](adr/ADR-033-phase-7-oci-portfolio.md): a cost-zero OCI Always Free ARM64 portfolio pilot, preserving the existing stack. [F7-00](phase-7/F7-00-entry.md) defines the revised scope and pending acceptance gates. On 2026-12-13 the owner verified the local and remote source baseline `2b11e1e9f2129dd82d2eab4a095b8e44fade6bba`, OCI console access and MFA, regional A1 trial limits (16 OCPU / 96 GB, zero usage), the 200 GB free block-storage limit (zero usage), all seven external Linux ARM64 manifests including three pinned indices, and the presence of Linux ARM64 compression libraries inside both existing JARs. These are preparation results, not native cloud runtime tests or approval of permanent free capacity. The next work is local IAM/tool inventory, final eligibility/cost checks, release and infrastructure design. No instance, VCN, cloud release, deployment, publication, spending or Phase 7 closure is claimed. Phase 8 is unchanged.
 
 ## Current status and gates
 

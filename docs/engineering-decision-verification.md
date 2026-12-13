@@ -4,14 +4,14 @@ I follow a source-based verification process for material engineering decisions.
 
 - **Status:** Required engineering review procedure for new decisions and retrospective assessments.
 - **Introduced:** 2026-11-14.
-- **Scope:** Backend, PostgreSQL, concurrency, security, caching, messaging, Docker, Terraform, AWS and local development infrastructure.
+- **Scope:** Backend, PostgreSQL, concurrency, security, caching, messaging, Docker, Terraform, OCI and local development infrastructure.
 - **Purpose:** Demonstrate practical software-engineering competence in a portfolio project without reinventing standard technology mechanisms or introducing enterprise-scale infrastructure outside the specification.
 - **Governance:** Ticketing is my individual portfolio project. I own design, implementation, verification and decisions. Record acceptance explicitly; CI is evidence, not automatic approval. No independent review is claimed. See [ADR-030](adr/ADR-030-single-maintainer-governance.md).
 
 ## Two-source verification protocol
 
 1. **Establish the requirement and contract.** Identify the original specification section, accepted ADR, affected component, exact version, immutable Git SHA and scope constraints. Distinguish required behavior from an unverified design hypothesis.
-2. **Consult the official primary source.** Read the version-matched documentation for the actual mechanism (Spring Framework/Boot, PostgreSQL, Java, Kafka, MongoDB, Docker, HashiCorp, AWS or GitHub).
+2. **Consult the official primary source.** Read the version-matched documentation for the actual mechanism (Spring Framework/Boot, PostgreSQL, Java, Kafka, MongoDB, Docker, HashiCorp, Oracle Cloud or GitHub).
 3. **Independently double-check.** Where applicable, contrast another maintainer's primary documentation or a normative standard (e.g., Spring + PostgreSQL for transaction atomicity; PostgreSQL + IETF for HTTP conflict semantics; Oracle Java + PostgreSQL for message authenticity and persisted identity). A second page from the same vendor may help, but does not independently validate Ticketing business policy.
 4. **Inspect real source and configuration.** Check exact files/functions against the referenced SHA, not comments or diagrams alone. Record conditions such as Spring proxy invocation, implicit foreign-key locks and dependency versions.
 5. **Compare alternatives.** Consider retaining the existing mechanism, reusing supported framework/database features or writing something new. Compare complexity, security, operations, reversibility, lock ordering, API/database compatibility and zero-cost requirements.

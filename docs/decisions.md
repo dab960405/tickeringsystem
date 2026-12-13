@@ -6,7 +6,7 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 
 **Mandatory decision verification:** [official-source double-check policy](engineering-decision-verification.md), version-matched primary sources, real code inspection and SHA-specific tests. Sources validate mechanisms; I record architectural acceptance.
 
-**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 was accepted for Phase 5 on 2026-11-29. I closed Phase 5 and authorized Phase 6 in [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md). ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded. I closed Phase 6 in [F6-11](phase-6/F6-11-owner-closure-2026-12-04.md) and accepted [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md) for the Phase 7 cloud direction on 2026-12-05.
+**Current state:** `main` is the only permanent branch. ADR-005 records historical branching. ADR-025 requires English. ADR-022/024/026/028/029 are accepted within their documented bounds; ADR-023 was accepted for Phase 5 on 2026-11-29. I closed Phase 5 and authorized Phase 6 in [F5-03](phase-5/F5-03-owner-closure-2026-11-29.md). ADR-030 defines the individual portfolio governance. Prior checkpoint descriptions below are historical where explicitly superseded. I closed Phase 6 in [F6-11](phase-6/F6-11-owner-closure-2026-12-04.md) and selected the OCI portfolio direction recorded in [ADR-033](adr/ADR-033-phase-7-oci-portfolio.md) on 2026-12-13.
 
 ---
 
@@ -167,7 +167,7 @@ I use ADRs to explain the context, alternatives, decision and consequences of ma
 
 - **H84-01 — SIMULATED provider evidence contract (historical proposal):** [ADR-022](adr/ADR-022-simulated-refund-evidence-contract.md) proposes immutable digest/HTTP 409 and a **new signed provider event** to reevaluate a previously early refund, without automatic financial reconciliation. Historical CI #302/#306 validated state classification and transitions; later main regressions correct same-job APPLY/PROJECT recovery. **Accepted under ADR-029.**
 - **Event cancellation cross-module coordinator:** [ADR-024](adr/ADR-024-event-cancellation-transactional-exception.md) approves a narrow explicitly accepted exception preserving E → T → R → O, rollback and after-commit Redis projection. Historical CI #315/#317 verified rollback and 390 API units/171 integrations. **Approved by me on 2026-11-22** for this coordinator only; Phase 3 subsequently closed under ADR-027 without independent review. AUD-05's other Phase 3 boundaries are addressed by ADR-026, and Phase 4 boundaries remain separate.
-- **AWS region:** a region would be selected during the authorized AWS path and would require explicit owner confirmation before provisioning. **No cloud resources are authorized under Phases 0–4.**
+- **Historical cloud gate:** no cloud resources were authorized under Phases 0–4. For the current deployment target, see ADR-033.
 - **AUD-03, AUD-05, AUD-10, AUD-12 and BACK-01:** see the [superseding Phase 3 recorded dispositions and current audit register](audit/PENDING-DECISIONS.md); Phase 4 H84 is accepted; H78 later-cycle activation is explicitly deferred under ADR-029.
 
 ## ADR-021: Conceal foreign-owned resources under Phase 2 authorization
@@ -248,9 +248,9 @@ I closed Phase 5 on 2026-11-29 and authorized Phase 6 on `main@52271f1d8764397ee
 
 [ADR-031](adr/ADR-031-application-health-groups.md) records the dependency and HTTP access decisions for backend liveness and readiness. I verified the implementation on `main@84561cfc5a08a0fb6d1d8ef91e6b38113ca01051` ([CI #415](https://github.com/dab960405/tickeringsystem/actions/runs/46285975086)); see [F6-03](phase-6/F6-03-health-probes.md) and the [current acceptance map](phase-6/F6-01-compose-network.md). Observability and commercial outage recovery are not accepted as complete.
 
-## ADR-032 — Phase 7 single-instance EC2 rehosting
+## ADR-033 — Phase 7 cost-zero OCI portfolio
 
-- **Status:** Accepted architectural direction, 2026-12-05 (America/Bogota); detailed design, implementation and paid execution remain separate gates.
-- **Context:** The full local stack is verified. The original AWS proposal would replace messaging, caching and notification persistence, requiring contract-sensitive changes that are unnecessary for the first cloud infrastructure learning objective.
-- **Decision:** Rehost the entire existing stack on one temporary EC2 Linux instance with Docker Compose, Terraform and manually authorized GitHub Actions delivery. Retain PostgreSQL, Redis, Kafka, MongoDB, Prometheus, Grafana, both backend applications and the Angular/server-side simulator flow. Do not introduce managed replacements as Phase 7 requirements.
-- **Consequences:** Single-host failure domain, self-managed services and explicit resource sizing, secure access, secret handling, cost and teardown design. Retain the original acceptance obligations for CI/CD, evidence and cleanup. See [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md) and [F7-00](phase-7/F7-00-entry.md).
+- **Status:** Owner-selected OCI pilot direction recorded on 2026-12-13. Detailed design, provisioning and public exposure require separate approval.
+- **Decision:** Preserve the full application stack on a single OCI A1 ARM64 host within verified Always Free limits; retain local operation and existing business contracts. Target sustained portfolio operation rather than a mandatory per-session teardown.
+- **Consequences:** Single failure domain, self-managed services, strict zero-spend constraint, immutable releases, security hardening, persistent data, tested restore and explicit lifecycle controls. Static ARM64 evidence is available; native execution remains unverified.
+- **Predecessor:** ADR-032 is superseded for the active cloud plan; no alternate provider deployment is authorized. See [ADR-033](adr/ADR-033-phase-7-oci-portfolio.md) and [F7-00](phase-7/F7-00-entry.md).

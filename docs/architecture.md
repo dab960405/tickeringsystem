@@ -4,15 +4,18 @@ I organized Ticketing around a modular monolith, keeping the core purchase trans
 
 ## Deployment direction (Phase 7, planned)
 
-I selected a single temporary Linux EC2 instance as the cloud host for the existing Ticketing stack under [ADR-032](adr/ADR-032-phase-7-ec2-rehosting.md). The domain, event contracts, database engines and local deployment remain unchanged. Docker Compose continues to run both Spring services, PostgreSQL, Redis, Kafka, MongoDB, Prometheus and Grafana. The Angular bundle and server-side simulated payment gateway must also run on that instance; their packaging and secure access are design work, not existing cloud functionality.
+The owner selected OCI Always Free as the active portfolio pilot under [ADR-033](adr/ADR-033-phase-7-oci-portfolio.md). The target is a single Ampere A1 ARM64 host, retaining both Spring services, PostgreSQL, Redis, Kafka, MongoDB, Prometheus and Grafana in Docker Compose. Terraform and Ansible are the proposed infrastructure/configuration tools; GitHub Actions and GHCR are the proposed release path. The diagram is a design target, not a deployed topology.
 
 ```mermaid
 flowchart TD
-  Owner[Owner browser and administration] --> Access[Controlled access - design pending]
-  subgraph AWS[AWS - proposed session resources]
-    subgraph EC2[Single EC2 Linux host]
-      Access --> UI[Angular and server-side demo gateway]
-      UI --> API[Ticketing API]
+  Owner[Operator] --> SSH[Restricted administration - design pending]
+  Browser[Portfolio browser - publication gated] --> Edge[Cloudflare HTTPS and Tunnel - proposed]
+  subgraph OCI[OCI - candidate resources]
+    subgraph Host[Single Ubuntu ARM64 host]
+      SSH --> HostAdmin[Host administration]
+      Edge --> Proxy[Nginx and Angular SPA]
+      Proxy --> Gateway[Reviewed server-side demo gateway]
+      Gateway --> API[Ticketing API]
       API --> PG[PostgreSQL / Outbox]
       API --> Redis[Redis]
       API --> Kafka[Kafka]
@@ -22,13 +25,13 @@ flowchart TD
       Prom --> Notification
       Grafana[Grafana] --> Prom
     end
-    EC2 --- EBS[Encrypted EBS / session data]
+    Host --- Disk[Persistent block storage]
   end
-  GitHub[GitHub Actions - manual delivery] --> Registry[ECR - planned]
-  Registry --> EC2
+  Actions[GitHub Actions - CI and manual release] --> Registry[GHCR - proposed]
+  Registry --> Host
 ```
 
-This diagram is conceptual, not an approved network or security configuration. The existing localhost-only gateway is not authorized for public exposure. The design must retain server-side payment signing, protected metrics, authentication behavior and loopback/internal service access; a private operator tunnel is a candidate. A single host and broker are not highly available. Region, capacity, costs, access, state storage and cleanup details require review before execution. See the [Phase 7 entry](phase-7/F7-00-entry.md).
+The existing local gateway must not be exposed directly. All internal service ports and secrets must remain protected. A single host/broker is not highly available. The free quota, image eligibility, capacity, access controls, storage, restore, billing and release design require verification before provisioning or publication. See [F7-00](phase-7/F7-00-entry.md).
 
 ## System and module overview
 
