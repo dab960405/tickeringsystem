@@ -1,0 +1,18 @@
+# Safe defaults. No infrastructure publication is authorized.
+# Reference only. The operational wrapper rejects automatic tfvars files.
+#
+# Authentication inputs must be supplied at runtime:
+# tenancy_ocid
+# oci_user_ocid
+# oci_fingerprint
+# oci_api_key_passphrase (ephemeral and sensitive)
+#
+# The operator must also provide:
+# operator_ssh_cidr (current public IPv4 /32)
+# ssh_public_key (authorized Ed25519 public key)
+#
+# Never store private keys or passphrases in this file.
+
+enable_public_ipv4       = false
+enable_cloudflare_tunnel = false
+enable_data_volume       = false

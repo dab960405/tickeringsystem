@@ -41,3 +41,9 @@ coverage/
 
 # Generated local adversarial evidence (fixtures contain no credentials)
 reports/adversarial/
+
+# Terraform additional local artifacts
+*.tfvars.json
+*.tfplan
+*.tfplan.json
+.plans/
